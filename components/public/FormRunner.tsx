@@ -704,7 +704,21 @@ export default function FormRunner({
               <div className="text-center py-4">
                 <CheckCircle size={40} className="mx-auto mb-3" style={{ color: 'var(--cat-teal)' }} />
                 <h2 className="text-xl font-black mb-1" style={{ color: 'var(--white)' }}>You're all set!</h2>
-                <p className="text-sm" style={{ color: 'var(--muted)' }}>Your registration has been submitted.</p>
+                <p className="text-sm" style={{ color: 'var(--muted)' }}>
+                  {(activeNode.behavior as any)?.allow_multiple_entries ? 'Your entry has been submitted.' : 'Your registration has been submitted.'}
+                </p>
+
+                {/* Nodes with "Allow multiple entries" on: offer another go.
+                    A plain <a> (full page load) so the runner starts from a
+                    clean state; ?newSegment=1 skips the "you already
+                    registered from this device" stop screen. */}
+                {(activeNode.behavior as any)?.allow_multiple_entries && sessionId && (
+                  <a href={`/register/activity/${sessionId}?newSegment=1`}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold mt-4 mr-2"
+                    style={{ background: 'transparent', color: 'var(--cat-teal)', border: '1px solid var(--cat-teal)' }}>
+                    Submit another entry
+                  </a>
+                )}
 
                 {/* Submission-window callout. A leaf can carry its own
                     separate "submission" (behavior.submission — an online

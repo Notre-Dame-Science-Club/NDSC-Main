@@ -228,6 +228,12 @@ function RegistrantsPanel({ sessionId }: { sessionId: string }) {
             title="Server-built CSV with the full registration set, including the v2 form-graph path and team columns.">
             <Download size={12} /> All rows CSV
           </a>
+          <a href={`/api/admin/activity-sessions/${sessionId}/registrations.xlsx`}
+            className="text-xs px-3 py-1.5 rounded-lg flex-shrink-0 flex items-center gap-1.5 font-semibold"
+            style={{ background: 'var(--cat-teal)', color: '#000' }}
+            title="Formatted Excel workbook: Summary, All Entries, Contributors, and one sheet per content type with clickable file links.">
+            <Download size={12} /> Excel (.xlsx)
+          </a>
         </div>
       </div>
 

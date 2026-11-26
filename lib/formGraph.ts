@@ -144,6 +144,13 @@ export type FormNodeBehavior = {
   // (RegistrationCTA, the activity dashboard, the register page's
   // duplicate-registration screen) to stop offering that path.
   disable_multi_segment_enroll?: boolean
+  // Terminal-node-only setting (activities only): when true, the same person
+  // may complete THIS terminal as many times as they like — every finished
+  // path becomes its own registration row. Skips the "one person, one
+  // registration per terminal" duplicate checks in the submit route and
+  // exempts the registration's slots from the unique indexes (db/44).
+  // Meant for open-ended submissions such as "send in your articles/photos".
+  allow_multiple_entries?: boolean
   // Free-form bag for admin extensions:
   [k: string]: any
 }

@@ -448,6 +448,23 @@ export default function NodeEditorPage() {
             )
           })()}
 
+          {graph?.owner_kind === 'activity' && node.is_terminal && (
+            <div className="rounded-lg p-3 mb-3" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
+              <label className="flex items-center gap-2 text-sm cursor-pointer" style={{ color: 'var(--white)' }}>
+                <input type="checkbox" checked={!!node.behavior.allow_multiple_entries}
+                  onChange={e => patchBehavior({ allow_multiple_entries: e.target.checked || undefined })} />
+                Allow multiple entries
+              </label>
+              <p className="text-[11px] mt-1.5" style={{ color: 'var(--muted)' }}>
+                When on, the same person can finish this form as many times as they like — each
+                submission is saved as its own entry (and its own row in the Excel export).
+                Use it for open-ended submissions such as articles, poems or photos. When off
+                (the default), a person can complete this form only once. Needs database
+                migration 44 to be applied. Click "Save" for it to take effect.
+              </p>
+            </div>
+          )}
+
           <Field label="Schedule (date / time / room) — shown above the form">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input type="date" value={node.behavior.schedule?.date || ''} onChange={e => patchBehavior({ schedule: { ...(node.behavior.schedule || {}), date: e.target.value } })}

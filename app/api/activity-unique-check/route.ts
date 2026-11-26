@@ -56,6 +56,14 @@ export async function GET(req: NextRequest) {
   if (!value) return apiOk({ taken: false })
   if (value.length > 200) return apiOk({ taken: false })
 
+  // A terminal node with "Allow multiple entries" on never reports "taken":
+  // the same person may finish it again (see the submit route / db/44).
+  if (segmentNodeId) {
+    const { data: n } = await supabaseAdmin
+      .from('form_nodes').select('behavior').eq('id', segmentNodeId).maybeSingle()
+    if ((n as any)?.behavior?.allow_multiple_entries) return apiOk({ taken: false })
+  }
+
   const isTopLevel = TOP_LEVEL_COLS.has(field)
 
   // Completed registrations of this event only; capped, and filtered in the DB on the exact value.

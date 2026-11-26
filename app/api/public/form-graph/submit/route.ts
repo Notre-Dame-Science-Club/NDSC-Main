@@ -706,6 +706,13 @@ export async function POST(req: NextRequest) {
     nextNodeId = picked.id
   }
   const isDone = !!node.is_terminal || !nextNodeId
+  // Per-node opt-out of the "one registration per person per terminal" rule
+  // (Form Builder → node → Behavior → "Allow multiple entries"). Only
+  // meaningful for activities, and only on the submit that finishes the path
+  // at this node. When set we skip every duplicate check below and tell
+  // complete_registration() not to count this entry against the unique slot
+  // indexes (db/44_migration_allow_multiple_entries.sql).
+  const allowMultipleEntries = graph.owner_kind !== 'olympiad' && isDone && !!(node.behavior as any)?.allow_multiple_entries
 
   // S9: registration deadlines/flags are enforced HERE, not just in the UI.
   // Starting a NEW registration (root submit) requires the event to be open.
@@ -811,7 +818,7 @@ export async function POST(req: NextRequest) {
       // exactly one child even if that one child led to further branching
       // (subsegments) deeper down — wrongly treating every subsegment
       // under that child as one shared registration slot.
-      if (isDone) {
+      if (isDone && !allowMultipleEntries) {
         const dup = await findDuplicateLeader('activity_registrations', 'activity_session_id', graph.owner_id, newBuiltins, undefined, body.member_id)
         if (dup) {
           return NextResponse.json({
@@ -1002,7 +1009,7 @@ export async function POST(req: NextRequest) {
     // entirely different (and independently registrable) terminals, so
     // checking early would wrongly reject a path that hasn't reached its
     // own terminal yet.
-    if (isDone) {
+    if (isDone && !allowMultipleEntries) {
       const dup = await findDuplicateLeader(table as any, (isOlympiad ? 'olympiad_id' : 'activity_session_id') as any, graph.owner_id, newBuiltins, registrationId, body.member_id, isOlympiad ? null : segmentNodeId)
       if (dup) {
         return NextResponse.json({
@@ -1014,7 +1021,7 @@ export async function POST(req: NextRequest) {
     // Phase 2: full unique_field check on the activity non-root branch.
     // Olympiads have no team_members, so the leader-level check above
     // is sufficient — skip the deeper check for them.
-    if (!isOlympiad && teamCfg && isDone) {
+    if (!isOlympiad && teamCfg && isDone && !allowMultipleEntries) {
       const ufDup = await findUniqueFieldDuplicates(
         graph.owner_id,
         node.fields || [],
@@ -1168,7 +1175,7 @@ export async function POST(req: NextRequest) {
   // A unique-index conflict (same person already holds this segment, or another
   // segment of the same group) becomes a 409 and the row stays an incomplete draft.
   if (isDone && !isOlympiad && registrationId) {
-    const blocked = await finalizeCompletion(registrationId, node.id, graph, disableMultiSegmentEnroll)
+    const blocked = await finalizeCompletion(registrationId, node.id, graph, disableMultiSegmentEnroll, allowMultipleEntries)
     if (blocked) return blocked
   }
 
@@ -1267,6 +1274,7 @@ async function finalizeCompletion(
   terminalId: string,
   graph: any,
   disableMultiSegmentEnroll: boolean,
+  allowMultipleEntries = false,
 ): Promise<NextResponse | null> {
   const { data: reg } = await supabaseAdmin.from('activity_registrations')
     .select('activity_session_id, member_id, email, phone, college_roll, team_members')
@@ -1286,13 +1294,18 @@ async function finalizeCompletion(
     teamMemberAccountIds: (links || []).filter((l: any) => l.role !== 'leader').map((l: any) => l.member_id),
   })
 
-  const { data, error } = await supabaseAdmin.rpc('complete_registration', {
+  // p_allow_multiple only exists once db/44 is applied (it has a default, so
+  // it is sent ONLY when true — every other registration keeps calling the
+  // function exactly as before, whether or not 44 has been run yet).
+  const rpcArgs: Record<string, any> = {
     p_registration_id: registrationId,
     p_session_id: reg.activity_session_id,
     p_terminal_id: terminalId,
     p_group_key: groupKey,
     p_identities: identities,
-  })
+  }
+  if (allowMultipleEntries) rpcArgs.p_allow_multiple = true
+  const { data, error } = await supabaseAdmin.rpc('complete_registration', rpcArgs)
   if (error) {
     const missing = (error as any).code === 'PGRST202' || (error as any).code === '42883'
     if (missing) {
