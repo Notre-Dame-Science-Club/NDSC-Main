@@ -57,6 +57,7 @@ import { checkWindow } from '@/lib/segmentAccess'
 import { groupKeyFor } from '@/lib/segmentGroups'
 import { buildSlotIdentities } from '@/lib/identity'
 import { activityRegistrationOpen, olympiadRegistrationOpen } from '@/lib/registrationWindow'
+import { flowModeOf, type FlowMode } from '@/lib/entryMode'
 
 // Node kinds that contain identity/registration info, NOT exam questions.
 // These are excluded from the timer trigger logic below.
@@ -570,10 +571,12 @@ export async function POST(req: NextRequest) {
   // being submitted. Only meaningful for activities; irrelevant (and a
   // no-op) for olympiad graphs, which have no segment concept.
   let disableMultiSegmentEnroll = false
+  let flowMode: FlowMode = 'registration'
   if (graph.owner_kind === 'activity' && graph.root_node_id) {
     const { data: rootNode } = await supabaseAdmin
       .from('form_nodes').select('behavior').eq('id', graph.root_node_id).maybeSingle()
     disableMultiSegmentEnroll = !!(rootNode as any)?.behavior?.disable_multi_segment_enroll
+    flowMode = flowModeOf((rootNode as any)?.behavior)
   }
 
   // If this is an olympiad graph, check if it requires a parent activity registration
@@ -712,7 +715,10 @@ export async function POST(req: NextRequest) {
   // at this node. When set we skip every duplicate check below and tell
   // complete_registration() not to count this entry against the unique slot
   // indexes (db/44_migration_allow_multiple_entries.sql).
-  const allowMultipleEntries = graph.owner_kind !== 'olympiad' && isDone && !!(node.behavior as any)?.allow_multiple_entries
+  // A form whose root says flow_mode = 'submission' (lib/entryMode.ts) behaves as if every
+  // end-form had this ticked.
+  const allowMultipleEntries = graph.owner_kind !== 'olympiad' && isDone
+    && (!!(node.behavior as any)?.allow_multiple_entries || flowMode === 'submission')
 
   // S9: registration deadlines/flags are enforced HERE, not just in the UI.
   // Starting a NEW registration (root submit) requires the event to be open.
@@ -726,7 +732,7 @@ export async function POST(req: NextRequest) {
     } else {
       const { data: sess } = await supabaseAdmin.from('activity_sessions')
         .select('is_upcoming, registration_enabled, reg_deadline').eq('id', graph.owner_id).maybeSingle()
-      const r = activityRegistrationOpen(sess)
+      const r = activityRegistrationOpen(sess, new Date(), flowMode)
       if (r.open === false) return apiError(r.reason, 403, { code: 'registration_closed' })
     }
   }

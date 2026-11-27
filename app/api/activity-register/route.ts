@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase'
+import { flowModeOf, type FlowMode } from '@/lib/entryMode'
 import { NextRequest } from 'next/server'
 import { validateCollegeRoll } from '@/lib/validation'
 import { apiError, apiOk } from '@/lib/api/response'
@@ -100,6 +101,7 @@ export async function GET(req: NextRequest) {
   // then the behavior jsonb on its root_node_id. The dashboard uses this
   // to hide its own "Register for another segment" button.
   let disableMultiSegmentEnroll = false
+  let flowMode: FlowMode = 'registration'
   if (registration.activity_session_id) {
     const { data: graphRow } = await supabaseAdmin
       .from('form_graphs')
@@ -114,6 +116,7 @@ export async function GET(req: NextRequest) {
         .eq('id', graphRow.root_node_id)
         .maybeSingle()
       disableMultiSegmentEnroll = !!(rootNode as any)?.behavior?.disable_multi_segment_enroll
+      flowMode = flowModeOf((rootNode as any)?.behavior)
     }
   }
 
@@ -131,6 +134,7 @@ export async function GET(req: NextRequest) {
     node_label: nodeLabel,
     siblings,
     disable_multi_segment_enroll: disableMultiSegmentEnroll,
+    flow_mode: flowMode,
     viewer: { role: idn.role, participant_id: idn.participantId },
   })
 }

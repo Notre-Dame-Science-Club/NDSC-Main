@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import PdfViewer from './PdfViewer'
 import RegistrationCTA from './RegistrationCTA'
+import { flowModeOf, type FlowMode } from '@/lib/entryMode'
 import { normalizeUploadUrl, normalizeUploadUrls } from '@/lib/uploadUrl'
 import { CalendarDays, MapPin, FileText, Download, Images } from 'lucide-react'
 import { ActivityIcon } from '@/lib/activityIcons'
@@ -102,6 +103,7 @@ export default async function SessionDetailPage({
   // registered, for events where the organizer wants one registration
   // per person, period.
   let disableMultiSegmentEnroll = false
+  let flowMode: FlowMode = 'registration'
   if (graphRow?.root_node_id) {
     const { data: rootNode } = await supabaseAdmin
       .from('form_nodes')
@@ -109,6 +111,7 @@ export default async function SessionDetailPage({
       .eq('id', graphRow.root_node_id)
       .maybeSingle()
     disableMultiSegmentEnroll = !!(rootNode as any)?.behavior?.disable_multi_segment_enroll
+    flowMode = flowModeOf((rootNode as any)?.behavior)   // 'submission' → "Submit" wording (lib/entryMode.ts)
   }
 
   return (
@@ -197,7 +200,7 @@ export default async function SessionDetailPage({
             marker as a fallback for anonymous visitors) instead of always
             offering "Register Now" regardless of whether they already are. */}
         {session.is_upcoming && session.registration_enabled && hasFormGraph && (
-          <RegistrationCTA sessionId={session.id} slug={session.slug} registrationNote={session.registration_note} disableMultiSegmentEnroll={disableMultiSegmentEnroll} />
+          <RegistrationCTA sessionId={session.id} slug={session.slug} registrationNote={session.registration_note} disableMultiSegmentEnroll={disableMultiSegmentEnroll} mode={flowMode} />
         )}
 
         {/* Registration is turned on but nobody's built the form graph yet

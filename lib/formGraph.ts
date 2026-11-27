@@ -151,6 +151,11 @@ export type FormNodeBehavior = {
   // exempts the registration's slots from the unique indexes (db/44).
   // Meant for open-ended submissions such as "send in your articles/photos".
   allow_multiple_entries?: boolean
+  // ROOT-node-only (activities): what this form is for — see lib/entryMode.ts.
+  // 'submission' = people send in work: public pages say "Submit" instead of
+  // "Register", and every terminal accepts unlimited entries per person.
+  // Unset / 'registration' = the original event-signup behaviour.
+  flow_mode?: 'registration' | 'submission'
   // Free-form bag for admin extensions:
   [k: string]: any
 }

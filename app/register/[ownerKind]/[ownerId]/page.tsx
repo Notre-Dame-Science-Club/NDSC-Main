@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback, useMemo } from 'react'
+import { flowModeOf } from '@/lib/entryMode'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, Loader2, AlertTriangle, CheckCircle2 } from 'lucide-react'
@@ -70,6 +71,13 @@ export default function PublicRegisterPage() {
   // bypass above shouldn't apply here either.
   const disableMultiSegmentEnroll = useMemo(
     () => !!nodes.find(n => n.parent_id === null)?.behavior?.disable_multi_segment_enroll,
+    [nodes]
+  )
+
+  // Submission-mode forms (root flow_mode, lib/entryMode.ts) are meant to be filled in over and
+  // over, so the "you already registered from this device" stop screen never applies to them.
+  const submissionMode = useMemo(
+    () => flowModeOf(nodes.find(n => n.parent_id === null)?.behavior) === 'submission',
     [nodes]
   )
 
@@ -197,7 +205,7 @@ export default function PublicRegisterPage() {
   // Already registered on this device, per the durable marker — show a
   // stop screen instead of the form, with a small escape hatch in case
   // they deliberately need to submit a second one (e.g. a different team).
-  if (alreadyDone && !proceedAnyway) {
+  if (alreadyDone && !proceedAnyway && !submissionMode) {
     return (
       <div className="min-h-screen p-6 flex items-center justify-center" style={{ background: 'var(--bg)' }}>
         <div className="max-w-md w-full">

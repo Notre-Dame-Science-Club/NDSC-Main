@@ -9,6 +9,7 @@ import { FormBlock, normalizeBlocks, builtinFieldDefs } from '@/lib/formBlocks'
 import { THEME_PRESETS, FONT_OPTIONS, COVER_RATIO_OPTIONS } from '@/lib/appearancePresets'
 import type { FormNode, FormGraph } from '@/lib/formGraph'
 import { FORM_NODE_KIND_LABEL } from '@/lib/formGraph'
+import { flowModeOf, FLOW_MODES } from '@/lib/entryMode'
 
 const inputCls = 'w-full px-3 py-2 rounded-lg text-sm outline-none border'
 const inputStyle = { background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--white)' }
@@ -49,6 +50,9 @@ export default function NodeEditorPage() {
   const [graph, setGraph] = useState<FormGraph | null>(null)
   const [node, setNode] = useState<FormNode | null>(null)
   const [otherNodes, setOtherNodes] = useState<{ id: string; label: string }[]>([])
+  // The graph's ROOT node behavior (for non-root nodes): decides whether the form is in
+  // 'submission' mode, which makes the per-node "Allow multiple entries" toggle redundant.
+  const [rootBehavior, setRootBehavior] = useState<any>(null)
   // The parent activity/olympiad's own title/description/cover image, for
   // the "Auto-pull from the event" toggles below and their live preview.
   const [owner, setOwner] = useState<{ title: string | null; description: string | null; cover_image_url: string | null; subjects?: { id: string; name: string }[] } | null>(null)
@@ -85,6 +89,7 @@ export default function NodeEditorPage() {
         // otherNodes: every other node in the graph, so link_button
         // blocks can pick a target_node_id. Excludes the current node
         // to avoid self-loops in the picker.
+        setRootBehavior(((data.nodes || []).find((n: FormNode) => n.parent_id === null) as any)?.behavior || null)
         setOtherNodes((data.nodes || [])
           .filter((n: FormNode) => n.id !== nodeId)
           .map((n: FormNode) => ({ id: n.id, label: n.label })))
@@ -156,6 +161,7 @@ export default function NodeEditorPage() {
   const patchAppearance = (changes: Record<string, any>) => {
     setNode(prev => prev ? { ...prev, appearance: { ...(prev.appearance || {}), ...changes } } : prev)
   }
+  const submissionMode = flowModeOf(node && node.parent_id === null ? node.behavior : rootBehavior) === 'submission'
   const patchBehavior = (changes: Record<string, any>) => {
     setNode(prev => prev ? { ...prev, behavior: { ...(prev.behavior || {}), ...changes } } : prev)
   }
@@ -408,6 +414,23 @@ export default function NodeEditorPage() {
 
           {graph?.owner_kind === 'activity' && node.parent_id === null && (
             <div className="rounded-lg p-3 mb-3" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
+              <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--white)' }}>What is this form for?</label>
+              <select value={flowModeOf(node.behavior)}
+                onChange={e => patchBehavior({ flow_mode: e.target.value === 'submission' ? 'submission' : undefined })}
+                className="w-full rounded-lg px-3 py-2 text-sm" style={{ background: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--white)' }}>
+                {FLOW_MODES.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
+              </select>
+              <p className="text-[11px] mt-1.5" style={{ color: 'var(--muted)' }}>
+                {FLOW_MODES.find(m => m.value === flowModeOf(node.behavior))?.help}{' '}
+                {flowModeOf(node.behavior) === 'submission'
+                  ? 'Public pages say "Submit" instead of "Register", and every end-form accepts unlimited entries per person (needs database migration 44). The options below about segments do not apply.'
+                  : 'Pick "Submissions" for a call for articles, photos, etc.'}
+              </p>
+            </div>
+          )}
+
+          {graph?.owner_kind === 'activity' && node.parent_id === null && flowModeOf(node.behavior) !== 'submission' && (
+            <div className="rounded-lg p-3 mb-3" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
               <label className="flex items-center gap-2 text-sm cursor-pointer" style={{ color: 'var(--white)' }}>
                 <input type="checkbox" checked={!!node.behavior.disable_multi_segment_enroll}
                   onChange={e => patchBehavior({ disable_multi_segment_enroll: e.target.checked || undefined })} />
@@ -448,7 +471,7 @@ export default function NodeEditorPage() {
             )
           })()}
 
-          {graph?.owner_kind === 'activity' && node.is_terminal && (
+          {graph?.owner_kind === 'activity' && node.is_terminal && !submissionMode && (
             <div className="rounded-lg p-3 mb-3" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
               <label className="flex items-center gap-2 text-sm cursor-pointer" style={{ color: 'var(--white)' }}>
                 <input type="checkbox" checked={!!node.behavior.allow_multiple_entries}

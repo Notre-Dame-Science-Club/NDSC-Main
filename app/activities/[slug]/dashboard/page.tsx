@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useRef } from 'react'
+import { VOCAB, type FlowMode } from '@/lib/entryMode'
 import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { segmentAuthHeaders } from '@/lib/clientAuthHeaders'
@@ -44,6 +45,7 @@ export default function ActivityDashboardPage() {
   // another segment" door below when the organizer wants one
   // registration per person for this event, period.
   const [disableMultiSegmentEnroll, setDisableMultiSegmentEnroll] = useState(false)
+  const [flowMode, setFlowMode] = useState<FlowMode>('registration')   // lib/entryMode.ts
   const [viewAsTeamMemberId, setViewAsTeamMemberId] = useState<string | null>(null)
 
   // Team member login
@@ -93,6 +95,7 @@ export default function ActivityDashboardPage() {
       setNodeLabel(data.node_label || null)
       setSiblingRegs(data.siblings || [])
       setDisableMultiSegmentEnroll(!!data.disable_multi_segment_enroll)
+      setFlowMode(data.flow_mode === 'submission' ? 'submission' : 'registration')
       setEditForm({
         full_name: data.registration.full_name, phone: data.registration.phone,
         email: data.registration.email, college: data.registration.college,
@@ -816,22 +819,22 @@ export default function ActivityDashboardPage() {
         )}
 
         {/* ── Other segments of this event ─────────────────────────────── */}
-        {session?.id && (siblingRegs.length > 0 || !disableMultiSegmentEnroll) && (
+        {session?.id && (siblingRegs.length > 0 || !disableMultiSegmentEnroll || flowMode === 'submission') && (
           <div className="rounded-2xl border p-4" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
             {siblingRegs.length > 0 && (
               <>
                 <p className="text-xs font-bold uppercase tracking-wide mb-3" style={{ color: 'var(--muted)' }}>
-                  Your registrations for this event
+                  {VOCAB[flowMode].listTitle}
                 </p>
                 <div className="flex flex-col gap-2 mb-3">
                   <div className="px-3 py-2 rounded-lg text-sm font-semibold" style={{ background: 'rgba(var(--blue-rgb), 0.1)', color: 'var(--blue)' }}>
-                    {category?.name || nodeLabel || 'This registration'} — you're viewing this one
+                    {category?.name || nodeLabel || `This ${VOCAB[flowMode].listItemFallback.toLowerCase()}`} — {VOCAB[flowMode].listCurrent}
                   </div>
                   {siblingRegs.map(s => (
                     <Link key={s.id} href={`/activities/${slug}/dashboard?reg=${s.id}`}
                       className="px-3 py-2 rounded-lg text-sm flex items-center justify-between"
                       style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', color: 'var(--white)' }}>
-                      {s.label || 'Registration'}
+                      {s.label || VOCAB[flowMode].listItemFallback}
                       <span style={{ color: 'var(--muted)' }}>View →</span>
                     </Link>
                   ))}
@@ -842,11 +845,11 @@ export default function ActivityDashboardPage() {
                 to one registration per person (disable_multi_segment_enroll) —
                 siblings can still exist from before that setting was turned
                 on, which is why the card above can still show even then. */}
-            {!disableMultiSegmentEnroll && (
+            {(flowMode === 'submission' || !disableMultiSegmentEnroll) && (
               <Link href={`/register/activity/${session.id}?newSegment=1`}
                 className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold w-full"
                 style={{ background: 'var(--cat-teal)', color: '#000' }}>
-                Register for another segment →
+                {VOCAB[flowMode].anotherButton}
               </Link>
             )}
           </div>

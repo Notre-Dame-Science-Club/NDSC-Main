@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import { useMyActivityRegistrations } from '@/hooks/useMyActivityRegistrations'
+import { VOCAB, type FlowMode } from '@/lib/entryMode'
 
 // Decides what the registration CTA actually shows. Previously this was
 // a static server-rendered "Register Now" link that had no idea whether
@@ -25,6 +26,7 @@ export default function RegistrationCTA({
   slug,
   registrationNote,
   disableMultiSegmentEnroll,
+  mode = 'registration',
 }: {
   sessionId: string
   slug: string
@@ -33,8 +35,13 @@ export default function RegistrationCTA({
   // this activity treats itself as one registration per person overall,
   // so the "Register for another segment" door below should stay shut.
   disableMultiSegmentEnroll?: boolean
+  // Root-node flow_mode (lib/entryMode.ts). 'submission' swaps the wording and makes
+  // "submit another entry" the main action once someone has already sent something in.
+  mode?: FlowMode
 }) {
-  const { isMember, loading, getRegistrationForSession } = useMyActivityRegistrations()
+  const v = VOCAB[mode]
+  const submission = mode === 'submission'
+  const { isMember, loading, registrations, getRegistrationForSession } = useMyActivityRegistrations()
   const [deviceRegId, setDeviceRegId] = useState<string | null>(null)
   const [checked, setChecked] = useState(false)
 
@@ -64,6 +71,10 @@ export default function RegistrationCTA({
   // screen looks a lot like being logged out, even though it has nothing
   // to do with the member session.
   const dashboardRegId = serverReg?.id || deviceRegId
+  // How many entries this member has already sent (server truth; unknown for anonymous visitors).
+  const entryCount = isMember
+    ? registrations.filter(r => r.activity_session_id === sessionId || r.session?.id === sessionId).length
+    : null
 
   if (alreadyRegistered) {
     return (
@@ -71,7 +82,7 @@ export default function RegistrationCTA({
         style={{ background: 'rgba(var(--cat-teal-rgb), 0.06)', borderColor: 'rgba(var(--cat-teal-rgb), 0.4)' }}>
         <div className="flex items-center gap-2">
           <CheckCircle2 size={18} style={{ color: 'var(--cat-teal)' }} />
-          <p className="font-bold text-base" style={{ color: 'var(--white)' }}>You're already registered for this event</p>
+          <p className="font-bold text-base" style={{ color: 'var(--white)' }}>{v.doneTitle(entryCount)}</p>
         </div>
         {/* Two actions, not one: "already registered" used to be a dead
             end here — the only link out was the dashboard, with no way to
@@ -86,17 +97,23 @@ export default function RegistrationCTA({
             the event's root form node — then there's only ever one
             registration per person, and this stays a single button. */}
         <div className="flex items-center gap-3 flex-wrap">
-          {!disableMultiSegmentEnroll && (
+          {/* Registration mode: "another segment" is the secondary door, the dashboard the main one.
+              Submission mode flips it — sending another entry is what people come back to do. */}
+          {(submission || !disableMultiSegmentEnroll) && (
             <Link href={`/register/activity/${sessionId}?newSegment=1`}
               className="px-6 py-3 rounded-xl font-bold text-sm flex-shrink-0 transition-all hover:-translate-y-0.5"
-              style={{ background: 'transparent', color: 'var(--cat-teal)', border: '1px solid var(--cat-teal)', fontFamily: 'inherit' }}>
-              Register for another segment →
+              style={submission
+                ? { background: 'var(--cat-teal)', color: '#000', fontFamily: 'inherit' }
+                : { background: 'transparent', color: 'var(--cat-teal)', border: '1px solid var(--cat-teal)', fontFamily: 'inherit' }}>
+              {v.anotherButton}
             </Link>
           )}
           <Link href={dashboardRegId ? `/activities/${slug}/dashboard?reg=${dashboardRegId}` : `/activities/${slug}/dashboard`}
             className="px-6 py-3 rounded-xl font-bold text-sm flex-shrink-0 transition-all hover:-translate-y-0.5"
-            style={{ background: 'var(--cat-teal)', color: '#000', fontFamily: 'inherit' }}>
-            Open My Dashboard →
+            style={submission
+              ? { background: 'transparent', color: 'var(--cat-teal)', border: '1px solid var(--cat-teal)', fontFamily: 'inherit' }
+              : { background: 'var(--cat-teal)', color: '#000', fontFamily: 'inherit' }}>
+            {v.dashboardButton}
           </Link>
         </div>
       </div>
@@ -107,7 +124,7 @@ export default function RegistrationCTA({
     <div className="rounded-2xl border p-6 mb-8 flex items-center justify-between gap-4 flex-wrap"
       style={{ background: 'rgba(var(--blue-rgb), 0.06)', borderColor: 'rgba(var(--blue-rgb), 0.3)' }}>
       <div>
-        <p className="font-bold text-base mb-1" style={{ color: 'var(--white)' }}>Registration is open</p>
+        <p className="font-bold text-base mb-1" style={{ color: 'var(--white)' }}>{v.openTitle}</p>
         {registrationNote && (
           <p className="text-sm" style={{ color: 'var(--muted)' }}>{registrationNote}</p>
         )}
@@ -115,7 +132,7 @@ export default function RegistrationCTA({
       <Link href={`/register/activity/${sessionId}`}
         className="px-6 py-3 rounded-xl font-bold text-sm text-black flex-shrink-0 transition-all hover:-translate-y-0.5"
         style={{ background: 'var(--blue)', fontFamily: 'inherit' }}>
-        Register Now →
+        {v.openButton}
       </Link>
     </div>
   )

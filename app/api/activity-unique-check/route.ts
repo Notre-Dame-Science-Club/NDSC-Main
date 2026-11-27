@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase'
+import { flowModeOf } from '@/lib/entryMode'
 import { NextRequest } from 'next/server'
 import { apiError, apiOk } from '@/lib/api/response'
 import { checkRateLimitShared, clientIp, tooManyRequests } from '@/lib/api/rateLimit'
@@ -60,8 +61,18 @@ export async function GET(req: NextRequest) {
   // the same person may finish it again (see the submit route / db/44).
   if (segmentNodeId) {
     const { data: n } = await supabaseAdmin
-      .from('form_nodes').select('behavior').eq('id', segmentNodeId).maybeSingle()
+      .from('form_nodes').select('behavior, graph_id').eq('id', segmentNodeId).maybeSingle()
     if ((n as any)?.behavior?.allow_multiple_entries) return apiOk({ taken: false })
+    // Submission-mode forms (root flow_mode, lib/entryMode.ts) allow unlimited entries everywhere.
+    if ((n as any)?.graph_id) {
+      const { data: g } = await supabaseAdmin
+        .from('form_graphs').select('root_node_id').eq('id', (n as any).graph_id).maybeSingle()
+      if ((g as any)?.root_node_id) {
+        const { data: root } = await supabaseAdmin
+          .from('form_nodes').select('behavior').eq('id', (g as any).root_node_id).maybeSingle()
+        if (flowModeOf((root as any)?.behavior) === 'submission') return apiOk({ taken: false })
+      }
+    }
   }
 
   const isTopLevel = TOP_LEVEL_COLS.has(field)

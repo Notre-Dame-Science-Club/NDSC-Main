@@ -5,11 +5,13 @@
 // (only an explicit `false` closes), except is_upcoming which the UI also requires.
 export type OpenResult = { open: true } | { open: false; reason: string }
 
-export function activityRegistrationOpen(s: any, now = new Date()): OpenResult {
+export function activityRegistrationOpen(s: any, now = new Date(), mode: 'registration' | 'submission' = 'registration'): OpenResult {
+  // `mode` only changes the wording of the reason (see lib/entryMode.ts); the rules are identical.
+  const sub = mode === 'submission'
   if (!s) return { open: false, reason: 'This event could not be found.' }
-  if (s.is_upcoming === false) return { open: false, reason: 'Registration is closed for this event.' }
-  if (s.registration_enabled === false) return { open: false, reason: 'Registration is not open for this event.' }
-  if (s.reg_deadline && now > new Date(s.reg_deadline)) return { open: false, reason: 'The registration deadline has passed.' }
+  if (s.is_upcoming === false) return { open: false, reason: sub ? 'Submissions are closed.' : 'Registration is closed for this event.' }
+  if (s.registration_enabled === false) return { open: false, reason: sub ? 'Submissions are not open yet.' : 'Registration is not open for this event.' }
+  if (s.reg_deadline && now > new Date(s.reg_deadline)) return { open: false, reason: sub ? 'The submission deadline has passed.' : 'The registration deadline has passed.' }
   return { open: true }
 }
 
