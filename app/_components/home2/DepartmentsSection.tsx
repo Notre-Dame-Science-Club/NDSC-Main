@@ -19,7 +19,7 @@ export default function DepartmentsSection() {
   return (
     <section className="ch" id="ch-depts" data-cosmos-chapter>
       <div className="ch-head" data-rv="fade">
-        <span className="k">Structure</span>
+        <span className="k"><b>02</b> — Structure</span>
         <span className="ch-rule" />
         <span className="k">SIX TEAMS</span>
       </div>

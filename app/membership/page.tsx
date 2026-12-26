@@ -35,11 +35,11 @@ export default function MembershipPage() {
       <div className="fixed inset-0 grid-bg opacity-20 pointer-events-none" />
 
       {/* HERO */}
-      <section className="edition-head edition-banner membership-intro relative pt-32 pb-16 px-4 sm:px-6">
+      <section className="relative pt-32 pb-16 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto text-center">
           <div className="section-label mb-3 inline-block">Membership</div>
           <h1 className="text-3xl sm:text-5xl font-black mb-5" style={{ fontFamily: 'inherit' }}>
-            Become an <span style={{ color: "var(--blue)" }}>NDSC member</span>
+            BECOME AN <span style={{ color: "var(--blue)" }}>NDSC MEMBER</span>
           </h1>
           <p className="text-sm sm:text-base max-w-2xl mx-auto" style={{ color: "var(--muted)" }}>
             Join Bangladesh's oldest college science club. Get a department, a community, and a

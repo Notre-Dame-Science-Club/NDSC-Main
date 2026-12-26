@@ -5,7 +5,9 @@ import Link from "next/link";
 
 /**
  * Chapter 6. Same /api/publications?latest=true&category=annual_magazine
- * fetch as the original AudriCTA — new layout only. Falls back to the AUDRI title and a black-hole illustration.
+ * fetch as the original AudriCTA — new layout only. Falls back to the
+ * atom-mark plate (no <img>) when no cover has been published yet, same
+ * as before.
  */
 export default function AudriSection() {
   const [cover, setCover] = useState<string | null>(null);
@@ -25,7 +27,7 @@ export default function AudriSection() {
   return (
     <section className="ch" id="ch-audri" data-cosmos-chapter>
       <div className="ch-head" data-rv="fade">
-        <span className="k">Publication</span>
+        <span className="k"><b>06</b> — Publication</span>
         <span className="ch-rule" />
         <span className="k">ANNUAL</span>
       </div>
@@ -45,11 +47,11 @@ export default function AudriSection() {
               </svg>
             </div>
           )}
-          {!cover && <div className="tx"><b>অদ্রি</b><span>AUDRI · Annual publication</span></div>}
+          <div className="tx"><b>অদ্রি</b><span>AUDRI · ANNUAL PUBLICATION</span></div>
         </div>
         <div className="ch-story-copy">
           <h2 className="ch-display ch-sec" data-rv="up" style={{ maxWidth: "12ch", marginBottom: 20 }}>
-            <em>AUDRI</em>, the club&apos;s own magazine.
+            AUDRI — the club&apos;s own magazine.
           </h2>
           <p className="ch-body-lg" data-rv="up">
             Annual science publication — articles on quantum entanglement, CRISPR, neural networks and

@@ -13,7 +13,7 @@ type NavItem = { href?: string; label: string; children?: NavChild[] };
 const STATIC_NAV: NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
-  { label: "Activities", href: "/activities", children: [] },
+  { label: "Activities", children: [] },
   { href: "/publication", label: "Publication" },
   {
     label: "Executives",
@@ -43,10 +43,9 @@ const NAV_ALT: Record<string, string> = {
 
 function AuthButton({ mobile = false }: { mobile?: boolean }) {
   const [loggedIn, setLoggedIn] = useState(false);
-  const [ready, setReady] = useState(!process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if(!process.env.NEXT_PUBLIC_SUPABASE_URL) return;
     let unsub: (() => void) | undefined;
     import("@/lib/supabase").then(({ supabase }) => {
       supabase.auth.getSession().then(({ data }) => {
@@ -98,6 +97,85 @@ export default function Navbar() {
   const [stuck, setStuck] = useState(false);
   const pathname = usePathname();
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const desktopWheelRef = useRef<HTMLSpanElement | null>(null);
+  const mobileWheelRef = useRef<HTMLSpanElement | null>(null);
+
+  // Drive the wheel from JS. The same animator that moves the wheel
+  // also writes the text visibility directly to the DOM, so motion
+  // and text stay in perfect sync without React re-renders.
+  useEffect(() => {
+    let raf = 0;
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // ── Timing of one cycle, in seconds ──────────────────────────────
+    const CYCLE = 15;
+    const ROLL_DURATION = 2.4;
+    const PARK_DURATION = 1.0;
+    const IDLE_FRACTION = 0.30;
+    // idle = 4.5s, roll-out = 2.4s, park = 1.0s, roll-back = 2.4s, trailing idle = 4.7s
+
+    // Cubic ease-in-out — smooth acceleration, slight settle.
+    const easeInOut = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    // Wait one frame so refs are populated after mount.
+    const start = performance.now();
+    let lastMoving: boolean | null = null;
+
+    const setMovingAttr = (el: HTMLElement | null, v: boolean) => {
+      if (!el) return;
+      if (el.dataset.moving !== String(v)) el.dataset.moving = String(v);
+    };
+    const setTransform = (el: HTMLElement | null, tx: number, rot: number) => {
+      if (!el) return;
+      el.style.transform = `translateX(${tx}px) rotate(${rot}deg)`;
+    };
+
+    const tick = (now: number) => {
+      const t = ((now - start) / 1000) % CYCLE;
+      const phase = t / CYCLE;
+
+      let rot = 0;
+      const rollFrac = ROLL_DURATION / CYCLE;
+      const parkFrac = PARK_DURATION / CYCLE;
+      const rollStart = IDLE_FRACTION;
+      const parkStart = rollStart + rollFrac;
+      const rollBackStart = parkStart + parkFrac;
+      const cycleEnd = rollBackStart + rollFrac;
+
+      if (phase >= rollStart && phase < parkStart) {
+        const k = (phase - rollStart) / rollFrac;
+        const e = easeInOut(k);
+        // Pure in-place rotation — no horizontal translate, so the icon
+        // never leaves its flex slot on mobile. The outer span has
+        // `overflow: hidden` so any minor pixel-rounding stays inside
+        // the icon's footprint.
+        rot = 360 * e;
+      } else if (phase >= parkStart && phase < rollBackStart) {
+        rot = 360;
+      } else if (phase >= rollBackStart && phase < cycleEnd) {
+        const k = (phase - rollBackStart) / rollFrac;
+        const e = easeInOut(k);
+        rot = 360 * (1 - e);
+      }
+
+      const moving = rot !== 0;
+      setTransform(desktopWheelRef.current?.firstElementChild as HTMLElement | null, 0, rot);
+      setTransform(mobileWheelRef.current?.firstElementChild as HTMLElement | null, 0, rot);
+      if (moving !== lastMoving) {
+        lastMoving = moving;
+        const dt = desktopWheelRef.current?.parentElement?.querySelector<HTMLElement>(".ndsc-logo-text-wrap");
+        const mt = mobileWheelRef.current?.parentElement?.querySelector<HTMLElement>(".t1-wrap");
+        setMovingAttr(dt, moving);
+        setMovingAttr(mt, moving);
+      }
+
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   // The bar starts fully transparent over the hero (matching the cosmos
   // scene design) and only picks up its glass/blur/border once the page
@@ -118,7 +196,7 @@ export default function Navbar() {
         setNav((prev) =>
           prev.map((item) =>
             item.label === "Activities"
-              ? { ...item, children: [{ href: "/activities", label: "All activities" }, ...types.map((t) => ({ href: "/activities?tab="+t.slug, label: t.name, icon: t.icon }))] }
+              ? { ...item, children: types.map((t) => ({ href: `/activities?tab=${t.slug}`, label: t.name, icon: t.icon })) }
               : item
           )
         );
@@ -306,9 +384,9 @@ export default function Navbar() {
 
           {/* LOGO */}
           <Link href="/" className="ndsc-logo-glow flex items-center gap-2.5 sm:gap-3 shrink-0 z-10 group">
-            <span className="ndsc-logo-mark relative shrink-0" style={{ width: "var(--navbar-logo, 42px)", height: "var(--navbar-logo, 42px)", display: "inline-block" }}>
+            <span ref={desktopWheelRef} className="ndsc-logo-mark relative shrink-0" style={{ width: "var(--navbar-logo, 42px)", height: "var(--navbar-logo, 42px)", display: "inline-block" }}>
               <span className="ndsc-logo-mark-inner">
-                <Image src="/campus/crest.webp" alt="NDSC" fill sizes="42px" className="object-contain" priority />
+                <Image src="/images/cropped-logo.png" alt="NDSC" fill sizes="42px" className="object-contain" priority />
               </span>
             </span>
             <div className="ndsc-logo-text-wrap flex flex-col leading-none min-w-0">
@@ -333,8 +411,8 @@ export default function Navbar() {
                 item.children && item.children.length > 0 ? (
                   <div key={item.label} className="relative"
                     onMouseEnter={() => handleMouseEnter(item.label)}
-                    onMouseLeave={handleMouseLeave} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpenDesktop(null)}} onKeyDown={e=>{if(e.key==="Escape")setOpenDesktop(null)}}>
-                    <button aria-expanded={openDesktop===item.label} onClick={()=>setOpenDesktop(item.label)} className={`nav-link flex items-center gap-1.5 ${openDesktop === item.label ? "active" : ""}`}>
+                    onMouseLeave={handleMouseLeave}>
+                    <button className={`nav-link flex items-center gap-1.5 ${openDesktop === item.label ? "active" : ""}`}>
                       <span className="nav-link-txt">
                         <span className="main">{item.label}</span>
                         <span className="alt">{NAV_ALT[item.label] || item.label}</span>
@@ -343,7 +421,6 @@ export default function Navbar() {
                     </button>
                     <div style={{
                       position: "absolute", top: "calc(100% + 10px)", left: "50%",
-                      visibility: openDesktop === item.label ? "visible" : "hidden",
                       opacity: openDesktop === item.label ? 1 : 0,
                       pointerEvents: openDesktop === item.label ? "auto" : "none",
                       transition: "opacity .15s, transform .15s",
@@ -600,14 +677,13 @@ export default function Navbar() {
         className={`mnav-drawer lg:hidden ${mobileOpen ? "open" : ""}`}
         role="dialog"
         aria-modal="true"
-        inert={!mobileOpen}
         aria-label="Mobile navigation"
       >
         <div className="mnav-header">
           <Link href="/" className="mnav-brand" onClick={() => setMobileOpen(false)}>
-            <span className="mark" style={{ width: 36, height: 36, position: "relative", display: "inline-block", overflow: "hidden", borderRadius: 6 }}>
+            <span ref={mobileWheelRef} className="mark" style={{ width: 36, height: 36, position: "relative", display: "inline-block", overflow: "hidden", borderRadius: 6 }}>
               <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%", position: "relative" }}>
-                <Image src="/campus/crest.webp" alt="NDSC" width={30} height={30} className="object-contain" />
+                <Image src="/images/cropped-logo.png" alt="NDSC" width={30} height={30} className="object-contain" />
               </span>
             </span>
             <div className="flex flex-col leading-none min-w-0">

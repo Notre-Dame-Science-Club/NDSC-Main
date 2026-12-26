@@ -240,7 +240,7 @@ export default function OlympiadListPage() {
   return (
     <div className="min-h-screen py-16 px-4" style={{ background: bg }}>
       <div className="max-w-4xl mx-auto">
-        <div className="edition-head edition-banner olympiad-intro text-center mb-12">
+        <div className="text-center mb-12">
           <h1 className="text-3xl font-bold mb-3" style={{ fontFamily: 'inherit', color: accent }}>
             NDSC Olympiads
           </h1>

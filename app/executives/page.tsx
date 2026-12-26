@@ -458,7 +458,7 @@ export default function ExecutivesPage() {
         </div>
 
         {/* Title */}
-        <div className="edition-head exec-intro" style={{ textAlign:"center",padding:"1.5rem 1rem 0.5rem" }}>
+        <div style={{ textAlign:"center",padding:"1.5rem 1rem 0.5rem" }}>
           <h1 style={{ fontFamily:"'Gilroy','Montserrat','Poppins',sans-serif",fontWeight:800,fontSize:"clamp(1.9rem,5.5vw,3.4rem)",letterSpacing:"0.04em",lineHeight:1.1,color:"#ffffff",textShadow:"0 0 50px rgba(var(--blue-rgb), 0.18)" }}>
             {activeView==="committee"?<>Meet the Executive <span style={{ color:"var(--blue)" }}>Committee</span></>:<>Meet the Chief Patron, Founder <span style={{ color:"var(--blue)" }}>&amp; Moderators</span></>}
           </h1>

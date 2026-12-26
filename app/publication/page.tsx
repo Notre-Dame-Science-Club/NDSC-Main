@@ -150,14 +150,14 @@ export default function PublicationPage() {
             </div>
 
             {/* Text Content */}
-            <div className="edition-head flex flex-col justify-center">
+            <div className="flex flex-col justify-center">
               <h1 className="reveal text-5xl md:text-6xl lg:text-7xl font-black mb-4 leading-tight"
                 style={{ fontFamily: 'inherit' }}>
                 অদ্রি
                 <br />
                 <span style={{
                   color: 'var(--blue)',
-                  textShadow: 'none'
+                  textShadow: '0 0 30px rgba(0, 150, 255, 0.5)'
                 }}>AUDRI</span>
               </h1>
 

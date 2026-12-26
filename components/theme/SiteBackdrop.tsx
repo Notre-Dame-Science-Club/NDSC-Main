@@ -33,7 +33,6 @@ export default function SiteBackdrop({ theme }: { theme: ThemeId }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const intensity = INTENSITY[theme];
-  if (isHome) return null;
 
   return (
     <div className="site-backdrop" aria-hidden="true">
@@ -41,6 +40,7 @@ export default function SiteBackdrop({ theme }: { theme: ThemeId }) {
         key={theme /* a full re-mount on theme change is simpler and safer
                       than trying to hot-swap the WebGL scene's intensity */}
         intensity={intensity}
+        sectionSelector={isHome ? "[data-cosmos-chapter]" : undefined}
       />
     </div>
   );

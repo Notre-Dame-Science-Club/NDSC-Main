@@ -363,8 +363,7 @@ export default function AboutPage() {
       }));
   }, []);
 
-  const { videoUrl } = heroData;
-  const posterUrl=heroData.posterUrl || "/campus/photo-quad.webp";
+  const { videoUrl, posterUrl } = heroData;
 
   return (
     <div className="ab-page min-h-screen relative z-10" style={{ paddingTop: "64px" }}>
@@ -412,10 +411,10 @@ export default function AboutPage() {
         />
         
         {/* Content */}
-        <div className="edition-head relative z-20 max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <div className="reveal section-label justify-center mb-3">Notre Dame College · Dhaka</div>
+        <div className="relative z-20 max-w-3xl mx-auto px-4 sm:px-6 text-center">
+          <div className="reveal section-label justify-center mb-3">[ OUR SCIENCE CLUB ]</div>
           <h1 className="reveal text-4xl sm:text-6xl font-black mb-5" style={{ fontFamily: 'inherit' }}>
-            About <span style={{ color: "var(--blue)" }}>NDSC</span>
+            ABOUT <span style={{ color: "var(--blue)" }}>NDSC</span>
           </h1>
           <p className="reveal text-sm sm:text-base mt-3 font-medium" style={{ color: "var(--muted)", fontFamily: 'inherit' }}>
             Our Science Club

@@ -4,7 +4,8 @@ import Image from "next/image";
 /**
  * Chapter 4. Same copy, same photos, same /about#moderator and /about#gs
  * links as the original LeadersSection — only the visual treatment changes
- * here.
+ * here. The quotes are split into words client-side by <HomeChrome> for
+ * the staggered reveal (see .ch-leader-card q .qword in home2.css).
  */
 const LEADERS = [
   {
@@ -31,12 +32,12 @@ export default function LeadersSection() {
   return (
     <section className="ch" id="ch-leaders" data-cosmos-chapter>
       <div className="ch-head" data-rv="fade">
-        <span className="k">Leadership</span>
+        <span className="k"><b>04</b> — Leadership</span>
         <span className="ch-rule" />
         <span className="k">2025–26</span>
       </div>
       <div className="ch-story-grid" style={{ marginBottom: "clamp(30px,5vh,56px)" }}>
-        <h2 className="ch-display ch-sec" data-rv="up" style={{ maxWidth: "12ch" }}>Voices from the club.</h2>
+        <h2 className="ch-display ch-sec" data-rv="up" style={{ maxWidth: "12ch" }}>Voice of our leaders.</h2>
         <p className="ch-body-lg" data-rv="up" style={{ paddingTop: 8 }}>
           The people carrying the club&apos;s motto — Science in Human Welfare — into this session.
         </p>

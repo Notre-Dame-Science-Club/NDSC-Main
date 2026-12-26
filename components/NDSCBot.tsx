@@ -19,7 +19,7 @@ const SUGGESTIONS = [
   "Achievements?",
 ];
 
-const BOT_ICON = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="1em" height="1em" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-9 9H4l1.5-3A9 9 0 1 1 21 11.5Z"/><path d="M7 11.5h10M9 8h6"/></svg>;
+const BOT_ICON = <FontAwesomeIcon icon={faRobot} />;
 
 // ── Convert **bold** markdown → <strong> and preserve newlines ──
 function parseMarkdown(text: string): string {
@@ -237,21 +237,30 @@ export default function NDSCBot() {
 
       {/* ════ FLOATING BUTTON ════ */}
       <div style={{
-        position: "fixed", bottom: 22, right: 18, zIndex: 1002,
+        position: "fixed", bottom: 24, right: 24, zIndex: 1002,
         display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 10,
       }}>
+        {!open && (
+          <div style={{
+            position: "absolute", bottom: 0, right: 0,
+            width: 56, height: 56, borderRadius: "50%",
+            border: "2px solid rgba(var(--blue-rgb), 0.6)",
+            animation: "ndscBotPulseRing 1.8s ease-out infinite",
+            pointerEvents: "none",
+          }} />
+        )}
         <button
           onClick={() => setOpen((o) => !o)}
           aria-label={open ? "Close AI assistant" : "Open AI assistant"}
           style={{
             width: 56, height: 56, borderRadius: "50%",
-            background: "#15191e",
-            border: "1px solid #fff4",
-            boxShadow: "0 4px 18px #0002",
+            background: open ? "rgba(var(--blue-rgb), 0.15)" : "rgba(var(--blue-rgb), 0.9)",
+            border: "2px solid rgba(var(--blue-rgb), 0.8)",
+            boxShadow: "0 0 28px rgba(var(--blue-rgb), 0.45)",
             cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: open ? 20 : 22,
-            color: "#fff",
+            color: open ? "var(--blue, var(--blue))" : "#000",
             transition: "all .3s cubic-bezier(0.22,1,0.36,1)",
             flexShrink: 0,
           }}

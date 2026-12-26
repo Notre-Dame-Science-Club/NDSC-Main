@@ -27,7 +27,11 @@ export default function FounderSection() {
         </figure>
         <div className="ch-founder-bio">
           <p className="ch-body" data-rv="up">
-            <strong>18 September 1955</strong> marked the formal launch of NDSC. Two years earlier, <strong>Fr. Richard William Timm, C.S.C.</strong> had begun laboratory sessions for students at Motijheel. The club still works by the motto <strong>“Science in Human Welfare.”</strong>
+            Holding the noble motto <strong>&quot;Science in Human Welfare,&quot;</strong> the eminent
+            scientist <strong>Fr. Richard William Timm, C.S.C.</strong> inaugurated the flag of NDSC on{" "}
+            <strong>September 18, 1955</strong>, alongside 19 founding student members. Seven decades
+            on, NDSC remains the country&apos;s oldest and most prestigious scientific club — the
+            trailblazer in spreading scientific awareness among the people.
           </p>
         </div>
       </div>

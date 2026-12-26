@@ -1,5 +1,4 @@
 'use client'
-import ObservatoryEditor from './ObservatoryEditor'
 import { useEffect, useState, useCallback } from 'react'
 import { CURATED_GOOGLE_FONTS, searchGoogleFonts, buildGoogleFontsUrl, parseGoogleFontsFamily, isGoogleFontsUrl } from '@/lib/googleFonts'
 import { isValidHex } from '@/lib/color'
@@ -182,7 +181,7 @@ export default function AppearanceSettingsAdmin() {
         Appearance
       </h1>
       <p className="text-sm mb-6" style={{ color: 'var(--muted)' }}>
-        Use Save design for the homepage observatory. Other appearance controls save instantly.
+        Changes save instantly and apply site-wide for every visitor.
       </p>
 
       {loading ? (
@@ -190,7 +189,6 @@ export default function AppearanceSettingsAdmin() {
       ) : (
         <div className="space-y-5">
 
-          <ObservatoryEditor />
           {/* THEME MODEL */}
           <div className="rounded-xl border p-6" style={sectionCard}>
             <label className="block text-xs mb-1.5 uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Default Theme Model</label>
