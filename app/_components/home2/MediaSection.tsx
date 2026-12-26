@@ -45,7 +45,7 @@ export default function MediaSection() {
   return (
     <section className="ch" id="ch-media" data-cosmos-chapter>
       <div className="ch-head" data-rv="fade">
-        <span className="k"><b>05</b> — Media</span>
+        <span className="k">Media</span>
         <span className="ch-rule" />
         <span className="k">NDSC OFFICIAL</span>
       </div>
@@ -58,17 +58,7 @@ export default function MediaSection() {
       </div>
 
       {status !== "ready" ? (
-        <div className="ch-media-empty" data-rv="up">
-          <div className="ch-media-empty-glyph" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M8 5.6 18.4 12 8 18.4z" stroke="currentColor" strokeWidth="1.4" /></svg>
-          </div>
-          <b>{status === "loading" ? "Loading the reel…" : "Nothing published yet"}</b>
-          <span>
-            {status === "loading"
-              ? "Fetching the latest from Admin ▸ Science Media."
-              : "Videos added and switched on in Admin ▸ Science Media will show up here automatically."}
-          </span>
-        </div>
+        <a className="media-feature" href="https://www.youtube.com/@ndscbd.official/" target="_blank" rel="noreferrer"><span className="obs-btn">Watch on YouTube ↗</span></a>
       ) : (
         <div className="ch-media-grid" data-rv="up">
           <div className="ch-media-main">
@@ -121,4 +111,3 @@ export default function MediaSection() {
     </section>
   );
 }
-

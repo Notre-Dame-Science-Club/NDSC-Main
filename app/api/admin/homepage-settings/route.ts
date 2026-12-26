@@ -3,6 +3,7 @@ import { NextRequest } from 'next/server'
 import { apiError, apiOk } from '@/lib/api/response'
 import { requireAdmin } from '@/lib/api/admin-auth'
 import { isAppearanceKey, validateAppearanceSetting } from '@/lib/safeStyle'
+import { settingsKey } from '@/lib/observatory'
 
 export async function GET() {
   const { data, error } = await supabaseAdmin
@@ -23,6 +24,7 @@ export async function PUT(req: NextRequest) {
   // This generic route used to accept ANY key/value, which bypassed the checks in
   // /api/admin/appearance-settings. Appearance keys go through the same validator.
   let value = body.value
+  if (body.key === settingsKey) return apiError('Use the Observatory editor to change the homepage.',400)
   if (isAppearanceKey(body.key)) {
     const checked = validateAppearanceSetting(body.key, body.value)
     if (!checked.ok) return apiError(checked.error, 400)

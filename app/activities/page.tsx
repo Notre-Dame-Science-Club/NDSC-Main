@@ -638,11 +638,11 @@ function ActivitySearchBar() {
 export default function ActivitiesPage() {
   return (
     <div className="min-h-screen relative z-10" style={{ paddingTop: "72px" }}>
-      <div className="py-16 text-center border-b"
+      <div className="edition-head edition-banner activity-index py-16 text-center border-b"
         style={{ background: "linear-gradient(180deg,var(--bg2),var(--bg))", borderColor: "var(--border)" }}>
         <div className="reveal section-label justify-center mb-2">Explore</div>
         <h1 className="reveal text-4xl md:text-5xl font-black mb-6" style={{ fontFamily: 'inherit' }}>
-          ALL <span style={{ color: "var(--blue)" }}>ACTIVITIES</span>
+          All <span style={{ color: "var(--blue)" }}>activities</span>
         </h1>
         <div className="reveal max-w-md mx-auto px-4">
           <ActivitySearchBar />

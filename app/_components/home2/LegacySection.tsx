@@ -8,28 +8,24 @@ import Link from "next/link";
  * profile (FounderSection) are their own components, rendered right after
  * this one in app/page.tsx.
  */
-export default function LegacySection() {
+export default function LegacySection({to="/about#departments"}:{to?:string}) {
   return (
     <section className="ch" id="ch-legacy" data-cosmos-chapter>
       <div className="ch-head" data-rv="fade">
-        <span className="k"><b>01</b> — Who We Are</span>
+        <span className="k">Who We Are</span>
         <span className="ch-rule" />
         <span className="k">EST. 1955</span>
       </div>
 
       <div className="ch-story-grid">
         <h2 className="ch-display ch-sec" data-rv="up" style={{ maxWidth: "13ch" }}>
-          South Asia&apos;s pioneer science club.
+          South Asia&apos;s <em>pioneer</em> science club.
         </h2>
         <div className="ch-story-copy">
           <p className="ch-body-lg" data-rv="up">
-            Notre Dame Science Club, also known as <strong>NDSC</strong>, is the most promising,
-            versatile and eminent co-curricular club of Notre Dame College, Dhaka. It began its
-            inception in <strong className="c">1955</strong> with a singular mission — to ignite a
-            passion for science among students. It holds the proud distinction of being the pioneer
-            science club of South Asia.
+            At Notre Dame College, Dhaka, 19 students joined Fr. Richard William Timm, C.S.C., in <strong className="c">1955</strong> to start a science club. Today, the first college-level science club in South Asia brings that same curiosity to Science Sunday, Elucidation Hour, research projects and the Annual Science Festival.
           </p>
-          <Link className="ch-arrowlink" href="#ch-depts" data-rv="fade" data-cursor>
+          <Link className="ch-arrowlink" href={to} data-rv="fade" data-cursor>
             <span>See how we are built</span>
             <span className="ar">
               <svg viewBox="0 0 14 14" fill="none"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" strokeWidth="1.3" /></svg>

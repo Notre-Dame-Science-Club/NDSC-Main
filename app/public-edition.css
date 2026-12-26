@@ -1,0 +1,53 @@
+/* Public site styles, including the existing login, navigation and themes. */
+html[data-theme=cosmos] {
+  --blue:var(--user-accent,#f2d59e);
+  --blue-rgb:var(--user-accent-rgb,242,213,158);
+  --blue2:var(--user-accent-2,#bd9051);
+  --border-soft:#ffffff29;
+  --muted:#b7becb;
+  --white:#f7f7f5;
+  --white-soft:#e4e6eb;
+  --font-heading:var(--font-body);
+}
+html .navbar-glass:not(.stuck){border-bottom:1px solid #99a1aa26}
+html .navbar-glass>div{max-width:none;padding-inline:clamp(22px,4.4vw,100px)}
+html .navbar-glass .nav-link,html .navbar-glass .nav-cta{font:500 clamp(12px,1.03vw,17px)/1.25 var(--font-body);letter-spacing:-.012em;text-transform:none;color:var(--white-soft)}
+html .navbar-glass .nav-link-txt,html .navbar-glass .nav-link-txt span{height:1.4em;line-height:1.4}
+html .navbar-glass .nav-link-txt .alt{color:var(--blue)}
+html .navbar-glass .nav-cta{border-color:var(--border-soft);box-shadow:none;gap:14px;padding:10px 19px}
+html .navbar-glass .nav-cta::after{content:"↗";font-size:15px}
+html .navbar-glass .nav-cta:hover{background:var(--white);color:var(--surface-deep)}
+html .navbar-glass .ndsc-logo-text{font-size:22px;letter-spacing:-.045em;font-weight:650;-webkit-text-fill-color:currentColor;background:none}
+html .navbar-glass .ndsc-logo-text-inner>span+span {display:none}
+html .navbar-glass .ndsc-logo-glow:hover{filter:none}
+html .navbar-glass .theme-switch{background:none;box-shadow:none}
+html .navbar-glass .theme-switch-btn{color:var(--muted)}
+html .navbar-glass.stuck{background:#060a10e8;border-color:#ffffff1a}
+html .navbar-glass.stuck,body:has(.observatory) .navbar-glass,html .mnav-drawer{--white:#fff;--muted:#c6c9d1;--white-soft:#f0f1f3;--blue:var(--user-accent,#ffe1ab);--surface-deep:#080b10;--border-soft:#ffffff50;color:#fff}
+html .navbar-glass nav>div>div{--muted:#d3d6df;--blue:var(--user-accent,#ffe1ab)}
+html .footer-shell{border-top:1px solid var(--border-soft);box-shadow:none}
+html .footer-top-glow{display:none}
+html .foot-inner{max-width:1750px;padding-inline:clamp(24px,5.5vw,112px)}
+html .foot-brand-logo{filter:none}
+html .foot-link-tx{font-size:14px}
+html .edition-head h1{font-family:var(--font-body)!important;font-size:clamp(40px,5.65vw,94px)!important;font-weight:500!important;line-height:1.04!important;letter-spacing:-.066em!important;text-shadow:none!important;text-transform:none}
+html .edition-head h1 span{font-family:Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.05em}
+html .edition-head h1+p{font-size:clamp(15px,1.17vw,20px)!important;line-height:1.6;letter-spacing:-.015em}
+html .edition-banner{isolation:isolate;position:relative;padding-block:clamp(66px,8vw,136px);background:#04070a!important;color:#fff;--white:#fff;--blue:var(--user-accent,#ffe1ab);--muted:#dfdfe3;--bg:#0c1015;--bg2:#0e1219;--surface:#10161e;--border:#ffffff36}
+html .edition-banner::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#03050af2,#080a10a3 48%,#08091040),var(--section-picture) center 42%/cover no-repeat;opacity:.84}
+html .edition-banner.activity-index{--section-picture:url('/campus/club-17.webp')}
+html .edition-banner.membership-intro{--section-picture:url('/campus/club-14.webp');padding-top:calc(var(--navbar-height) + clamp(60px,9vw,140px))}
+html .edition-banner.olympiad-intro{--section-picture:url('/campus/black-hole.webp');border-radius:18px;margin-top:36px;padding-inline:22px}
+html .edition-banner.olympiad-intro h1{color:#fff!important}
+html .edition-head.exec-intro{padding-top:clamp(32px,6vw,96px)!important;padding-bottom:32px!important}
+html .edition-head.exec-intro h1{max-width:19ch;margin:auto}
+html .edition-head.exec-intro p{color:#c0c5ce!important}
+@media(max-width:1180px) and (min-width:1024px){
+ html .navbar-glass>div{padding-inline:20px}
+ html .navbar-glass nav,html .navbar-glass nav.parent,html .navbar-glass .lg\:flex{gap:14px}
+}
+@media(max-width:640px){
+ html .navbar-glass .ndsc-logo-text{font-size:20px}
+ html .edition-head h1{font-size:clamp(32px,9.5vw,50px)!important}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
