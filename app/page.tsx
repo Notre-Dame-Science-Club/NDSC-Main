@@ -9,7 +9,6 @@ import MediaCalendar from "./_components/tidal/MediaCalendar";
 import Readers from "./_components/tidal/Readers";
 import Instruments from "./_components/tidal/Instruments";
 import Tidal from "./_components/tidal/Tidal";
-import "./_components/tidal/fonts.css";
 import "./_components/tidal/tidal.css";
 
 export default function HomePage() {

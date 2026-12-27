@@ -240,9 +240,9 @@ export default function OlympiadListPage() {
   return (
     <div className="min-h-screen py-16 px-4" style={{ background: bg }}>
       <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-12">
+        <div className="nd-olympiads text-center mb-12">
           <h1 className="text-3xl font-bold mb-3" style={{ fontFamily: 'inherit', color: accent }}>
-            NDSC Olympiads
+            NDSC <span>Olympiads</span>
           </h1>
           <p className="text-sm" style={{ color: 'var(--muted)' }}>
             Take part in NDSC science olympiads, test your knowledge, and win prizes.

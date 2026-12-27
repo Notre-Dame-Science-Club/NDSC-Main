@@ -94,7 +94,7 @@ export function safeGoogleFontsUrl(v: unknown): string {
 
 // ── Appearance settings (homepage_settings rows) ─────────────────────────────
 export const APPEARANCE_SETTING_KEYS = [
-  'tidal_flow', 'tidal_feed', 'tidal_campus', 'tidal_motto',
+  'tidal_flow', 'tidal_feed', 'tidal_campus', 'tidal_motto', 'tidal_palette',
   'default_theme', 'theme_switcher_enabled', 'theme_switcher_themes',
   'font_family', 'font_google_url', 'header_size', 'accent_color',
   'about_hero_video_url', 'about_hero_poster_url',
@@ -132,6 +132,8 @@ export function validateAppearanceSetting(key: string, raw: unknown): SettingChe
       return ['gentle', 'normal', 'vivid'].includes(value) ? okv(value) : bad('Unknown motion speed.')
     case 'tidal_campus':
       return ['day', 'golden', 'cloud'].includes(value) ? okv(value) : bad('Unknown campus lighting.')
+    case 'tidal_palette':
+      return ['nebula', 'ember', 'polar'].includes(value) ? okv(value) : bad('Unknown sky palette.')
     case 'tidal_motto':
       return value.length <= 60 && !/[<>\r\n]/.test(value) ? okv(value) : bad('Use a single line of up to 60 characters.')
     case 'header_size':

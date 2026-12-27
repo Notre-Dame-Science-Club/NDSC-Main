@@ -13,7 +13,7 @@ type NavItem = { href?: string; label: string; children?: NavChild[] };
 const STATIC_NAV: NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
-  { label: "Activities", children: [] },
+  { href: "/activities", label: "Activities", children: [] },
   { href: "/publication", label: "Publication" },
   {
     label: "Executives",
@@ -196,7 +196,7 @@ export default function Navbar() {
         setNav((prev) =>
           prev.map((item) =>
             item.label === "Activities"
-              ? { ...item, children: types.map((t) => ({ href: `/activities?tab=${t.slug}`, label: t.name, icon: t.icon })) }
+              ? { ...item, children: [{ href: "/activities", label: "All activities" }, ...types.map((t) => ({ href: `/activities?tab=${t.slug}`, label: t.name, icon: t.icon }))] }
               : item
           )
         );
@@ -379,7 +379,7 @@ export default function Navbar() {
         }
       `}</style>
 
-      <header className={`navbar-glass fixed top-0 left-0 w-full z-50 transition-[background,backdrop-filter,border-color] duration-300 ${stuck ? "stuck" : ""}`}>
+      <header className={`nd-navigation navbar-glass fixed top-0 left-0 w-full z-50 transition-[background,backdrop-filter,border-color] duration-300 ${stuck ? "stuck" : ""}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between" style={{ height: "var(--navbar-height, 72px)" }}>
 
           {/* LOGO */}
@@ -406,20 +406,22 @@ export default function Navbar() {
               as the Cosmos prototype (brand pinned left, everything else
               pinned right — no independently-centered nav). */}
           <div className="hidden lg:flex items-center gap-6 xl:gap-7">
-            <nav className="flex items-center gap-6 xl:gap-7">
+            <nav aria-label="Main navigation" className="flex items-center gap-6 xl:gap-7">
               {nav.map((item) =>
                 item.children && item.children.length > 0 ? (
                   <div key={item.label} className="relative"
                     onMouseEnter={() => handleMouseEnter(item.label)}
-                    onMouseLeave={handleMouseLeave}>
-                    <button className={`nav-link flex items-center gap-1.5 ${openDesktop === item.label ? "active" : ""}`}>
+                    onMouseLeave={handleMouseLeave}
+                    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpenDesktop(null); }}
+                    onKeyDown={event => { if (event.key === "Escape") { setOpenDesktop(null); event.currentTarget.querySelector("button")?.focus(); } }}>
+                    <button aria-expanded={openDesktop === item.label} onClick={() => handleMouseEnter(item.label)} className={`nav-link flex items-center gap-1.5 ${openDesktop === item.label ? "active" : ""}`}>
                       <span className="nav-link-txt">
                         <span className="main">{item.label}</span>
-                        <span className="alt">{NAV_ALT[item.label] || item.label}</span>
+                        <span aria-hidden="true" className="alt">{NAV_ALT[item.label] || item.label}</span>
                       </span>
                       <ChevronDown size={12} style={{ transition: "transform .2s", transform: openDesktop === item.label ? "rotate(180deg)" : "" }} />
                     </button>
-                    <div style={{
+                    <div className="nd-choices" aria-hidden={openDesktop !== item.label} style={{
                       position: "absolute", top: "calc(100% + 10px)", left: "50%",
                       opacity: openDesktop === item.label ? 1 : 0,
                       pointerEvents: openDesktop === item.label ? "auto" : "none",
@@ -432,7 +434,7 @@ export default function Navbar() {
                         backdropFilter: "blur(24px)", boxShadow: "0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(var(--blue-rgb), 0.05)",
                       }}>
                         {item.children.map((c) => (
-                          <Link key={c.href} href={c.href}
+                          <Link key={c.href} href={c.href} tabIndex={openDesktop === item.label ? 0 : -1} onClick={() => setOpenDesktop(null)}
                             className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium transition-all hover:text-[var(--blue)] hover:pl-5 hover:bg-[rgba(var(--blue-rgb), 0.04)]"
                             style={{ color: "var(--muted)" }}>
                             {c.icon ? (
@@ -451,7 +453,7 @@ export default function Navbar() {
                     className={`nav-link ${pathname === item.href ? "active" : ""}`}>
                     <span className="nav-link-txt">
                       <span className="main">{item.label}</span>
-                      <span className="alt">{NAV_ALT[item.label] || item.label}</span>
+                      <span aria-hidden="true" className="alt">{NAV_ALT[item.label] || item.label}</span>
                     </span>
                   </Link>
                 ) : null
@@ -469,7 +471,7 @@ export default function Navbar() {
           <button className="lg:hidden flex items-center justify-center w-10 h-10 rounded-lg border z-10 transition-colors"
             onClick={() => setMobileOpen(!mobileOpen)}
             style={{ borderColor: "var(--border)", background: mobileOpen ? "var(--blue)" : "transparent" }}
-            aria-label="Toggle menu">
+            aria-expanded={mobileOpen} aria-label="Toggle menu">
             {mobileOpen ? <X size={20} color="#000" /> : <Menu size={20} style={{ color: "var(--blue)" }} />}
           </button>
         </div>
@@ -674,10 +676,12 @@ export default function Navbar() {
 
       {/* Drawer */}
       <aside
-        className={`mnav-drawer lg:hidden ${mobileOpen ? "open" : ""}`}
+        className={`nd-drawer mnav-drawer lg:hidden ${mobileOpen ? "open" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label="Mobile navigation"
+        inert={!mobileOpen}
+        onKeyDown={event => { if (event.key === "Escape") setMobileOpen(false); }}
       >
         <div className="mnav-header">
           <Link href="/" className="mnav-brand" onClick={() => setMobileOpen(false)}>
@@ -709,7 +713,7 @@ export default function Navbar() {
                 <div key={item.label}>
                   <button
                     suppressHydrationWarning
-                    className={`mnav-item ${isOpen ? "open" : ""}`}
+                    aria-expanded={isOpen} className={`mnav-item ${isOpen ? "open" : ""}`}
                     onClick={() => {
                       if (item.label === "Activities") setActOpen(!actOpen);
                       if (item.label === "Executives") setExecOpen(!execOpen);

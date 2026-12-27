@@ -1,4 +1,5 @@
 "use client";
+import ClubOrbit from "@/components/layout/ClubOrbit";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Play, FileText, Mic, ChevronDown, ChevronUp, Search, X, Image as ImageIcon, Images, CalendarDays, MapPin, Clock, Microscope, ArrowRight } from "lucide-react";
@@ -638,15 +639,18 @@ function ActivitySearchBar() {
 export default function ActivitiesPage() {
   return (
     <div className="min-h-screen relative z-10" style={{ paddingTop: "72px" }}>
-      <div className="py-16 text-center border-b"
+      <div className="nd-activity-stage py-16 text-center border-b"
         style={{ background: "linear-gradient(180deg,var(--bg2),var(--bg))", borderColor: "var(--border)" }}>
+        <div className="nd-search-block">
         <div className="reveal section-label justify-center mb-2">Explore</div>
         <h1 className="reveal text-4xl md:text-5xl font-black mb-6" style={{ fontFamily: 'inherit' }}>
-          ALL <span style={{ color: "var(--blue)" }}>ACTIVITIES</span>
+          All <span style={{ color: "var(--blue)" }}>activities</span>
         </h1>
         <div className="reveal max-w-md mx-auto px-4">
           <ActivitySearchBar />
         </div>
+        </div>
+        <ClubOrbit />
       </div>
       <Suspense fallback={<div className="text-center py-20" style={{ color: "var(--muted)" }}>Loading...</div>}>
         <ActivitiesContent />

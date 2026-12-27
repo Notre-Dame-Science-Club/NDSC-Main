@@ -37,7 +37,7 @@ export function createSky({
           value: new THREE.Vector2()
         }
       };
-      for (const name of ['aspect', 'dia', 'pass', 'age', 'depart', 'velocity', 'pixel', 'density']) u[name] = {
+      for (const name of ['aspect', 'dia', 'pass', 'age', 'depart', 'velocity', 'pixel', 'density', 'palette']) u[name] = {
         value: 0
       };
       const plane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
@@ -146,6 +146,16 @@ export function createSky({
     if (!ctx) return;
     ctx.setTransform(res, 0, 0, res, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    const tone = pref.palette === 1 ? ['#762d1e','#693c29'] :
+      pref.palette === 2 ? ['#143d58','#134754'] : ['#193f61','#692834'];
+    for (let i=0; i<2; i++) {
+      const x=W*(i ? .84 : .08)+cx*25, y=H*(.42+.092*Math.sin(clock*.08+i*2.));
+      const light=ctx.createRadialGradient(x,y,1,x,y,Math.max(W,H)*.53);
+      light.addColorStop(0, tone[i]+'b0');
+      light.addColorStop(1, tone[i]+'00');
+      ctx.fillStyle=light;
+      ctx.fillRect(0,0,W,H);
+    }
     ctx.save();
     ctx.translate(ax * W, (1 - ay) * H);
     ctx.rotate(-(.15 + cx * .31) * (1 - pct(pass, .7, 2)));
@@ -237,6 +247,7 @@ export function createSky({
         resizeSpace();
       }
       u.age.value = clock * pref.speed;
+      u.palette.value = pref.palette;
       u.pass.value = pass;
       u.dia.value = diameter;
       u.depart.value = out;

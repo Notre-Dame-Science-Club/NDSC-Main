@@ -172,7 +172,7 @@ export default async function SessionDetailPage({
           )}
         </div>
 
-        <h1 className="text-3xl md:text-4xl font-black mb-5"
+        <h1 className="nd-activity-title text-3xl md:text-4xl font-black mb-5"
           style={{ fontFamily: 'inherit', color: 'var(--white)' }}>
           {session.title}
         </h1>

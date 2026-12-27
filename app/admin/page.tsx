@@ -30,17 +30,18 @@ export default async function AdminDashboard() {
 
   return (
     <div>
-      <div className="mb-8">
+      <div className="nd-admin-title mb-8">
         <h1 className="text-2xl font-bold mb-1" style={{ fontFamily: 'inherit', color: 'var(--blue)' }}>
           Dashboard
         </h1>
         <p className="text-sm" style={{ color: 'var(--muted)' }}>Welcome back, {adminEmail}</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {DASHBOARD_CARDS.map(card => (
+      <div className="nd-admin-directory grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {DASHBOARD_CARDS.map((card, index) => (
           <a
             key={card.href}
+            data-position={String(index + 1).padStart(2, '0')}
             href={card.href}
             className="block rounded-xl p-5 border transition-all hover:border-[color:var(--blue)] hover:scale-[1.02]"
             style={{ background: 'var(--bg2)', borderColor: 'var(--border)' }}

@@ -46,16 +46,99 @@ export function createCampus({
     if (new Uint8Array(data)[0] !== 31) return data;
     return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   }
+  // Keep procedural detail anchored to the measured model, in metres.
   function campusMaterial() {
-    let mat = new THREE.MeshLambertMaterial({
-      vertexColors: true,
-      side: THREE.DoubleSide
-    });
+    const mat = new THREE.MeshLambertMaterial({ vertexColors:true, side:THREE.DoubleSide });
     mat.onBeforeCompile = shader => {
-      // The Lambert source starts with a preprocessor directive on its own line.
       const decl = 'varying vec3 realPos; varying float code;\n';
-      shader.vertexShader = 'attribute float codeID; ' + decl + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 loc4=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nloc4=instanceMatrix*loc4;\n#endif\n realPos=(modelMatrix*loc4).xyz;code=codeID;');
-      shader.fragmentShader = decl + 'float fleck(vec2 p){vec3 s=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));s+=dot(s,s.yzx+33.33);return fract((s.x+s.y)*s.z);} \n' + shader.fragmentShader.replace('#include <color_fragment>', ['#include <color_fragment>', 'vec3 nW=normalize(cross(dFdx(realPos),dFdy(realPos)));', 'vec2 p2=abs(nW.y)>.7 ? realPos.xz : vec2(abs(nW.x)>.5?realPos.z:realPos.x,realPos.y);', 'float rID=floor(code+.5);', 'float lod1=1.-smoothstep(.025,.15,length(fwidth(p2)));', 'float grit=fleck(floor(p2*91.));', 'if(rID==29.||rID==30.||rID==24.){', 'vec2 pat=p2*vec2(4.1,12.);pat.x+=mod(floor(pat.y),2.)*.5;', 'float seam=1.-smoothstep(.025,.095,min(fract(pat.y),fract(pat.x)*2.));', 'diffuseColor.rgb*=1.+lod1*((fleck(floor(pat))-.5)*.27+(grit-.5)*.12);', 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.31,.21,.155),seam*.68*lod1);', '}else if(rID>=63.&&rID<=68.){', 'vec3 eye=normalize(cameraPosition-realPos);float shine=pow(1.-abs(dot(nW,eye)),2.);', 'diffuseColor.rgb+=vec3(.052,.099,.15)*(.22+shine+.55*smoothstep(2.,18.,realPos.y));', '}else if(rID==57.||rID==88.){', 'diffuseColor.rgb*=1.12+.24*fleck(floor(p2*1.7))+(grit-.5)*lod1*.52+.1*sin(p2.x*1.3);', '}else if(rID==109.||rID==91.){diffuseColor.rgb*=3.;}', 'else{diffuseColor.rgb*=1.+(grit-.5)*.11*lod1;}'].join('\n'));
+      shader.vertexShader = 'attribute float codeID; ' + decl + shader.vertexShader.replace(
+        '#include <project_vertex>', `
+        #include <project_vertex>
+        vec4 pointOnSite = vec4(transformed,1.);
+        #ifdef USE_INSTANCING
+          pointOnSite=instanceMatrix*pointOnSite;
+        #endif
+        realPos=(modelMatrix*pointOnSite).xyz;
+        code=codeID;
+      `);
+      shader.fragmentShader = decl + `
+        float fleck(vec2 p) {
+          vec3 s=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
+          s+=dot(s,s.yzx+33.33);
+          return fract((s.x+s.y)*s.z);
+        }
+        float grainAt(vec2 p) {
+          vec2 i=floor(p), f=fract(p);
+          f=f*f*(3.-2.*f);
+          return mix(mix(fleck(i),fleck(i+vec2(1.,0.)),f.x),
+                     mix(fleck(i+vec2(0.,1.)),fleck(i+1.),f.x),f.y);
+        }
+      ` + shader.fragmentShader.replace('#include <color_fragment>', `
+        #include <color_fragment>
+        vec3 nw=normalize(cross(dFdx(realPos),dFdy(realPos)));
+        vec2 xy=abs(nw.y)>.7 ? realPos.xz : vec2(abs(nw.x)>.5 ? realPos.z : realPos.x,realPos.y);
+        float idMat=floor(code+.5);
+        float footprint=length(fwidth(xy));
+        float closeDetail=1.-smoothstep(.017,.115,footprint);
+        float speckle=fleck(floor(xy*112.))-.5;
+        float weather=grainAt(xy*1.2)*.65+grainAt(xy*5.9)*.35;
+        float chips=grainAt(xy*24.);
+        bool glazing=(idMat>=49.&&idMat<=53.)||(idMat>=63.&&idMat<=68.);
+        bool leaves=idMat>=32.&&idMat<=45.;
+        vec3 eyeDir=normalize(cameraPosition-realPos);
+        vec3 reflected=reflect(-eyeDir,nw);
+        float grazing=pow(clamp(1.-abs(dot(nw,eyeDir)),0.,1.),4.);
+        vec3 bounce=vec3(0.);
+        if(idMat==29.||idMat==30.||idMat==24.) {
+          vec2 row=xy*vec2(4.05,12.15);
+          row.x+=mod(floor(row.y),2.)*.5;
+          float fired=fleck(floor(row));
+          vec2 gap=abs(fract(row)-.5);
+          float seam=smoothstep(.422,.494,max(gap.y,.5-(.5-gap.x)*2.)+.047*(chips-.5));
+          diffuseColor.rgb*=1.+closeDetail*((fired-.5)*.37+speckle*.18)+.19*(weather-.5);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.186,.138),seam*.7*closeDetail);
+        }else if(glazing){
+          // Fresnel reflection with a broken treeline and skyline.
+          vec2 r=reflected.xz/(.3+abs(reflected.y));
+          float leavesAtHorizon=grainAt(r*6.+realPos.xz*.06);
+          float horizonHeight=.015+.19*leavesAtHorizon+.045*grainAt(r*27.);
+          float skyMask=smoothstep(horizonHeight-.012,horizonHeight+.012,reflected.y+realPos.y*.012);
+          vec3 tree=vec3(.025,.054,.028)*(.65+leavesAtHorizon);
+          vec3 sky=mix(vec3(.67,.73,.8),vec3(.14,.32,.6),clamp(reflected.y*1.6,0.,1.));
+          bounce=mix(tree,sky,skyMask)*(.102+.51*grazing)*(.87+.19*weather);
+          diffuseColor.rgb*=.72;
+        }else if(leaves){
+          float veins=grainAt(realPos.xz*8.1+realPos.y*3.);
+          float sunlit=smoothstep(2.,17.,realPos.y);
+          diffuseColor.rgb*=mix(vec3(.48,.65,.6),vec3(1.42,1.19,.68),.37*sunlit+.63*veins);
+          bounce=vec3(.046,.075,.013)*veins*(.45+sunlit);
+        }else if(idMat==0.){
+          float bark=grainAt(xy*vec2(35.,3.8)+weather*2.);
+          diffuseColor.rgb*=.61+.65*bark+.22*weather+speckle*.24*closeDetail;
+        }else if(idMat==57.||idMat==88.||idMat==26.){
+          float worn=grainAt(xy*.35+weather*1.4);
+          diffuseColor.rgb*=mix(vec3(.67,.8,.65),vec3(1.69,1.36,.85),worn);
+          diffuseColor.rgb*=.84+.32*chips+speckle*closeDetail*.64;
+        }else if(idMat==109.||idMat==91.){
+          bounce=vec3(.98,.81,.53);
+        }else if((idMat>=95.&&idMat<=101.)||idMat==89.||idMat==55.){
+          float flute=sin(xy.x*75.4);
+          diffuseColor.rgb*=.94+.145*flute*closeDetail+.09*weather;
+          bounce=vec3(.135,.16,.2)*(.19+.7*grazing)*(.92+.08*flute);
+        }else{
+          float damp=1.-smoothstep(.02,1.31,realPos.y+.29*weather);
+          float streak=grainAt(xy*vec2(9.,.49)+.33*weather);
+          diffuseColor.rgb*=.91+.12*weather+.075*streak-.144*damp+closeDetail*(.096*speckle+.09*(chips-.5));
+          if(idMat==25.||idMat==112.||idMat==102.){
+            vec2 edges=abs(fract(xy*(idMat==25.?1.37:3.28))-.5);
+            diffuseColor.rgb*=1.-.36*closeDetail*smoothstep(.477,.5,max(edges.x,edges.y));
+            bounce=vec3(.044,.055,.064)*grazing;
+          }
+        }
+      `).replace('#include <opaque_fragment>', `
+        outgoingLight+=bounce;
+        #include <opaque_fragment>
+      `);
     };
     return mat;
   }
@@ -129,7 +212,7 @@ export function createCampus({
           o.matrixAutoUpdate = false;
         }
         o.castShadow = c !== '06' && (!low || c !== '05' || ids[0] >= 32 && ids[0] <= 45);
-        o.receiveShadow = c !== '06' && c !== '05';
+        o.receiveShadow = c !== '06' && (!low || c !== '05');
         o.name = name;
         o.userData.category = c;
         root.add(o);
@@ -151,12 +234,80 @@ export function createCampus({
     ready = false,
     dirty = true,
     drawn = -1;
+  function addDaylight() {
+    // Centre a distant sky on the camera so its apparent direction is continuous
+    // from the aerial view down to the path through Benjamin Prangon.
+    const uniforms = {
+      raySun: {value:new THREE.Vector3()},
+      season: {value:0}
+    };
+    const material = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite:false, uniforms,
+      vertexShader: `
+        varying vec3 aimSky;
+        void main(){
+          aimSky=position;
+          gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+          gl_Position.z=gl_Position.w;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 aimSky;
+        uniform vec3 raySun;
+        uniform float season;
+        float atCell(vec2 p){
+          vec3 s=fract(p.xyx*vec3(.1017,.1099,.0981));
+          s+=dot(s,s.zxy+27.81);
+          return fract((s.x+s.y)*s.z);
+        }
+        float field(vec2 p){
+          vec2 i=floor(p),f=fract(p);
+          f=f*f*(3.-2.*f);
+          return mix(mix(atCell(i),atCell(i+vec2(1.,0.)),f.x),
+                     mix(atCell(i+vec2(0.,1.)),atCell(i+1.),f.x),f.y);
+        }
+        void main(){
+          vec3 d=normalize(aimSky);
+          float warm=1.-abs(1.-season), overcast=step(1.5,season);
+          float alt=max(0.,d.y);
+          float towards=clamp(dot(raySun,d),0.,1.);
+          vec3 horizon=mix(vec3(.78,.84,.87),vec3(1.,.56,.29),warm);
+          vec3 upper=mix(vec3(.073,.227,.47),vec3(.24,.35,.47),overcast);
+          vec3 skyCol=mix(horizon,upper,1.-exp(-3.45*alt));
+          if(alt>.015){
+            vec2 v=d.xz*vec2(1.35,2.9)/(.075+alt);
+            float mist=0.,contribution=.54;
+            for(int k=0;k<5;k++){
+              mist+=field(v)*contribution;
+              v=mat2(1.83,.92,-.92,1.83)*v+13.8;
+              contribution*=.501;
+            }
+            float cumulus=smoothstep(.48-.19*overcast,.74,mist);
+            vec3 bank=mix(vec3(.93,.94,.98),vec3(.54,.63,.72),cumulus)*mix(vec3(1.),vec3(1.17,.82,.62),warm);
+            skyCol=mix(skyCol,bank,cumulus*smoothstep(.015,.21,alt));
+          }
+          skyCol+=mix(vec3(1.,.917,.74),vec3(1.,.56,.22),warm)*
+            (.22*pow(towards,7.)+.46*pow(towards,88.)+2.*pow(towards,2600.))*(1.-.9*overcast);
+          gl_FragColor=vec4(skyCol,1.);
+          #include <colorspace_fragment>
+        }
+      `
+    });
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(340,32,16),material);
+    dome.frustumCulled=false;
+    dome.renderOrder=90;
+    scene.add(dome);
+    return uniforms;
+  }
+  let atmosphere;
   function relight() {
     if (!sun) return;
-    const [sunColor, power, sky, amb, x, y, z, air] = [[0xffedd1, 2.8, 0xe3efff, 2.1, -62, 95, 52, 0xd2e1e7], [0xffb978, 3.3, 0xffdfcd, 1.7, -105, 45, 26, 0xf9d5b1], [0xf2f7ff, .72, 0xebf4ff, 3.6, -22, 108, 29, 0xc7d3da]][pref.light] || [];
+    const [sunColor, power, sky, amb, x, y, z, air] = [[0xffe1bb, 3.28, 0xd6e6ff, 1.93, -62, 95, 52, 0xd2e1e7], [0xffaf6b, 3.79, 0xc7d9fc, 1.74, -105, 45, 26, 0xf9d5b1], [0xf2f7ff, .72, 0xebf4ff, 3.6, -22, 108, 29, 0xc7d3da]][pref.light] || [];
     sun.color.set(sunColor);
     sun.intensity = power;
     sun.position.set(x, y, z);
+    atmosphere.raySun.value.copy(sun.position).sub(sun.target.position).normalize();
+    atmosphere.season.value=pref.light;
     hemi.color.set(sky);
     hemi.intensity = amb;
     scene.fog.color.set(air);
@@ -200,13 +351,13 @@ export function createCampus({
       renderer.shadowMap.autoUpdate = false;
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(58, 1, .065, 520);
-      scene.fog = new THREE.Fog(0xd2e1e7, 74, 278);
+      scene.fog = new THREE.Fog(0xd2e1e7, 48, 263);
       hemi = new THREE.HemisphereLight(0xe3efff, 0xb2a291, 2.1);
       scene.add(hemi);
       sun = new THREE.DirectionalLight(0xffedd1, 2.7);
       sun.castShadow = true;
       sun.target.position.set(13, 0, 22);
-      const res = small ? 1024 : 2048;
+      const res = small ? 1536 : 3072;
       sun.shadow.mapSize.set(res, res);
       Object.assign(sun.shadow.camera, {
         top: 72,
@@ -220,6 +371,7 @@ export function createCampus({
       sun.shadow.normalBias = .047;
       sun.shadow.bias = -.00018;
       scene.add(sun, sun.target);
+      atmosphere=addDaylight();
       relight();
       sizeWorld();
       const [raw, ao, metadata, font] = await Promise.all([unpack('campus.bin'), unpack('illumination.bin'), resource('meshes.json').then(r => r.json()), resource('lettering.json').then(r => r.json()), document.fonts.ready]);

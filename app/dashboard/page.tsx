@@ -436,7 +436,7 @@ export default function DashboardPage() {
       {/* Hero — sits under the site navbar (which is fixed, so we reserve its height) */}
       <div style={{ paddingTop: 'var(--navbar-height)' }}>
         <div className="max-w-4xl mx-auto px-5 pt-8 pb-5">
-          <div className="rounded-2xl p-5 sm:p-6 flex flex-wrap items-center gap-4" style={GLASS}>
+          <div className="nd-member-head rounded-2xl p-5 sm:p-6 flex flex-wrap items-center gap-4" style={GLASS}>
             <div className="w-14 h-14 rounded-full flex items-center justify-center text-xl font-bold flex-shrink-0 overflow-hidden"
               style={{ background: 'linear-gradient(135deg, var(--blue), rgba(var(--blue-rgb), 0.35))', color: '#04121f' }}>
               {member?.avatar_url

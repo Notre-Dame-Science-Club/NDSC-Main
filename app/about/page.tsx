@@ -369,7 +369,7 @@ export default function AboutPage() {
     <div className="ab-page min-h-screen relative z-10" style={{ paddingTop: "64px" }}>
 
       {/* ══ HERO WITH VIDEO BACKGROUND ══════════════════════════════════════════════ */}
-      <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden">
+      <section className="nd-foundation relative min-h-[70vh] flex items-center justify-center overflow-hidden">
         {/* Video Background */}
         {videoUrl && (
           <video
@@ -414,7 +414,7 @@ export default function AboutPage() {
         <div className="relative z-20 max-w-3xl mx-auto px-4 sm:px-6 text-center">
           <div className="reveal section-label justify-center mb-3">[ OUR SCIENCE CLUB ]</div>
           <h1 className="reveal text-4xl sm:text-6xl font-black mb-5" style={{ fontFamily: 'inherit' }}>
-            ABOUT <span style={{ color: "var(--blue)" }}>NDSC</span>
+            About <span style={{ color: "var(--blue)" }}>NDSC</span>
           </h1>
           <p className="reveal text-sm sm:text-base mt-3 font-medium" style={{ color: "var(--muted)", fontFamily: 'inherit' }}>
             Our Science Club

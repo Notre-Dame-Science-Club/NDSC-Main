@@ -193,8 +193,9 @@ export default function AppearanceSettingsAdmin() {
         <div className="space-y-5">
           <section className="rounded-xl border p-6 space-y-4" style={sectionCard}>
             <h2 className="font-semibold">Homepage motion and campus</h2>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {([
+                ['tidal_palette', 'Hero sky', ['nebula', 'ember', 'polar'], 'nebula'],
                 ['tidal_flow', 'Hero flow', ['gentle', 'normal', 'vivid'], 'normal'],
                 ['tidal_feed', 'Latest activities speed', ['gentle', 'normal', 'vivid'], 'normal'],
                 ['tidal_campus', 'Campus lighting', ['day', 'golden', 'cloud'], 'day'],

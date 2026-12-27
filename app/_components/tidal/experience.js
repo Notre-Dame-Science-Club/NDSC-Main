@@ -38,6 +38,7 @@ export function mount(host, signal) {
   const pref = {
     motion: !matchMedia('(prefers-reduced-motion: reduce)').matches,
     light: 0,
+    palette: 0,
     speed: 1,
     rate: 1
   };
@@ -1045,6 +1046,7 @@ export function mount(host, signal) {
       normal: 1,
       vivid: 1.42
     }[data.tidal_feed] || 1;
+    pref.palette = data.tidal_palette === 'ember' ? 1 : data.tidal_palette === 'polar' ? 2 : 0;
     pref.light = {
       day: 0,
       golden: 1,

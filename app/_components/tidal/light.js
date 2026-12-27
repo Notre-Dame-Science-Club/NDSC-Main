@@ -1,5 +1,5 @@
 export const accretion = /* glsl */ `varying vec2 tex;
-uniform float aspect,age,pass,dia,depart,velocity,pixel;
+uniform float aspect,age,pass,dia,depart,velocity,pixel,palette;
 uniform vec2 aim,tilt;
 const float PI=3.14159265;
 const float tau=6.283185307;
@@ -154,6 +154,30 @@ vec3 plume(vec2 p, float axis, float flare){
 }
 
 
+// A broad dust lane and a thinner field of ionised gas. The sky shares
+// the lens coordinates but drifts much more slowly than the inner disk.
+vec3 stellarCloud(vec2 atSky, float v) {
+ vec2 q=rot(.43)*atSky*vec2(1.,1.12)+vec2(age*.003,-age*.0017);
+ float curl=n(q*4.65+v*1.9);
+ vec2 field=q+vec2(v-.5,curl-.5)*.118;
+ float fog=ridges(6.2*field+vec2(7.32,1.83));
+ float wisps=ridges(field*vec2(19.4,34.7)+vec2(fog*2.3,curl*1.3));
+ float dust=abs(field.y+.06-.23*sin(field.x*3.6)+.27*(fog-.55)+.11*(wisps-.51));
+ float cloud=exp(-4.35*dust)*( .18+1.5*smoothstep(.38,.89,fog+wisps*.19) );
+ float strand=exp(-17.*dust)*smoothstep(.35,.88,wisps)*.7;
+ float side=smoothstep(-.3,.34,field.x-.5*field.y+.48*(fog-.55));
+ vec3 pigment=mix(vec3(.026,.155,.265),vec3(.33,.056,.073),side);
+ vec3 edge=mix(vec3(.22,.44,.51),vec3(.59,.22,.135),side);
+ if(palette>.5){
+   vec3 baseTint=palette<1.5?vec3(.4,.084,.025):vec3(.036,.176,.32);
+   pigment=mix(baseTint*.45,baseTint,side);
+   edge=palette<1.5?vec3(.93,.47,.14):vec3(.17,.64,.73);
+ }
+ float shadow=1.-.84*smoothstep(.49,.77,wisps*.44+fog*.72);
+ float glow=.28+1.26*sq(wisps);
+ return (pigment*cloud*glow+edge*strand)*shadow
+       + vec3(.025,.029,.094)*v*v;
+}
 void main(){
  vec2 uv=tex-aim;
  vec2 p=uv*vec2(aspect,1.);
@@ -167,7 +191,13 @@ void main(){
  float screen=mix(smoothstep(.98,1.45,d/rad),1.,deep);
  float stars=.56*star(warp,59.)+.27*star(warp,103.)+.96*star(warp,28.);
  float veil=ridges(warp*3.3+vec2(age*.018,0.));
- vec3 light=(vec3(.062,.093,.18)*pow(veil,3.)+vec3(.91,.82,.65)*stars)*screen;
+ float openSky=(1.-smoothstep(1.25,2.32,pass))+.32*smoothstep(3.26,5.4,pass);
+ vec3 mist=vec3(0.);
+ if(openSky>.01) {
+   vec2 skyCoords=warp*.83+vec2(.043*tilt.x,.038*tilt.y);
+   mist=stellarCloud(skyCoords,veil)*openSky*smoothstep(.09,.49,tex.y);
+ }
+ vec3 light=(vec3(.062,.093,.18)*pow(veil,3.)+mist+mix(vec3(.85,.93,1.),vec3(1.,.68,.45),veil)*stars)*screen;
  if(pass<2.46)light+=horizon(p,t,rad)*(1.-smoothstep(1.45,2.32,pass));
  float axis=smoothstep(.57,1.4,pass)*(1.-smoothstep(1.51,2.15,pass));
 float flare=smoothstep(1.32,2.14,pass)*(1.-smoothstep(2.61,3.62,pass));

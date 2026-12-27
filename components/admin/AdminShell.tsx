@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard, Users, CalendarDays, BookOpen, UserCog,
-  Megaphone, Trophy, Film, Settings, Power, ClipboardList, Palette, Workflow, Menu, X,
+  Megaphone, Trophy, Film, Settings, Power, ClipboardList, Palette, Workflow, Menu, X, Search, Image as ImageIcon,
   MessageSquare, FileText, UserPlus, Wrench, Mail, Award, Phone, KeyRound, MessageCircle,
 } from 'lucide-react'
 
@@ -29,6 +29,8 @@ const NAV_LINKS = [
   { href: '/admin/certificates', label: 'Certificates', icon: Award },
   { href: '/admin/fix-urls', label: 'Fix URLs', icon: Wrench },
   { href: '/admin/homepage-settings', label: 'Homepage Settings', icon: Settings },
+  { href: '/admin/glance-gallery', label: 'Glance Gallery', icon: ImageIcon },
+  { href: '/admin/legacy-gallery', label: 'Legacy Gallery', icon: ImageIcon },
   { href: '/admin/appearance', label: 'Appearance', icon: Palette },
 ]
 
@@ -37,9 +39,36 @@ const NAV_LINKS = [
 // sidebar becomes a slide-in drawer opened from a sticky top bar, so the
 // form-builder and every other admin page get the full viewport width on
 // mobile instead of being squeezed into the sliver left over by a fixed rail.
+
+function AdminIndex({path, close}: {path:string; close?:()=>void}) {
+  const [term, setTerm] = useState('')
+  const entries = NAV_LINKS.filter(item =>
+    (item.label+' '+item.href.slice(7)).toLowerCase().includes(term.toLowerCase().trim())
+  )
+  return <>
+    <div className="nd-index-search">
+      <Search size={15} aria-hidden="true"/>
+      <input type="search" aria-label="Filter admin navigation" value={term}
+        placeholder="Find a tool" onChange={event => setTerm(event.target.value)}
+        onKeyDown={event => { if (event.key === 'Escape') setTerm('') }}/>
+    </div>
+    <nav className="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Admin tools">
+      {!entries.length && <p role="status" className="text-sm p-2">No matching tools.</p>}
+      {entries.map(item => {
+        const active = item.href === path || (item.href !== '/admin' && path.startsWith(item.href + '/'))
+        return <Link key={item.href} href={item.href} onClick={() => { setTerm(''); close?.() }}
+          aria-current={active ? 'page' : undefined} className="nd-admin-link">
+          <item.icon size={16} aria-hidden="true"/><span>{item.label}</span>
+        </Link>
+      })}
+    </nav>
+  </>
+}
+
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const pathname = usePathname()
+  const activeTitle = NAV_LINKS.find(item => pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/")))?.label ?? "Admin"
 
   // Wake the WhatsApp service in the background once per browser session, so by the time
   // someone opens WhatsApp or Bulk sending it is already up (a sleeping host takes ~1 min).
@@ -61,7 +90,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   }, [mobileOpen])
 
   return (
-    <div className="min-h-screen lg:flex" style={{ background: 'var(--bg3)' }}>
+    <div className="nd-admin min-h-screen lg:flex" style={{ background: 'var(--bg3)' }}>
       {/* Top bar — mobile only */}
       <div className="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4"
         style={{ background: 'var(--bg2)', borderBottom: '1px solid var(--border)', height: 56 }}>
@@ -90,22 +119,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>Management Panel</p>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {NAV_LINKS.map(link => {
-            const active = pathname === link.href || (link.href !== '/admin' && pathname.startsWith(link.href + '/'))
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors hover:text-white"
-                style={{ color: active ? 'var(--blue)' : 'var(--muted)', background: active ? 'rgba(var(--blue-rgb), 0.08)' : 'transparent' }}
-              >
-                <link.icon size={17} />
-                <span>{link.label}</span>
-              </Link>
-            )
-          })}
-        </nav>
+        <AdminIndex path={pathname} />
 
         <div className="p-4" style={{ borderTop: '1px solid var(--border)' }}>
           <a
@@ -133,6 +147,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         role="dialog"
         aria-modal="true"
         aria-label="Admin navigation"
+        inert={!mobileOpen}
       >
         <div className="flex items-center justify-between px-5 py-4 shrink-0" style={{ borderBottom: '1px solid var(--border)' }}>
           <div>
@@ -148,22 +163,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </button>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {NAV_LINKS.map(link => {
-            const active = pathname === link.href || (link.href !== '/admin' && pathname.startsWith(link.href + '/'))
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors hover:text-white"
-                style={{ color: active ? 'var(--blue)' : 'var(--muted)', background: active ? 'rgba(var(--blue-rgb), 0.08)' : 'transparent' }}
-              >
-                <link.icon size={17} />
-                <span>{link.label}</span>
-              </Link>
-            )
-          })}
-        </nav>
+        <AdminIndex path={pathname} close={() => setMobileOpen(false)} />
 
         <div className="p-4 shrink-0" style={{ borderTop: '1px solid var(--border)' }}>
           <a
@@ -176,7 +176,13 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </div>
       </aside>
 
-      <main className="flex-1 lg:ml-60 p-4 sm:p-6 lg:p-8 min-h-screen" style={{ color: 'var(--white)' }}>
+      <main className="min-w-0 flex-1 lg:ml-60 p-4 sm:p-6 lg:p-8 min-h-screen" style={{ color: 'var(--white)' }}>
+        <div className="nd-workline">
+          <Link href="/admin">NDSC</Link>
+          <span aria-hidden="true">/</span>
+          <strong>{activeTitle}</strong>
+          <Link href="/" target="_blank" rel="noopener noreferrer">View site <span aria-hidden="true">&nearr;</span></Link>
+        </div>
         {children}
       </main>
     </div>

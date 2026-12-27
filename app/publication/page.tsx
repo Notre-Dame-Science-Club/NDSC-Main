@@ -108,7 +108,7 @@ export default function PublicationPage() {
       )}
 
       {/* AUDRI */}
-      <section className="py-24 border-b relative"
+      <section className="nd-audri py-24 border-b relative"
         style={{
           background: 'linear-gradient(180deg, #0a0a15 0%, #050510 50%, var(--bg) 100%)',
           borderColor: 'var(--border)',

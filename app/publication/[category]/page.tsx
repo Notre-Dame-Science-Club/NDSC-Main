@@ -79,7 +79,7 @@ export default function PublicationArchivePage() {
       )}
 
       {/* Header */}
-      <div className="border-b py-12" style={{ borderColor: 'var(--border)', background: 'var(--bg2)' }}>
+      <div className="nd-collection border-b py-12" style={{ borderColor: 'var(--border)', background: 'var(--bg2)' }}>
         <div className="max-w-6xl mx-auto px-6">
           <button onClick={() => router.push('/publication')}
             className="flex items-center gap-2 text-sm mb-6 transition-colors hover:text-[var(--blue)]"

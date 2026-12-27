@@ -4,7 +4,11 @@ import "./globals.css";
 // Loaded after globals.css on purpose: it re-points the same design tokens
 // per theme model, so it has to win. See lib/themes.ts.
 import "./theme-models.css";
+import "./_components/tidal/fonts.css";
+import "./observatory.css";
 import "katex/dist/katex.min.css";
+import RouteSignature from "@/components/layout/RouteSignature";
+import "./edition.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SurveyNotification from "@/components/SurveyNotification";
@@ -151,6 +155,7 @@ export default async function RootLayout({
   if (fontFamily) {
     rootStyle["--font-body"] = fontFamily;
     rootStyle["--font-heading"] = fontFamily;
+    rootStyle["--user-font"] = fontFamily;
   }
   if (appearance.accent_color && isValidHex(appearance.accent_color)) {
     const accent = appearance.accent_color.startsWith("#") ? appearance.accent_color : `#${appearance.accent_color}`;
@@ -203,6 +208,7 @@ export default async function RootLayout({
           <SpaceRocket />
           <ScrollReveal />
           <Navbar />
+          <RouteSignature />
           <main id="main-content">{children}</main>
           <Footer />
           <SurveyNotification />
