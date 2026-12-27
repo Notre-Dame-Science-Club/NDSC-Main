@@ -9,6 +9,8 @@ import "./observatory.css";
 import "katex/dist/katex.min.css";
 import RouteSignature from "@/components/layout/RouteSignature";
 import "./edition.css";
+import "./imprint.css";
+import "./plates.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SurveyNotification from "@/components/SurveyNotification";

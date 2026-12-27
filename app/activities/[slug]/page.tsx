@@ -1,3 +1,4 @@
+import "../programme.css";
 import { supabaseAdmin } from '@/lib/supabase'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -115,7 +116,7 @@ export default async function SessionDetailPage({
   }
 
   return (
-    <div className="min-h-screen" style={{ paddingTop: '72px', background: 'var(--bg)' }}>
+    <div className="session-detail min-h-screen" style={{ paddingTop: '72px', background: 'var(--bg)' }}>
 
       <div className="max-w-4xl mx-auto px-4 pt-8 pb-4">
         <Link href={typeSlug ? `/activities?tab=${typeSlug}` : '/activities'}
@@ -143,7 +144,7 @@ export default async function SessionDetailPage({
             <img src={session.cover_image_url} alt={session.title}
               style={session.image_display_mode === 'native'
                 ? { width: '100%', height: 'auto', objectFit: 'contain' }
-                : { width: '100%', maxHeight: '480px', objectFit: 'cover' }} />
+                : { width: '100%', maxHeight: '75svh', objectFit: 'contain' }} />
           </div>
         )}
 
@@ -280,7 +281,7 @@ export default async function SessionDetailPage({
                 <a key={i} href={url} target="_blank" rel="noopener noreferrer"
                   className="group overflow-hidden rounded-xl block">
                   <img src={url} alt={`Photo ${i + 1}`}
-                    className="w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="w-full object-contain transition-opacity duration-300 group-hover:opacity-90"
                     style={{ height: '200px' }} />
                 </a>
               ))}

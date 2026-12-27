@@ -1,253 +1,140 @@
-/* ═══════════════════════════════════════════════════════════════════════
-   app/about/about.css
-   About page — locked to the dark "cosmos" palette regardless of the
-   site-wide light/dark toggle. Every var(--bg)/--white/--muted/--blue/etc.
-   already used throughout about/page.tsx is re-declared here on `.ab-page`
-   with fixed dark values. A custom property set directly on an element
-   always wins over one it would otherwise inherit, so this single wrapper
-   makes the *entire* page render dark and legible — including the many
-   sections in page.tsx that don't hardcode a background — without having
-   to touch each one individually.
-
-   Component classes below (ab-plate / ab-plates / ab-quote / ab-hero) give
-   the page the same visual language as the homepage's "cosmos" chapters
-   (see app/_components/home2/home2.css: .ch-plate, .ch-head): thin
-   hairline borders, mono kicker labels, single accent bar on hover —
-   so About reads as part of the same site instead of a different template.
-═══════════════════════════════════════════════════════════════════════ */
-
-.ab-page {
-  /* Surfaces (dark-theme values, pinned) */
-  --bg: #020810;
-  --bg2: #050d1a;
-  --bg2-rgb: 5, 13, 26;
-  --bg3: #030a12;
-  --surface: #0a1628;
-  --surface-alt: #0a1f35;
-  --surface-deep: #061420;
-  --card: rgba(6, 14, 28, 0.84);
-  --border: #14304f;
-  --border-soft: #23425f;
-
-  /* Text */
-  --white: #e8f4ff;
-  --white-soft: #e0f0ff;
-  --white-rgb: 232, 244, 255;
-  --muted: #93b8d6;
-  --muted-rgb: 147, 184, 214;
-
-  /* Brand + status */
-  --blue: #00d4ff;
-  --blue2: #0077ff;
-  --blue-rgb: 0, 212, 255;
-  --blue2-rgb: 0, 119, 255;
-  --glow: #00d4ff55;
-  --accent: #ff6b35;
-  --accent2: #a78bfa;
-  --accent2-rgb: 167, 139, 250;
-  --success: #00ff80;
-  --success-rgb: 0, 255, 128;
-  --danger: #ff5050;
-  --danger-rgb: 255, 80, 80;
-  --warning: #ffb347;
-  --info: #60a5fa;
-  --info-rgb: 96, 165, 250;
-
-  --cat-teal: #34d399;
-  --cat-teal-rgb: 52, 211, 153;
-  --cat-purple: #a78bfa;
-  --cat-red: #f87171;
-  --cat-red-rgb: 248, 113, 113;
-  --cat-amber: #f59e0b;
-  --cat-amber-rgb: 245, 158, 11;
-  --cat-blue: #60a5fa;
-  --cat-orange: #fb923c;
-  --cat-orange-rgb: 251, 146, 60;
-
-  /* shared with the homepage's .ch-* design (home2.css reads these) */
-  --pad: clamp(20px, 3.4vw, 60px);
-  --ease: cubic-bezier(.22, .61, .36, 1);
-  --ease-out: cubic-bezier(.16, 1, .3, 1);
-
-  background: transparent; /* cosmos backdrop stays visible; .ab-sec scrims keep text readable */
-  color: var(--white);
-  color-scheme: dark;
-  position: relative;
-  isolation: isolate;
+/* Archive paper, darkroom and an engraved sun behind the founder. */
+.ledger{
+  --oil:#122823;--sheet:#f5f1e7;--red:#a1341f;--white:var(--oil);--blue:var(--red);--muted:#434f47;
+  --gutter:max(6vw,22px);background:var(--sheet);color:var(--oil);font:450 17px/1.6 var(--nd-face);
 }
-
-/* ── ambient depth — a faint fixed glow so flat dark sections (the ones
-   that previously relied on the surrounding theme for contrast) still
-   feel "detailed" instead of a flat block of a single hex value ────── */
-.ab-page::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 40% at 15% 0%, rgba(0, 212, 255, 0.05), transparent 60%),
-    radial-gradient(50% 35% at 100% 30%, rgba(167, 139, 250, 0.04), transparent 65%);
+.ledger :is(section,article){scroll-margin-top:95px}
+.ledger :is(button,a){cursor:pointer}
+.ledger :is(p,h2,h3,ol,blockquote){margin:0}
+.ledger :is(h1,h2,h3){font-family:var(--nd-face);color:inherit;letter-spacing:-.052em}
+.ledger h2{font-size:clamp(49px,6.9vw,122px);font-weight:520;line-height:.98;text-wrap:balance}
+.ledger h2 em,.ledger-cover h1 em{font:italic 400 1.088em/.94 var(--nd-book);letter-spacing:-.025em}
+.ledger h2 em{color:var(--red)}
+.ledger h3{font-size:clamp(30px,3.6vw,60px);font-weight:510;line-height:1.04}
+.ledger-kicker,.ledger-sign span,.ledger-stats span,.ledger .role,.ledger .ab-lc-sub,.era-options button,.ledger-goals li>b,.ledger-divisions article>b{
+  font:500 clamp(10px,.8vw,14px)/1.55 var(--nd-index);text-transform:uppercase;letter-spacing:.1em
 }
-
-/* ── readability scrims ───────────────────────────────────────────────
-   The cosmos (earth / orbit) backdrop runs behind the whole site. Sections
-   that had no background of their own put body text straight on top of it,
-   which is what made the page hard to read. Each section now carries a dark
-   veil + a light blur; the backdrop still shows through, text no longer
-   fights it. --deep is the darker variant (Departments). */
-.ab-sec {
-  position: relative;
-  isolation: isolate;
+.ledger-kicker{display:flex;gap:14px;align-items:center;margin-bottom:clamp(25px,2.6vw,55px)}
+.ledger-kicker:before{content:"";height:1px;width:38px;background:currentColor;flex-shrink:0}
+.ledger-cover{
+  display:flex;align-items:center;min-height:max(700px,97svh);padding:140px var(--gutter) 80px;
+  background:radial-gradient(ellipse at 74% 65%,#5a6354 0%,#203c33 39%,#0d221f 75%,#081816 100%);
+  position:relative;overflow:hidden;isolation:isolate;color:#fff6e5;
 }
-.ab-sec::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(2, 6, 14, 0.78), rgba(2, 6, 14, 0.84));
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+.ledger-cover:after,.ledger-dark:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23n)' d='M0 0H150V150H0z'/%3E%3C/svg%3E");
+  opacity:.22;mix-blend-mode:soft-light
 }
-.ab-sec--alt::before {
-  background: linear-gradient(180deg, rgba(3, 9, 20, 0.85), rgba(3, 9, 20, 0.89));
+.ledger-art{position:absolute;inset:auto auto 0 74%;width:min(59vw,89svh);aspect-ratio:1;transform:translateX(-50%);z-index:-1}
+.ledger-art img{position:absolute;inset:auto 0 -3%;width:100%;height:auto;filter:grayscale(1) sepia(.26) contrast(1.12);mask-image:linear-gradient(black 69%,transparent 98%)}
+.ledger-sun{
+  position:absolute;inset:0 12% 24%;border-radius:50%;
+  background:repeating-linear-gradient(transparent 0 3px,#82290f40 3px 4px),linear-gradient(165deg,#fed794,#ed7545 45%,#ba3f27 88%);
+  box-shadow:0 0 95px #ff743720
 }
-.ab-sec--deep::before {
-  background: linear-gradient(180deg, rgba(1, 3, 9, 0.93), rgba(1, 3, 9, 0.96));
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
+.ledger-etch{position:absolute;inset:-23% -38% -14%;transform:rotate(-29deg);
+  background:repeating-radial-gradient(ellipse closest-side,#ffcc8045 0 1px,transparent 1px 12px);
+  mask-image:radial-gradient(closest-side,transparent 30%,#000 70%,transparent 100%)}
+.ledger-intro{width:60%;position:relative}
+.ledger-intro .ledger-kicker{color:#f6cd99}
+#main-content .ledger .ledger-cover h1{
+  font:500 clamp(72px,8.4vw,164px)/1 var(--nd-face)!important;letter-spacing:-.063em!important;
+  margin:0 0 .32em;color:#fff7e8!important
 }
-.ab-card {
-  background: rgba(4, 10, 22, 0.86);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+.ledger-cover h1 em{color:#ffbe8e}
+.ledger-intro p{font-size:clamp(16px,1.35vw,25px);max-width:38ch;color:#e6e4da;line-height:1.48}
+.ledger-link,.ledger .ch-arrowlink{
+  display:inline-flex;align-items:center;gap:10px;color:inherit;border:0;border-bottom:1px solid;
+  padding:8px 0;margin-top:24px;line-height:1.3;background:none;font-size:15px;font-weight:560;text-decoration:none;transition:letter-spacing .3s
 }
-
-/* ── departments — homepage .ch-plate design, darker surface ─────────── */
-.ab-page .ch-plates {
-  background: rgba(35, 66, 95, 0.75);
+.ledger-link:hover,.ledger .ch-arrowlink:hover{letter-spacing:.025em}
+.ledger-sign{position:absolute;bottom:5%;right:var(--gutter);display:grid;text-align:right;text-shadow:0 1px 10px #0008}
+.ledger-sign b{font:italic 400 clamp(25px,2.6vw,43px)/1.2 var(--nd-book)}
+.ledger-sheet{padding:clamp(63px,8vw,142px) var(--gutter);max-width:1770px;margin:auto}
+.ledger-who,.ledger-history,.era-detail{display:grid;grid-template-columns:1fr 1.15fr;gap:7vw;align-items:start}
+.ledger :is(.ledger-who,.ledger-history) h2{font-size:clamp(42px,5.6vw,105px)}
+.ledger .ledger-meaning{margin-top:26px;color:var(--muted);font-size:clamp(16px,1.18vw,21px);max-width:42ch}
+.ledger-who h3{margin-bottom:24px}
+.ledger .story-copy,.ledger .ab-lc-text{font:430 clamp(16px,1.21vw,22px)/1.7 var(--nd-display);color:var(--muted)}
+.ledger .story-copy p+p,.ledger .ab-lc-text p+p{margin-top:1.25em}
+.ledger-essay[data-expanded=false] .story-copy p:not(:first-child){display:none}
+.ledger-essay .ledger-link,.ledger .ch-arrowlink{color:var(--red)}
+.ledger-stats{padding:0 var(--gutter) 5vw;max-width:1770px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2vw}
+.ledger-stats>div{border-top:1px solid #14312866;padding-top:25px;display:grid;gap:14px}
+.ledger-stats b{font:400 clamp(46px,5.8vw,112px)/1 var(--nd-book);letter-spacing:-.04em}
+.ledger-dark{position:relative;background:radial-gradient(ellipse at 0% 130%,#334f41,transparent 67%),#102421;color:#faf1df;--red:#ffb18b}
+.era-options{border-block:1px solid #ebdccc38;display:flex;align-items:center;flex-wrap:wrap;gap:8px 2vw;padding:18px 0;margin:3.5vw 0 5vw}
+.era-options button{font-size:clamp(11px,.94vw,16px);letter-spacing:.02em;flex:auto;padding:.8em .5em;border-radius:5em;background:none;color:#eeebde}
+.era-options button:hover{background:#ffffff15}
+.era-options [aria-pressed=true]{background:#fac297;color:#0c2625}
+.era-pin{position:sticky;top:130px;display:flex;flex-direction:column;align-items:center;padding:2vw}
+.era-print{display:block;background:#f3ead9;color:#313c31;padding:4%;width:min(100%,475px);box-shadow:0 20px 60px #030f0c66;transform:rotate(-3deg);transition:transform .5s}
+.era-print:hover{transform:rotate(0) scale(1.03)}
+.era-print img{width:100%;max-height:44vh;object-fit:contain}
+.era-print span{display:block;font:italic 400 clamp(20px,2vw,35px)/1.18 var(--nd-book);margin-top:4%}
+.era-detail h3{color:#ffbe90;margin-bottom:18px}
+.era-detail ol,.ledger-goals ol{list-style:none;padding:0;margin-top:36px}
+.era-detail li{display:grid;grid-template-columns:max(86px,19%) 1fr;border-top:1px solid #fff3;padding:20px 0;gap:14px;font-size:clamp(15px,1.13vw,20px);color:#d3dcd4}
+.era-detail li b{color:#f8bd96;font:500 14px/1.6 var(--nd-index)}
+.era-steps{display:flex;justify-content:space-between}
+.ledger-history blockquote{margin:26px 0 0;max-width:22ch;font:italic 400 clamp(28px,3vw,56px)/1.16 var(--nd-book)}
+.ledger-reel{padding:0 var(--gutter) 6vw}
+.ledger-reel :is(video,img){width:100%;max-height:80svh;object-fit:contain;background:#101815}
+.ledger-divisions{background:#dedbcc}
+.ledger-divisions .ledger-sheet>p{max-width:54ch;margin:22px 0 3.5vw}
+.ledger-divisions .ledger-sheet>div:last-child{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw 3vw}
+.ledger-divisions article{border-top:1px solid #0b171962;padding:21px 0}
+.ledger-divisions article>b{color:#a1341f}
+.ledger-divisions article h3,.ledger-goals h3{font-size:clamp(26px,2.65vw,58px);line-height:1.12;letter-spacing:-.033em}
+.ledger-divisions article h3{margin:17px 0 15px}
+.ledger-divisions article p,.ledger-goals li p{font-size:clamp(16px,1.15vw,21px)}
+.ledger-voices{display:grid;grid-template-columns:1fr 1fr;gap:6vw;margin-top:4vw}
+.ledger-leader{border-top:1px solid #112e2259;padding:32px 0 0}
+.ledger-leader .head{display:flex;align-items:center;gap:2vw;margin-bottom:28px}
+.ledger-leader .head img{width:clamp(96px,10vw,165px);height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 22%;filter:saturate(.72)}
+.ledger-leader .head .ch-lc-avatar{flex-shrink:0}
+.ledger-leader .head :is(.role,.ab-lc-sub,.name){display:block}
+.ledger-leader .name{font:500 clamp(25px,2.35vw,42px)/1.07 var(--nd-face);letter-spacing:-.04em;margin-bottom:12px}
+.ledger-leader .role{color:var(--red)}
+.ledger-leader .ab-lc-sub{margin-top:4px;letter-spacing:0}
+.ledger .ch-arrowlink svg{width:15px}
+.ledger .ch-arrowlink[aria-expanded=true] svg{transform:rotate(-90deg)}
+.ledger .ab-lc-actions{display:flex;gap:20px;flex-wrap:wrap}
+.ledger .ab-lc-text .clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.ledger-goals{background:#813520;color:#fff0df;--red:#ffc298}
+.ledger-goals li{display:grid;grid-template-columns:7% 44% 1fr;align-items:center;gap:12px;padding:2em 0;border-top:1px solid #ffe4bb6b}
+@media(max-width:850px){
+  .ledger-cover{min-height:max(840px,100svh);align-items:flex-start;padding-top:123px}
+  .ledger-intro{width:100%}
+  .ledger-art{left:62%;width:min(94vw,51svh);bottom:-2%}
+  #main-content .ledger .ledger-cover h1{font-size:clamp(52px,11.8vw,90px)!important}
+  .ledger-cover .ledger-kicker{letter-spacing:.055em;font-size:9px;margin-bottom:18px}
+  .ledger-sign{right:auto;left:var(--gutter);text-align:left}
+  .ledger-who,.ledger-history,.era-detail,.ledger-voices{grid-template-columns:1fr;gap:38px}
+  .ledger-stats,.ledger-divisions .ledger-sheet>div:last-child{grid-template-columns:1fr 1fr;gap:28px 18px}
+  .ledger-stats{padding-bottom:60px}
+  .era-options{margin:30px 0}
+  .era-pin{position:relative;top:auto}
+  .ledger .ledger-voices{margin-top:36px}
+  .ledger-goals li{grid-template-columns:30px 1fr}
+  .ledger-goals li p{grid-column:2}
 }
-.ab-page .ch-plate {
-  cursor: default;
-  background: rgba(2, 5, 12, 0.94);
+@media(max-width:560px){
+  .ledger-divisions .ledger-sheet>div:last-child{grid-template-columns:1fr;gap:4px;margin-top:36px}
+  .ledger-leader .head{gap:16px}
+  .ledger .ledger-intro p{font-size:15px}
+  .ledger-goals h3{font-size:25px}
 }
-.ab-page .ch-plate p {
-  color: #a9c5de;
-}
-/* ── stats strip — homepage .ch-stat design, readable surface ───────── */
-.ab-page .ab-stats {
-  background: rgba(2, 6, 14, 0.78);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-
-/* ── leaders — homepage .ch-leader-card design, full message inside ──── */
-.ab-page .ab-leaders-grid {
-  align-items: start;
-}
-.ab-page .ch-leader-card {
-  scroll-margin-top: 96px;
-  background: rgba(4, 10, 22, 0.88);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-.ab-lc-sub {
-  display: block;
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.ab-lc-text p {
-  margin: 0 0 14px;
-  font-style: italic;
-  font-size: 14.5px;
-  line-height: 1.78;
-  color: var(--white-soft);
-}
-.ab-lc-text p:last-child { margin-bottom: 0; }
-.ab-lc-text p.clamp {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 6;
-  overflow: hidden;
-}
-.ab-lc-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 30px;
-}
-.ab-lc-actions .ch-arrowlink {
-  margin-top: 22px;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-.ab-lc-actions button.ch-arrowlink[aria-expanded="true"] .ar svg {
-  transform: rotate(90deg);
-}
-
-/* ── quote / message cards — a touch more depth than a flat tint fill ── */
-.ab-quote {
-  position: relative;
-  overflow: hidden;
-  border-radius: 20px;
-  background: linear-gradient(165deg, var(--bg2) 0%, var(--bg) 78%);
-}
-.ab-quote::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(60% 80% at 100% 0%, var(--tint, transparent), transparent 60%);
-}
-
-/* ── panel — the "Who We Are" article shell, same treatment ──────────── */
-.ab-panel {
-  position: relative;
-  overflow: hidden;
-  border-radius: 20px;
-  background: linear-gradient(165deg, var(--bg2) 0%, var(--bg) 82%);
-}
-.ab-panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(55% 70% at 0% 0%, rgba(0, 212, 255, 0.07), transparent 62%);
-}
-
-/* ── hero video — bigger, more cinematic ratio + a colour grade so the
-   footage's own colours sit inside the site's navy/cyan palette instead
-   of clashing against it ─────────────────────────────────────────────── */
-.ab-hero {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg);
-}
-.ab-hero video {
-  filter: saturate(0.72) brightness(0.6) contrast(1.12) hue-rotate(-8deg);
-}
-.ab-hero .ab-hero-grade {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  mix-blend-mode: color;
-  background: linear-gradient(175deg, var(--bg2) 0%, var(--blue2) 55%, var(--bg) 100%);
-  opacity: 0.6;
-}
-.ab-hero .ab-hero-vignette {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  background:
-    radial-gradient(120% 85% at 50% 32%, transparent 28%, var(--bg) 102%),
-    linear-gradient(180deg, rgba(2, 8, 16, 0.75) 0%, rgba(2, 8, 16, 0.25) 42%, rgba(2, 8, 16, 0.88) 100%);
+@media(prefers-reduced-motion:no-preference){
+  @keyframes ledger-enter{from{opacity:0;transform:translateY(24px)}}
+  .ledger-intro,.era-detail{animation:ledger-enter .78s cubic-bezier(.17,.72,.28,1) both}
+  @keyframes orbit-engraving{to{transform:rotate(-4deg) scale(1.2)}}
+  .ledger-etch{animation:orbit-engraving 23s ease-in-out infinite alternate}
+  @supports(animation-timeline:view()){
+    @keyframes archival-lift{from{translate:0 38px;opacity:.45}to{translate:0;opacity:1}}
+    .ledger-sheet h2,.ledger-divisions article,.ledger-goals li{animation:archival-lift auto both;animation-timeline:view();animation-range:entry 0% entry 85%}
+    @keyframes sundown{to{translate:0 36%}}
+    .ledger-sun{animation:sundown linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+  }
 }

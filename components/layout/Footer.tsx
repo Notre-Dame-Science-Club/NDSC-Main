@@ -1,4 +1,3 @@
-import ClubHorizon from "./ClubHorizon";
 import Link from "next/link";
 import Image from "next/image";
 import { Mail, Phone, MapPin, ExternalLink, Code2, Facebook, Instagram, Youtube, Linkedin, Navigation, UserPlus, LogIn, LayoutDashboard, ShieldCheck, BookOpen, Users, Microscope, Trophy, Newspaper } from "lucide-react";
@@ -64,10 +63,9 @@ function FootLink({
 
 export default function Footer() {
   return (
-    <footer className="footer-shell" id="ch-footer" data-cosmos-chapter>
-      <ClubHorizon />
+    <footer className="footer-shell" id="ch-footer">
       <div className="foot-inner">
-        {/* Brand strip */}
+        <div className="foot-directory">
         <div className="foot-brand">
           <div className="foot-brand-logo">
             <Image src="/images/cropped-logo.png" alt="NDSC" fill className="object-contain" />
@@ -118,7 +116,17 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom bar */}
+        </div>
+        <div className="foot-signature">
+          <div className="foot-spectrum" aria-hidden="true"></div>
+          <strong aria-label="Notre Dame Science Club">NDSC</strong>
+          <a href="#main-content" className="foot-return" aria-label="Back to top">
+            <svg viewBox="0 0 72 72" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+              <path d="M36 65V8M11 33 36 8l25 25"/>
+            </svg>
+            <span>Back to top</span>
+          </a>
+        </div>
         <div className="foot-base">
           <span>© {new Date().getFullYear()} Notre Dame Science Club</span>
           <span>Science in Human Welfare</span>

@@ -1,0 +1,62 @@
+.club-plate{position:relative;display:grid;place-items:center;aspect-ratio:1;pointer-events:none}
+.club-plate svg{width:100%;height:auto}
+.club-plate img{width:33%;position:absolute;filter:sepia(.27) saturate(.83)}
+.nd-community{display:grid;grid-template-columns:1.25fr .9fr;gap:5vw;align-items:center;padding:calc(7vw + 78px) 7vw 7vw;background:linear-gradient(132deg,#182533,#263748 56%,#473f38);color:#fcf0df;--blue:#edc38d;--muted:#dedfe2;--white:#fff3e4}
+.plate-member{grid-column:2;grid-row:1;width:100%;max-width:520px;justify-self:center;color:#ffdaa1bd}
+.nd-community .join-heading{margin:0;text-align:left}
+.nd-community .join-heading>div:last-child{justify-content:start}
+#main-content .nd-join .nd-community h1{font-size:clamp(48px,6.5vw,137px)!important}
+#main-content .nd-join .nd-community h1 span{display:block;color:#ffdaae!important}
+.nd-community p{margin:0;max-width:44ch;line-height:1.55}
+.nd-community a{border-radius:38px}
+.nd-join section:not(.nd-community){padding-block:clamp(50px,6vw,99px)}
+.nd-join section:not(.nd-community) h2{font:500 clamp(33px,4.5vw,72px)/1.05 var(--nd-face)!important;letter-spacing:-.044em}
+.nd-join section:not(.nd-community) .rounded-2xl{border-width:1px 0 0;border-radius:0;background:transparent!important;padding:28px 14px 24px 0}
+.nd-join section:not(.nd-community) .rounded-2xl h3{font-size:22px;letter-spacing:-.02em}
+.nd-join section:not(.nd-community) .rounded-2xl p{font-size:15px;line-height:1.55}
+.nd-olympiads,.nd-people-title{position:relative;isolation:isolate;overflow:hidden}
+.nd-olympiads{padding:clamp(110px,12vw,216px) 3% clamp(60px,9vw,130px);border-bottom:1px solid var(--nd-line)}
+.nd-olympiads h1 span,.nd-people-title h1 span{display:block}
+.nd-olympiads p,.nd-people-title p{font:460 clamp(16px,1.35vw,23px)/1.45 var(--nd-face)!important;max-width:36ch;letter-spacing:-.01em;color:var(--muted)!important}
+.nd-olympiads .plate-olympiad,.nd-people-title .plate-committee{position:absolute;top:50%;translate:0 -50%;z-index:-1;width:43%;right:-3%;color:var(--nd-tint)}
+.nd-olympiads .plate-olympiad{opacity:.73}
+#main-content .nd-olympiads h1{font-size:clamp(58px,7.4vw,94px)!important}
+.nd-people-title{max-width:1200px;margin:1.4rem auto 2rem;padding:clamp(60px,6vw,104px) 32% clamp(50px,6vw,105px) 3%;text-align:left;border-block:1px solid var(--nd-line)}
+.nd-people-title .plate-committee{width:33%;right:2%;color:var(--nd-tint);opacity:.76}
+#main-content .exec-page-root .nd-people-title h1{font-size:clamp(39px,5.3vw,93px)!important}
+.nd-people-title p{margin-top:24px!important;max-width:50ch}
+.exec-page-root .directory-switch button{border-radius:42px!important;text-transform:none!important;letter-spacing:0!important;font:510 14px/1.4 var(--nd-display)!important;background:transparent!important;color:var(--white)!important;border-color:var(--nd-line)!important}
+.exec-page-root .directory-switch [aria-pressed=true]{background:var(--white)!important;color:var(--bg)!important}
+.exec-page-root .exec-grid{gap:clamp(18px,2.4vw,38px)!important}
+.exec-grid .exec-card-name,.exec-grid .exec-card-dept,.exec-grid .exec-card-pos{font-family:var(--nd-display)!important;letter-spacing:-.02em!important}
+[data-nd-area=access]+main .fixed.grid-bg{display:none}
+[data-nd-area=access]+#main-content>div.min-h-screen{
+  background:radial-gradient(ellipse 62% 72% at 0 15%,#b97a5d39,transparent),linear-gradient(122deg,var(--bg2),var(--bg) 60%)!important
+}
+[data-nd-area=access]+#main-content>div.min-h-screen::before{inset:0;position:fixed;pointer-events:none;opacity:.56;
+  background:repeating-radial-gradient(ellipse at 100% 100%,transparent 0 25px,var(--nd-line) 26px,transparent 27px 30px);
+  mask-image:linear-gradient(120deg,transparent 45%,black)
+}
+[data-nd-area=workspace]+#main-content{background:linear-gradient(155deg,transparent 0,var(--bg) 70vh)}
+[data-nd-area=workspace]+#main-content .nd-member-head{
+  background:linear-gradient(115deg,var(--bg2),color-mix(in srgb,#bd5728 13%,var(--bg2)))!important;border-radius:10px
+}
+[data-nd-area=admin]+main .nd-admin{background:linear-gradient(110deg,var(--bg3) 38%,color-mix(in srgb,#6b7c96 11%,var(--bg3)))!important}
+[data-nd-area=admin]+main .nd-admin>aside{background:linear-gradient(187deg,#22282f,#111417 75%)!important}
+@media(max-width:760px){
+  .nd-community{grid-template-columns:1fr;padding:112px 6vw 50px;gap:18px}
+  .nd-community .join-heading{text-align:center}
+  .nd-community .join-heading>div:last-child{justify-content:center}
+  .nd-community p{margin-inline:auto}
+  .plate-member{grid-column:1;width:min(49vw,238px)}
+  .nd-people-title,.nd-olympiads{padding:44px 6vw}
+  .nd-olympiads{padding-top:76px}
+  .nd-people-title .plate-committee,.nd-olympiads .plate-olympiad{right:-20%;width:73%;opacity:.16}
+  .exec-page-root .directory-switch button{padding:10px 14px!important;font-size:13px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes trace-plate{to{transform:rotate(60deg)}}
+  .club-plate svg{animation:trace-plate 29s linear infinite}
+  @keyframes type-lift{from{translate:0 22px;opacity:.3}}
+  :is(.nd-people-title,.nd-olympiads,.nd-community) h1{animation:type-lift .66s ease-out both}
+}

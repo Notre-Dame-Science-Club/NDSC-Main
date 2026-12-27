@@ -1,4 +1,5 @@
 "use client";
+import ClubPlate from "@/components/layout/ClubPlate";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { X, User, Search, Globe, Users } from "lucide-react";
 
@@ -31,46 +32,6 @@ function getSocials(exec: Executive) {
   ].filter(Boolean) as { href: string; icon: React.ReactNode; color: string; label: string }[];
 }
 
-/* ── Moving Galaxy Background ─────────────────── */
-function GalaxyBg() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = canvasRef.current; if (!canvas) return;
-    const ctx = canvas.getContext("2d"); if (!ctx) return;
-    let animId: number;
-    type Star = { x:number; y:number; r:number; a:number; ts:number; vx:number; vy:number };
-    const stars: Star[] = [];
-    const resize = () => { canvas.width = window.innerWidth; canvas.height = document.documentElement.scrollHeight; };
-    resize(); window.addEventListener("resize", resize);
-    for (let i = 0; i < 300; i++) stars.push({ x:Math.random()*canvas.width, y:Math.random()*canvas.height, r:Math.random()*1.5+0.2, a:Math.random(), ts:Math.random()*0.012+0.004, vx:(Math.random()-0.5)*0.07, vy:(Math.random()-0.5)*0.07 });
-    let t = 0;
-    const draw = () => {
-      t++; ctx.clearRect(0,0,canvas.width,canvas.height);
-      const addNebula = (cx:number,cy:number,r:number,c:string) => {
-        const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,c); g.addColorStop(1,"transparent");
-        ctx.fillStyle=g; ctx.fillRect(0,0,canvas.width,canvas.height);
-      };
-      addNebula(canvas.width*(0.3+0.1*Math.sin(t*0.003)), canvas.height*(0.2+0.05*Math.cos(t*0.002)), canvas.width*0.35, "rgba(0,80,160,0.07)");
-      addNebula(canvas.width*(0.75+0.07*Math.cos(t*0.0025)), canvas.height*(0.65+0.06*Math.sin(t*0.0018)), canvas.width*0.28, "rgba(0,40,100,0.05)");
-      stars.forEach(s => {
-        s.x+=s.vx; s.y+=s.vy;
-        if(s.x<0)s.x=canvas.width; if(s.x>canvas.width)s.x=0;
-        if(s.y<0)s.y=canvas.height; if(s.y>canvas.height)s.y=0;
-        s.a = 0.25+0.65*(0.5+0.5*Math.sin(t*s.ts+s.x));
-        const glow=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*3.5);
-        glow.addColorStop(0,`rgba(59,130,246,${s.a*0.5})`); glow.addColorStop(1,"transparent");
-        ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(s.x,s.y,s.r*3.5,0,Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-        ctx.fillStyle=`rgba(190,235,255,${s.a*0.88})`; ctx.fill();
-      });
-      animId = requestAnimationFrame(draw);
-    };
-    draw();
-    return () => { cancelAnimationFrame(animId); window.removeEventListener("resize", resize); };
-  }, []);
-  return <canvas ref={canvasRef} style={{ position:"fixed",inset:0,width:"100%",height:"100%",pointerEvents:"none",zIndex:0,opacity:0.82 }} />;
-}
-
 /* ── Detail Popup ─────────────────────────────── */
 function DetailPopup({ exec, onClose }: { exec: Executive; onClose: () => void }) {
   const socials = getSocials(exec);
@@ -94,7 +55,7 @@ function DetailPopup({ exec, onClose }: { exec: Executive; onClose: () => void }
 
         {/* NDSC logo watermark — properly positioned */}
         <div style={{ position:"absolute",inset:0,zIndex:1,overflow:"hidden",pointerEvents:"none" }}>
-          <img src="/images/ndsc-logo.png" alt=""
+          <img src="/images/cropped-logo.png" alt=""
             style={{ position:"absolute",right:"-30px",bottom:"-20px",width:280,height:280,objectFit:"contain",opacity:0.06,filter:"blur(4px) grayscale(0.3)",transform:"rotate(-10deg)",userSelect:"none" }}
             onError={e => { (e.currentTarget as HTMLImageElement).style.display="none"; }} />
         </div>
@@ -421,7 +382,7 @@ export default function ExecutivesPage() {
   const formerMods=useMemo(()=>executives.filter(e=>e.panel==="former_moderators").sort((a,b)=>a.display_order-b.display_order),[executives]);
 
   return (
-    <div className="exec-page-root" style={{ minHeight:"100vh",paddingTop:72,background:"var(--bg)",position:"relative" }}>
+    <div className="exec-page-root" style={{ minHeight:"100vh",paddingTop:72,background:"transparent",position:"relative" }}>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
       <style>{`
@@ -444,13 +405,13 @@ export default function ExecutivesPage() {
         @keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
       `}</style>
 
-      <GalaxyBg />
+
 
       <div style={{ position:"relative",zIndex:10 }}>
         {/* View tabs */}
-        <div style={{ display:"flex",justifyContent:"center",gap:12,paddingTop:40,paddingBottom:4,paddingLeft:16,paddingRight:16 }}>
+        <div className="directory-switch" style={{ display:"flex",justifyContent:"center",gap:12,paddingTop:40,paddingBottom:4,paddingLeft:16,paddingRight:16 }}>
           {([{id:"committee",label:"Executive Committee"},{id:"moderators",label:"Chief Patron & Moderators"}] as const).map(t=>(
-            <button key={t.id} onClick={()=>setActiveView(t.id)}
+            <button key={t.id} aria-pressed={activeView===t.id} onClick={()=>setActiveView(t.id)}
               style={{ padding:"10px 22px",borderRadius:14,border:`1px solid ${activeView===t.id?"rgba(var(--blue-rgb), 0.55)":"rgba(255,255,255,0.08)"}`,background:activeView===t.id?"rgba(var(--blue-rgb), 0.14)":"rgba(255,255,255,0.03)",color:activeView===t.id?"var(--blue)":"rgba(150,190,215,0.45)",fontFamily:"'Poppins',sans-serif",fontWeight:700,fontSize:13,cursor:"pointer",letterSpacing:"0.03em",boxShadow:activeView===t.id?"0 0 22px rgba(var(--blue-rgb), 0.14)":"none",transition:"all 0.22s" }}>
               {t.label}
             </button>
@@ -458,7 +419,8 @@ export default function ExecutivesPage() {
         </div>
 
         {/* Title */}
-        <div className="nd-people-title" style={{ textAlign:"center",padding:"1.5rem 1rem 0.5rem" }}>
+        <div className="nd-people-title">
+          <ClubPlate kind="committee"/>
           <h1 style={{ fontFamily:"'Gilroy','Montserrat','Poppins',sans-serif",fontWeight:800,fontSize:"clamp(1.9rem,5.5vw,3.4rem)",letterSpacing:"0.04em",lineHeight:1.1,color:"#ffffff",textShadow:"0 0 50px rgba(var(--blue-rgb), 0.18)" }}>
             {activeView==="committee"?<>Meet the Executive <span style={{ color:"var(--blue)" }}>Committee</span></>:<>Meet the Chief Patron, Founder <span style={{ color:"var(--blue)" }}>&amp; Moderators</span></>}
           </h1>

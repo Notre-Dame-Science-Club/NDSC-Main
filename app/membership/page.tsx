@@ -1,4 +1,5 @@
 "use client";
+import ClubPlate from "@/components/layout/ClubPlate";
 import Link from "next/link";
 import Image from "next/image";
 import { Sparkles, FileCheck, Wallet, IdCard, Clock, MessageCircle, Trophy, Bell, Users } from "lucide-react";
@@ -31,12 +32,13 @@ const STEPS = [
 
 export default function MembershipPage() {
   return (
-    <div className="min-h-screen" style={{ background: "var(--bg)" }}>
-      <div className="fixed inset-0 grid-bg opacity-20 pointer-events-none" />
+    <div className="nd-join min-h-screen" style={{ background: "var(--bg)" }}>
+
 
       {/* HERO */}
       <section className="nd-community relative pt-32 pb-16 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto text-center">
+        <ClubPlate kind="member"/>
+        <div className="join-heading max-w-4xl mx-auto text-center">
           <div className="section-label mb-3 inline-block">Membership</div>
           <h1 className="text-3xl sm:text-5xl font-black mb-5" style={{ fontFamily: 'inherit' }}>
             Become an <span style={{ color: "var(--blue)" }}>NDSC member</span>

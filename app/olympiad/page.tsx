@@ -1,4 +1,5 @@
 'use client'
+import ClubPlate from "@/components/layout/ClubPlate";
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Calendar, CheckCircle, Clock, Loader2, X } from 'lucide-react'
@@ -240,7 +241,8 @@ export default function OlympiadListPage() {
   return (
     <div className="min-h-screen py-16 px-4" style={{ background: bg }}>
       <div className="max-w-4xl mx-auto">
-        <div className="nd-olympiads text-center mb-12">
+        <div className="nd-olympiads mb-12">
+          <ClubPlate kind="olympiad"/>
           <h1 className="text-3xl font-bold mb-3" style={{ fontFamily: 'inherit', color: accent }}>
             NDSC <span>Olympiads</span>
           </h1>

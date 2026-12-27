@@ -1,4 +1,6 @@
 "use client";
+import ReadingRoom from "@/components/layout/ReadingRoom";
+import "./programme.css";
 import ClubOrbit from "@/components/layout/ClubOrbit";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -127,47 +129,24 @@ function SessionCard({ s, isMember, regsLoading, getRegistrationForSession, vers
     <div
       role="link" tabIndex={0}
       onClick={() => router.push(`/activities/${s.slug}`)}
-      onKeyDown={(e) => { if (e.key === "Enter") router.push(`/activities/${s.slug}`); }}
-      className="reveal card-lift group flex flex-col rounded-2xl border overflow-hidden cursor-pointer"
+      onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) router.push(`/activities/${s.slug}`); }}
+      className="programme-item group flex flex-col rounded-2xl border overflow-hidden cursor-pointer"
       style={{ borderColor: "var(--border)", background: "var(--card)" }}>
-      {/* Cover — always rendered at the image's natural aspect ratio.
-          The grid row will stretch cards in the same row to the tallest
-          card's height, so the title/date/footer below stay aligned
-          across cards even when the images themselves differ in shape.
-          Background uses var(--bg2) so a transparent or small image
-          doesn't reveal the page background. */}
-      <div className="relative w-full overflow-hidden" style={{ background: "var(--bg2)" }}>
-        {thumb ? (
-          <img src={thumb} alt={s.title}
-            width={640}
-            height={400}
-            loading="lazy"
-            className="w-full h-auto block transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
-        ) : (
-          <div className="w-full flex items-center justify-center opacity-20"
-            style={{ aspectRatio: "16/10" }}>
-            <ImageIcon size={48} />
-          </div>
-        )}
-        {/* Bottom shadow overlay for legibility of any badge that sits on
-            the image. Skipped on hover (full image visible). */}
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: "linear-gradient(0deg,rgba(2,8,16,.75) 0%,transparent 60%)" }} />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-          style={{ background: "linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.4) 100%)" }}
-        />
+      <div className="programme-frame">
+        {thumb ? <img src={thumb} alt={s.title} loading="lazy" decoding="async"/> :
+          <div className="programme-placeholder"><ImageIcon size={46}/></div>}
+      </div>
+      <div className="programme-badges">
         {/* YouTube play badge — small, non-screaming */}
         {ytId && (
-          <div className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-sm"
+          <div className="programme-play"
             style={{ background: "rgba(0,0,0,.55)", border: "1px solid rgba(255,255,255,.18)" }}>
             <Play size={13} fill="white" color="white" />
           </div>
         )}
         {/* PDF & gallery badges — small monochrome chips on the bottom edge
             of the cover, low-emphasis so they don't compete with the image. */}
-        <div className="absolute bottom-3 left-3 right-3 flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {s.pdf_url && (
             <span className="px-2 py-1 rounded-md text-[10px] font-black tracking-wider flex items-center gap-1 backdrop-blur-sm"
               style={{ background: "rgba(0,0,0,.55)", color: "var(--blue)", border: "1px solid rgba(var(--blue-rgb),.35)" }}>
@@ -326,6 +305,7 @@ function DynamicActivityTab({ type, isMember, regsLoading, getRegistrationForSes
   type: ActivityType;
   isMember: boolean; regsLoading: boolean; getRegistrationForSession: (sessionId: string) => { id: string } | null;
 }) {
+  const [image,setImage] = useState<number | null>(null);
   const [versions, setVersions] = useState<ActivityVersion[]>([]);
   const [sessionMap, setSessionMap] = useState<Record<string, ActivitySession[]>>({});
   const [directSessions, setDirectSessions] = useState<ActivitySession[]>([]);
@@ -407,24 +387,24 @@ function DynamicActivityTab({ type, isMember, regsLoading, getRegistrationForSes
 
   if (loading) return <ActivitiesSkeleton />;
 
+  const gallery = (type.group_by_version ? [...directSessions,...Object.values(sessionMap).flat()] : allSessions)
+    .filter(s=>s.is_published)
+    .flatMap(s=>(Array.isArray(s.gallery_urls)&&s.gallery_urls.length?s.gallery_urls:[s.cover_image_url])
+      .filter(Boolean).map(src=>({src,title:s.title})));
   const hasContent = type.group_by_version
     ? (versions.length > 0 || directSessions.length > 0)
     : allSessions.length > 0;
 
   return (
     <div>
-      {/* Header */}
-      <div className="mb-12">
-        <div className="reveal section-label mb-2 inline-flex items-center gap-1.5"><ActivityIcon icon={type.icon} size={13} /> Activity</div>
-        <h2 className="reveal text-3xl font-black mb-2" style={{ fontFamily: 'inherit' }}>
-          <span style={{ color: "var(--blue)" }}>{type.name.toUpperCase()}</span>
-        </h2>
-        {type.description && (
-          <p className="reveal text-sm max-w-2xl" style={{ color: "var(--muted)", lineHeight: 1.7 }}>
-            {type.description}
-          </p>
-        )}
+      <div className="programme-heading">
+        <div><h2>{type.name}</h2>
+        {type.description && <p>{type.description}</p>}</div>
+        {gallery.length>0 && <button onClick={()=>setImage(0)}><Images size={16}/> View gallery</button>}
       </div>
+      {image!==null && gallery[image] && <ReadingRoom title={gallery[image].title+" · "+(image+1)+" / "+gallery.length}
+        picture={gallery[image].src} dismiss={()=>setImage(null)}
+        step={gallery.length>1?delta=>setImage((image+delta+gallery.length)%gallery.length):undefined}/>}
 
       {!hasContent ? (
         <div className="text-center py-24">
@@ -511,8 +491,8 @@ function ActivitiesContent() {
 
   useEffect(() => {
     const t = searchParams.get("tab");
-    if (t) setActiveTab(t);
-  }, [searchParams]);
+    if (types.length) setActiveTab(types.find(type=>type.slug===t)?.slug || types[0].slug);
+  }, [searchParams,types]);
 
   const switchTab = (id: string) => {
     setActiveTab(id);
@@ -524,21 +504,13 @@ function ActivitiesContent() {
   return (
     <>
       {/* Tabs */}
-      <div className="sticky z-30 border-b overflow-x-auto"
-        style={{ top: "64px", background: "rgba(2,8,16,.97)", borderColor: "var(--border)", backdropFilter: "blur(12px)" }}>
-        <div className="flex gap-2 px-4 sm:px-6 py-3 min-w-max">
+      <div className="programme-nav" role="group" aria-label="Activity categories">
+        <div>
           {loadingTypes ? (
             <div className="px-3 py-1.5 text-xs" style={{ color: "var(--muted)" }}>Loading...</div>
           ) : (
             types.map(t => (
-              <button key={t.id} onClick={() => switchTab(t.slug)}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-black tracking-wider rounded-lg border transition-all whitespace-nowrap"
-                style={{
-                  fontFamily: 'inherit',
-                  background: activeTab === t.slug ? "var(--blue)" : "transparent",
-                  color: activeTab === t.slug ? "#000" : "var(--muted)",
-                  borderColor: activeTab === t.slug ? "var(--blue)" : "var(--border)",
-                }}>
+              <button key={t.id} onClick={() => switchTab(t.slug)} aria-pressed={activeTab===t.slug}>
                 <ActivityIcon icon={t.icon} size={13} /> {t.name}
               </button>
             ))
@@ -546,7 +518,7 @@ function ActivitiesContent() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      <div className="programme-entries">
         {activeType ? (
           <DynamicActivityTab key={activeType.id} type={activeType} isMember={isMember} regsLoading={regsLoading} getRegistrationForSession={getRegistrationForSession} />
         ) : !loadingTypes ? (
@@ -594,12 +566,12 @@ function ActivitySearchBar() {
           value={query}
           onChange={e => setQuery(e.target.value)}
           onFocus={() => results.length > 0 && setOpen(true)}
-          placeholder="Search any activity..."
+          aria-label="Search activities" placeholder="Search activities…"
           className="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm outline-none border transition-colors"
           style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--white)" }}
         />
         {query && (
-          <button onClick={() => { setQuery(""); setResults([]); setOpen(false); }}
+          <button aria-label="Clear search" onClick={() => { setQuery(""); setResults([]); setOpen(false); }}
             className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: "var(--muted)" }}>
             <X size={15} />
           </button>
@@ -638,20 +610,15 @@ function ActivitySearchBar() {
 
 export default function ActivitiesPage() {
   return (
-    <div className="min-h-screen relative z-10" style={{ paddingTop: "72px" }}>
-      <div className="nd-activity-stage py-16 text-center border-b"
-        style={{ background: "linear-gradient(180deg,var(--bg2),var(--bg))", borderColor: "var(--border)" }}>
-        <div className="nd-search-block">
-        <div className="reveal section-label justify-center mb-2">Explore</div>
-        <h1 className="reveal text-4xl md:text-5xl font-black mb-6" style={{ fontFamily: 'inherit' }}>
-          All <span style={{ color: "var(--blue)" }}>activities</span>
-        </h1>
-        <div className="reveal max-w-md mx-auto px-4">
-          <ActivitySearchBar />
+    <div className="programme">
+      <section className="programme-hero">
+        <ClubOrbit/>
+        <div className="programme-intro">
+          <div>Notre Dame Science Club</div>
+          <h1>Club<br/><em>activities</em></h1>
+          <div className="programme-search"><ActivitySearchBar /></div>
         </div>
-        </div>
-        <ClubOrbit />
-      </div>
+      </section>
       <Suspense fallback={<div className="text-center py-20" style={{ color: "var(--muted)" }}>Loading...</div>}>
         <ActivitiesContent />
       </Suspense>

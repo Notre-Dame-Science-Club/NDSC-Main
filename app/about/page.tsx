@@ -3,16 +3,13 @@ import { useState, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Landmark, Microscope, Globe2, Trophy, Newspaper, Globe, Sparkles } from "lucide-react";
-import "../_components/home2/home2.css"; // shared .ch-* design (departments + leaders match the homepage)
+import ReadingRoom from "@/components/layout/ReadingRoom";
 import "./about.css";
-import { safeImageUrl, cssUrl } from "@/lib/safeStyle";
+import { safeImageUrl } from "@/lib/safeStyle";
 
 /* ═══════════════════════════════════════════
    DATA
 ═══════════════════════════════════════════ */
-/* Copied verbatim from the homepage Departments chapter
-   (app/_components/home2/DepartmentsSection.tsx) — keep the two in sync. R&D is a
-   team, not a department, so it is not listed here. */
 const DEPT_PLATES = [
   { n: "01", name: "Administration", tint: "rgba(90,216,255,.13)", accent: "#5ad8ff", desc: "Oversees and coordinates all departments, ensuring smooth operations, effective planning, and execution across the organization. Leads field operations, outreach activities, sponsorship dealings, and overall organizational initiatives." },
   { n: "02", name: "Project", tint: "rgba(52,211,153,.13)", accent: "#34d399", desc: "Leads scientific research, experimentation, and innovation-based projects while encouraging members to explore ideas, develop practical solutions, and turn scientific concepts into impactful projects." },
@@ -120,63 +117,6 @@ const ERAS = [
     ],
   },
 ];
-
-/* Fade-out for collapsed text via a mask, so it works over any background. */
-const FADE_MASK = {
-  WebkitMaskImage: "linear-gradient(to bottom, #000 55%, transparent 100%)",
-  maskImage: "linear-gradient(to bottom, #000 55%, transparent 100%)",
-} as const;
-
-/* `ERAS[].color` is a CSS variable ("var(--blue)"), so the old `color + "55"`
-   hex-alpha trick produced invalid CSS (`var(--blue)55`) and silently dropped
-   the borders/backgrounds. color-mix works with var() colours. */
-const tint = (c: string, pct: number) => `color-mix(in srgb, ${c} ${pct}%, transparent)`;
-
-/* ═══════════════════════════════════════════
-   DEPARTMENTS — same design as the homepage chapter, on a darker backdrop
-═══════════════════════════════════════════ */
-function DepartmentsSection() {
-  return (
-    <section id="departments" className="ab-sec ab-sec--deep py-16 sm:py-24">
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="ch-head reveal">
-          <span className="k"><b>Structure</b></span>
-          <span className="ch-rule" />
-          <span className="k">SIX TEAMS</span>
-        </div>
-        <div className="ch-story-grid reveal" style={{ marginBottom: "clamp(34px,6vh,72px)" }}>
-          <h2 className="ch-display ch-sec">Six departments. One mission.</h2>
-          <p className="ch-body-lg" style={{ paddingTop: 8 }}>
-            Each department runs independently and reports to the Executive Committee —
-            administration, research, publication, technology, academics and quiz.
-          </p>
-        </div>
-        <div className="ch-plates ab-plates reveal" role="list">
-          {DEPT_PLATES.map((d) => (
-            <div
-              key={d.n}
-              className="ch-plate"
-              role="listitem"
-              style={{ "--tint": d.tint, "--accent": d.accent } as React.CSSProperties}
-            >
-              <span className="orb" />
-              <span className="k">{d.n}</span>
-              <h3>{d.name}</h3>
-              <p>{d.desc}</p>
-              <i className="bar" />
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ═══════════════════════════════════════════
-   VOICE OF OUR LEADERS — same card design as the homepage chapter.
-   ids "moderator" / "gs" are what the homepage's "Read more" links target
-   (/about#moderator, /about#gs), so a matching hash opens that card.
-═══════════════════════════════════════════ */
 type Leader = {
   id: string;
   name: string;
@@ -232,10 +172,10 @@ function LeaderCard({ l }: { l: Leader }) {
   }, [l.id]);
 
   return (
-    <article id={l.id} className="ch-leader-card ab-leader reveal">
+    <article id={l.id} className="ledger-leader">
       <div className="head">
         <div className="ch-lc-avatar">
-          <Image src={l.img} alt={l.name} width={92} height={92} />
+          <Image src={l.img} alt={l.name} width={240} height={260} sizes="(max-width: 640px) 96px, 165px" />
         </div>
         <div>
           <b className="name">{l.name}</b>
@@ -266,543 +206,182 @@ function LeaderCard({ l }: { l: Leader }) {
   );
 }
 
-function LeadersSection() {
-  return (
-    <section id="leaders" className="ab-sec ab-sec--alt py-16 sm:py-24">
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="ch-head reveal">
-          <span className="k"><b>Leadership</b></span>
-          <span className="ch-rule" />
-          <span className="k">2025–26</span>
-        </div>
-        <div className="ch-story-grid reveal" style={{ marginBottom: "clamp(30px,5vh,56px)" }}>
-          <h2 className="ch-display ch-sec" style={{ maxWidth: "12ch" }}>Voice of our leaders.</h2>
-          <p className="ch-body-lg" style={{ paddingTop: 8 }}>
-            The people carrying the club&apos;s motto — Science in Human Welfare — into this session.
-          </p>
-        </div>
-        <div className="ch-leaders-grid ab-leaders-grid">
-          {LEADERS.map((l) => <LeaderCard key={l.id} l={l} />)}
-        </div>
-      </div>
-    </section>
-  );
+const records = [
+  [0,28,"The first group portrait, 1958"],
+  [4,33,"A fair on campus, 1963"],
+  [null,34,"Inside Audri, page 34"],
+  [5,35,"Science Week, 1988"],
+  [6,36,"National science project workshop, 1996"],
+  [3,30,"Golden jubilee, 2005"],
+  [11,44,"The seventieth year, 2025"],
+] as const;
+
+function Essay({children}: {children: ReactNode}) {
+  const [open,set] = useState(false);
+  return <div className="ledger-essay" data-expanded={open}>
+    {children}
+    <button className="ledger-link" aria-expanded={open} onClick={() => set(!open)}>
+      {open ? "Show less ↑" : "Read more ↓"}
+    </button>
+  </div>;
 }
 
-/* ═══════════════════════════════════════════
-   COLLAPSIBLE SECTION component
-═══════════════════════════════════════════ */
-function CollapsibleText({
-  children,
-  previewLines = 6,
-}: {
-  children: React.ReactNode;
-  previewLines?: number;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  return (
-    <div>
-      <div
-        className="relative overflow-hidden transition-all duration-500"
-        style={{ maxHeight: expanded ? "9999px" : `${previewLines * 1.9 * 14}px`, ...(expanded ? null : FADE_MASK) }}
-      >
-        {children}
-      </div>
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="mt-4 flex items-center gap-2 text-xs font-black tracking-widest px-4 py-2 rounded-lg border transition-all hover:bg-[var(--blue)] hover:text-black group"
-        style={{ borderColor: "var(--blue)", color: "var(--blue)", fontFamily: 'inherit' }}
-      >
-        {expanded ? "SHOW LESS ▲" : "READ MORE ▼"}
-      </button>
-    </div>
-  );
-}
-
-function CollapsibleText2({
-  children,
-  previewLines = 6,
-}: {
-  children: React.ReactNode;
-  previewLines?: number;
-  bg?: string; // kept so call sites don't change; the fade is a mask now
-}) {
-  const [expanded, setExpanded] = useState(false);
-  return (
-    <div>
-      <div
-        className="relative overflow-hidden transition-all duration-500"
-        style={{ maxHeight: expanded ? "9999px" : `${previewLines * 1.9 * 14}px`, ...(expanded ? null : FADE_MASK) }}
-      >
-        {children}
-      </div>
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="mt-4 flex items-center gap-2 text-xs font-black tracking-widest px-4 py-2 rounded-lg border transition-all hover:bg-[var(--blue)] hover:text-black"
-        style={{ borderColor: "var(--blue)", color: "var(--blue)", fontFamily: 'inherit' }}
-      >
-        {expanded ? "SHOW LESS ▲" : "READ MORE ▼"}
-      </button>
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════
-   PAGE
-═══════════════════════════════════════════ */
 export default function AboutPage() {
   const [activeEra, setActiveEra] = useState(0);
-  const [heroData, setHeroData] = useState({ videoUrl: '', posterUrl: '' });
-
+  const [page,setPage] = useState<number | null>(null);
+  const [heroData, setHeroData] = useState({videoUrl:"", posterUrl:""});
   useEffect(() => {
-    fetch('/api/admin/appearance-settings')
-      .then(r => r.json())
-      .then(d => setHeroData({ 
-        videoUrl: safeImageUrl(d.about_hero_video_url), 
-        posterUrl: safeImageUrl(d.about_hero_poster_url) 
-      }));
-  }, []);
+    const abort = new AbortController();
+    fetch("/api/admin/appearance-settings",{signal:abort.signal})
+      .then(r=>r.json()).then(d=>setHeroData({
+        videoUrl:safeImageUrl(d.about_hero_video_url) || "",
+        posterUrl:safeImageUrl(d.about_hero_poster_url) || ""
+      })).catch(()=>{});
+    return () => abort.abort();
+  },[]);
+  const {videoUrl,posterUrl} = heroData;
+  const era = ERAS[activeEra];
+  const [photo,source,caption] = records[activeEra];
+  return <div className="ledger">
+    <section className="ledger-cover">
+      <div className="ledger-art" aria-hidden="true">
+        <div className="ledger-etch"/>
+        <div className="ledger-sun"/>
+        <img src="/images/founder-cutout.png" alt="" fetchPriority="high" width="1024" height="1024"/>
+      </div>
+      <div className="ledger-intro">
+        <div className="ledger-kicker">About NDSC &nbsp; / &nbsp; Notre Dame College, Dhaka</div>
+        <h1>It began with<br/><em>19 students.</em></h1>
+        <p>On 18 September 1955, Fr. Richard William Timm, C.S.C. and nineteen students founded Notre Dame Science Club.</p>
+        <a href="#milestones" className="ledger-link">Explore the timeline ↓</a>
+      </div>
+      <div className="ledger-sign"><b>Fr. R. W. Timm, C.S.C.</b><span>Founder &nbsp; / &nbsp; 1955</span></div>
+    </section>
 
-  const { videoUrl, posterUrl } = heroData;
-
-  return (
-    <div className="ab-page min-h-screen relative z-10" style={{ paddingTop: "64px" }}>
-
-      {/* ══ HERO WITH VIDEO BACKGROUND ══════════════════════════════════════════════ */}
-      <section className="nd-foundation relative min-h-[70vh] flex items-center justify-center overflow-hidden">
-        {/* Video Background */}
-        {videoUrl && (
-          <video
-            autoPlay muted loop playsInline
-            poster={posterUrl}
-            className="absolute inset-0 w-full h-full object-cover z-0"
-            aria-hidden="true"
-            preload="metadata"
-          >
-            <source src={videoUrl} type="video/mp4" />
-          </video>
-        )}
-        
-        {/* Fallback: Poster only if no video */}
-        {!videoUrl && posterUrl && (
-          <div className="absolute inset-0 z-0" style={{ 
-            backgroundImage: cssUrl(posterUrl),
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }} />
-        )}
-        
-        {/* Dark gradient overlay — ensures text contrast in both themes */}
-        <div className="absolute inset-0 z-10" style={{ 
-          background: "linear-gradient(180deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.35) 40%, rgba(0,0,0,0.7) 100%)" 
-        }} />
-        
-        {/* Subtle grid overlay — brand texture */}
-        <div className="absolute inset-0 z-10 pointer-events-none opacity-10" 
-          style={{ 
-            backgroundImage: "linear-gradient(rgba(var(--blue-rgb),0.15) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--blue-rgb),0.15) 1px,transparent 1px)", 
-            backgroundSize: "60px 60px" 
-          }}
-        />
-        
-        {/* Radial glow — centered behind text */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full pointer-events-none z-10"
-          style={{ background: "radial-gradient(circle, rgba(var(--blue-rgb), 0.08) 0%, transparent 70%)" }}
-        />
-        
-        {/* Content */}
-        <div className="relative z-20 max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <div className="reveal section-label justify-center mb-3">[ OUR SCIENCE CLUB ]</div>
-          <h1 className="reveal text-4xl sm:text-6xl font-black mb-5" style={{ fontFamily: 'inherit' }}>
-            About <span style={{ color: "var(--blue)" }}>NDSC</span>
-          </h1>
-          <p className="reveal text-sm sm:text-base mt-3 font-medium" style={{ color: "var(--muted)", fontFamily: 'inherit' }}>
-            Our Science Club
-          </p>
-        </div>
-      </section>
-
-      {/* ══ WHO WE ARE — Collapsible Article ═════════════════════════════════════ */}
-      <section className="ab-sec py-12 sm:py-16 border-b" style={{ borderColor: "var(--border)" }}>
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 lg:items-center">
-
-            {/* Motto — desktop-only, fills the empty left column next to "Who We Are".
-                Hidden on mobile since the original standalone Motto section further
-                down the page (kept lg:hidden there) already covers mobile. */}
-            <div className="hidden lg:flex lg:flex-col lg:items-start text-left">
-              <div
-                className="relative w-28 h-28 rounded-full mb-8 flex items-center justify-center"
-                style={{ border: "1px solid var(--border)" }}
-              >
-                <span aria-hidden="true" className="absolute inset-[-6px] rounded-full conic-sweep" />
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-[-2px] rounded-full"
-                  style={{ background: "radial-gradient(circle, transparent 60%, rgba(var(--blue-rgb), 0.12) 100%)" }}
-                />
-                <div className="logo-float-anim" style={{ animationDuration: "6s" }}>
-                  <Image
-                    src="/images/cropped-logo.png"
-                    alt="NDSC"
-                    width={72}
-                    height={72}
-                    className="object-contain relative z-10"
-                    style={{ filter: "drop-shadow(0 0 14px rgba(var(--blue-rgb), 0.5))" }}
-                  />
-                </div>
-              </div>
-              <div className="section-label mb-3">Our Motto</div>
-              <h2 className="text-3xl sm:text-4xl font-black mb-5" style={{ fontFamily: 'inherit' }}>
-                <span style={{ color: "var(--blue)" }}>SCIENCE</span> IN<br />HUMAN WELFARE
-              </h2>
-              <p className="text-sm sm:text-base leading-relaxed" style={{ color: "var(--muted)" }}>
-                This motto reflects our belief that science is not just an academic pursuit — it is a tool
+    <section className="ledger-sheet ledger-who">
+      <div>
+        <div className="ledger-kicker">Our motto</div>
+        <h2>Science in<br/><em>Human Welfare</em></h2>
+        <p className="ledger-meaning">This motto reflects our belief that science is not just an academic pursuit — it is a tool
                 for improving lives, solving real-world problems, and creating a better future for humanity.
-                Every activity we organize, every article we publish, and every olympiad we host is guided by this core principle.
-              </p>
-            </div>
-
-          <div
-            className="ab-card p-6 sm:p-8 rounded-2xl border"
-            style={{ borderColor: "rgba(var(--blue-rgb), 0.28)" }}
-          >
-            <div className="section-label mb-3">[ Who We Are ]</div>
-            <CollapsibleText previewLines={5}>
-              <div className="space-y-4 text-sm leading-[1.9]" style={{ color: "var(--muted)" }}>
-                <p>
-                  Notre Dame Science Club, also known as <strong style={{ color: "var(--white)" }}>NDSC</strong>, is the most promising, versatile, and eminent co-curricular activities club of Notre Dame College, Dhaka. It began its inception in <strong style={{ color: "var(--blue)" }}>1955</strong> with a singular mission — to ignite a passion for science among students. It holds the proud distinction of being the <strong style={{ color: "var(--blue)" }}>pioneer science club of South Asia</strong>. Holding the noble motto &ldquo;Science in Human Welfare,&rdquo; the eminent scientist <strong style={{ color: "var(--white)" }}>Fr. Richard William Timm, C.S.C.</strong> inaugurated the flag of NDSC on September 18, 1955, alongside 19 founding student members.
-                </p>
-                <p>
-                  The NDSC has a long history of inspiring its followers to rediscover their innate passion for science by serving as the country&apos;s <strong style={{ color: "var(--white)" }}>oldest and most prestigious scientific club</strong>. NDSC provides necessary guidelines to budding scientists and is the trailblazer in spreading scientific awareness among the people. We foster a love of science and an eagerness to learn more about the world&apos;s mysteries, touch the untouched, and see the unseen. For the last few decades, NDSC has turned into the most prominent club to organize numerous <strong style={{ color: "var(--white)" }}>science fairs</strong> — the ultimate platform for student project demonstrations across the nation.
-                </p>
-                <p>
-                  Besides its events and competitions, NDSC has provided the momentum to research advanced knowledge. The official quiz teams of Notre Dame Science Club — <strong style={{ color: "var(--blue)" }}>"NDC Blue", "NDC Green" & "NDC Gold"</strong> — are prestigious platforms for quizzers working relentlessly to uphold the glory of competitive science. These teams have represented Bangladesh at national and international levels, earning glory for the institution and inspiring a culture of intellectual excellence.
-                </p>
-                <p>
-                  Every year, distinguished members of NDSC compete in <strong style={{ color: "var(--white)" }}>international science fairs</strong> and bring honour to the institution. The club has secured remarkable positions at global competitions — including 2nd place at the International Science Festival in Lucknow, India (2006), and 8th place globally out of 128 competing international teams at the ISSF (2007). Run by experienced moderators and a dedicated executive panel, NDSC continues to be the pioneer of the science movement in Bangladesh and will upgrade the noble cause of promoting science in every sphere of life.
-                </p>
-                <p>
-                  Today, as NDSC celebrates its <strong style={{ color: "var(--blue)" }}>70th Anniversary — the Platinum Jubilee</strong> — it stands not just as a college club, but as an institution that has systematically defined the landscape of scientific education, secular thought, and technological innovation in Bangladesh for seven glorious decades. With over <strong style={{ color: "var(--white)" }}>5000 alumni members</strong> across the globe, more than 100 events hosted, and 6 departments working in unison, NDSC remains the benchmark of scientific co-curricular excellence in the region.
-                </p>
-              </div>
-            </CollapsibleText>
-          </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ══ HISTORY ARTICLE ═══════════════════════════════════ */}
-      <section className="ab-sec ab-sec--alt py-16 sm:py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="reveal section-label mb-2">Historical Narrative</div>
-          <h2 className="reveal text-2xl sm:text-3xl font-black mb-3" style={{ fontFamily: 'inherit' }}>
-            OUR <span style={{ color: "var(--blue)" }}>LEGACY</span>
-          </h2>
-          <p className="reveal text-xs mb-8" style={{ color: "var(--muted)", fontFamily: "var(--font-mono)", letterSpacing: "0.1em" }}>
-            A Comprehensive Historical Account (1955 – 2026)
-          </p>
-
-          {/* Pull quote */}
-          <div className="reveal relative pl-5 mb-8 border-l-2" style={{ borderColor: "var(--blue)" }}>
-            <p className="text-base sm:text-lg font-semibold italic leading-relaxed" style={{ color: "var(--white)" }}>
-              &ldquo;The pioneer science club of South Asia — 70 years of igniting curiosity, innovation, and scientific excellence.&rdquo;
-            </p>
-          </div>
-
-          <CollapsibleText2 previewLines={8} bg="var(--bg2)">
-            <div className="space-y-5 text-sm leading-[1.9]" style={{ color: "var(--muted)" }}>
-              <p>
-                The institutional culture of nurturing scientific temperament outside the traditional classroom at Notre Dame College dates back to <strong style={{ color: "var(--blue)" }}>1953</strong>, under the visionary guidance of <strong style={{ color: "var(--white)" }}>Rev. Fr. Richard William Timm, C.S.C.</strong> He actively orchestrated co-curricular scientific initiatives for enthusiastic students in the newly constructed science laboratories of the Motijheel campus. These activities officially materialized on <strong style={{ color: "var(--blue)" }}>September 18, 1955</strong>, with the formal inauguration of &ldquo;The Science Club&rdquo; — breaking ground as the <strong style={{ color: "var(--blue)" }}>first non-institutional, student-centric club movement for science propagation</strong> in the region. Guided by Fr. Timm as founding director, 19 pioneering students embarked on a historic journey to demystify science, making it accessible, experimental, and deeply engaging.
-              </p>
-              <p>
-                By the turn of the <strong style={{ color: "var(--white)" }}>1960s</strong>, NDSC redefined science education in East Pakistan by introducing the concept of the <strong style={{ color: "var(--white)" }}>Annual Science Fair</strong> at the college level — a first for the entire region. These exhibitions served as vital interactive platforms where students presented indigenous innovations, models, and research projects. As the decade progressed, these fairs expanded from internal displays to multi-institutional festivals, profoundly impacting the youth of Dhaka. Despite escalating socio-political unrest, the club&apos;s publications and seminars continuously bridged the gap between theoretical knowledge and practical engineering, cementing NDSC&apos;s reputation as a vanguard of public science.
-              </p>
-              <p>
-                The <strong style={{ color: "var(--white)" }}>1970s</strong> brought immense challenges — the devastating cyclone of November 1970 and the bloody Liberation War of 1971. Under the leadership of College Principal Fr. Richard Timm and later Fr. Julian Bat, the club shifted its focus toward critical <strong style={{ color: "var(--white)" }}>humanitarian relief operations</strong>, providing essential medical aids and rehabilitation materials to war-ravaged communities. In the wake of an independent Bangladesh, the club underwent structural modernization. In June 1972, under the stewardship of the 6th Director, Mr. Tamal Kanti Dutt, the club&apos;s constitution was radically amended to formally allow <strong style={{ color: "var(--white)" }}>female students</strong> from the college&apos;s science department to participate actively. In 1973, NDSC proudly secured top accolades at the historic <strong style={{ color: "var(--blue)" }}>1st National Science Fair of independent Bangladesh</strong>. By 1978, the club&apos;s celebrated annual journal, <em>Cosmos</em>, launched television interviews and public science broadcasts, bringing science directly into living rooms across the nation through <strong style={{ color: "var(--white)" }}>Bangladesh Television (BTV)</strong>.
-              </p>
-              <p>
-                The <strong style={{ color: "var(--white)" }}>1980s</strong> heralded a decade of unprecedented competitive dominance and technical innovation. Under the guidance of Directors like Mr. Amar Chand Das Talukdar and Mr. Amulya Krishna Banik, NDSC members developed pioneering tech projects. In January 1984, the club engineered an indigenous <strong style={{ color: "var(--white)" }}>electronic scoreboard</strong>, winning 1st prize at the National Science Exhibition. In 1987, the club developed an exceptionally <strong style={{ color: "var(--white)" }}>low-cost offset printing technique</strong>, clinching top honors at the 10th National Science and Technology Week. NDSC also secured 5th place <strong style={{ color: "var(--white)" }}>globally</strong> for inventing a low-cost steam-powered water pump optimized for rural irrigation. The decade concluded with Club President Imran Zulkarnain being nominated by the <strong style={{ color: "var(--blue)" }}>Government of Japan</strong> for an elite research internship following his exceptional invention of a cost-effective Geiger-Müller Survey Meter model.
-              </p>
-              <p>
-                In the <strong style={{ color: "var(--white)" }}>1990s</strong>, the club scaled up its organizational capabilities. On December 20, 1990, the club organized the historic <strong style={{ color: "var(--white)" }}>first-ever Inter-College General Knowledge and Science Competition</strong> in Dhaka. Celebrating its 36th anniversary in 1992, the club organized a grand reunion graced by the Planning Minister and former NDSC member, <strong style={{ color: "var(--white)" }}>Dr. Moyeen Khan</strong>. This period saw the introduction of the massive wall-magazine <em style={{ color: "var(--white)" }}>Mohona</em> and high-caliber national educational tours spanning Chittagong, Cox&apos;s Bazar, Kaptai, and Teknaf. NDSC&apos;s projects were chosen as primary exhibits representing college-level innovation at the <strong style={{ color: "var(--white)" }}>National UNESCO Week (1994)</strong>. In 1997, the club swept the 12th, 13th, 14th, and 17th National Science Weeks as <strong style={{ color: "var(--blue)" }}>absolute champion</strong>. A monumental physical milestone was achieved in 1998, when a permanent, state-of-the-art modern office suite was inaugurated on the 5th floor of the newly constructed six-story college building.
-              </p>
-              <p>
-                With the dawn of the new millennium, NDSC dynamically transitioned into the <strong style={{ color: "var(--white)" }}>digital age</strong>. In 2003, the club launched its official website (<strong style={{ color: "var(--blue)" }}>www.ndscbd.org</strong>) and premiered the country&apos;s first digital student science magazine, <em style={{ color: "var(--white)" }}>Ablaze</em>. The <strong style={{ color: "var(--blue)" }}>Golden Jubilee (50th Anniversary)</strong> was celebrated with monumental scale in 2005, including the 3rd National ICT Fair drawing participation from over 19 institutions chaired by Dr. Mohammad Kaykobad. International glory followed in 2006 when a 10-member NDSC delegation competed against teams from India, Pakistan, Nepal, Bhutan, Thailand, and Sri Lanka at the International Science Festival in Lucknow, India, securing an illustrious <strong style={{ color: "var(--white)" }}>2nd place overall</strong>. In 2007, NDSC placed <strong style={{ color: "var(--white)" }}>8th globally out of 128 competing international teams</strong> at the ISSF.
-              </p>
-              <p>
-                Entering the <strong style={{ color: "var(--white)" }}>2010s</strong>, NDSC consistently dominated national science olympiads. At the 20th National GK Festival, NDSC swept championships across <strong style={{ color: "var(--white)" }}>Astronomy, General Knowledge, Biology, and Math Olympiads</strong>. In 2012, the club continued its dominance at the BCSIR Science Fair, winning 1st & 3rd prizes in Physical Sciences and 1st prize in Information Technology. The <strong style={{ color: "var(--blue)" }}>60th Anniversary (Diamond Jubilee)</strong> in 2015 was marked by the publication of a definitive historical legacy magazine. Through the mid-2010s to the historic benchmark of 2025/2026, Notre Dame Science Club reached its monumental <strong style={{ color: "var(--blue)" }}>70th Anniversary — the Platinum Jubilee</strong>. Today, it stands not just as a college club, but as an institution that has systematically defined the landscape of scientific education, secular thought, and technological innovation in Bangladesh for seven glorious decades.
-              </p>
-            </div>
-          </CollapsibleText2>
-        </div>
-      </section>
-
-      {/* ══ DEPARTMENTS (homepage design) ═══════════════════════ */}
-      <DepartmentsSection />
-
-      {/* ══ VOICE OF OUR LEADERS (homepage design) ══════════════ */}
-      <LeadersSection />
-
-      {/* ══ MOTTO ════════════════════════════════════════════════ */}
-      {/* lg:hidden — on desktop this content now lives beside "Who We Are" above.
-          On mobile it stays exactly where it was, unchanged. */}
-      <section className="ab-sec ab-sec--alt py-20 sm:py-24 text-center lg:hidden">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6">
-          {/* Motto mark — replaces the old two spinning dashed circles with
-              a single conic-gradient sweep ring (one rotation, 6s) and a
-              subtle scale-pulse on the inner logo. Reads as deliberate,
-              not as a CSS demo. */}
-          <div
-            className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-full mx-auto mb-10 flex items-center justify-center"
-            style={{ border: "1px solid var(--border)" }}
-          >
-            <span
-              aria-hidden="true"
-              className="absolute inset-[-6px] rounded-full conic-sweep"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute inset-[-2px] rounded-full"
-              style={{
-                background: "radial-gradient(circle, transparent 60%, rgba(var(--blue-rgb), 0.12) 100%)",
-              }}
-            />
-            <div
-              className="logo-float-anim"
-              style={{ animationDuration: "6s" }}
-            >
-              <Image
-                src="/images/cropped-logo.png"
-                alt="NDSC"
-                width={84}
-                height={84}
-                className="object-contain relative z-10"
-                style={{ filter: "drop-shadow(0 0 14px rgba(var(--blue-rgb), 0.5))" }}
-              />
-            </div>
-          </div>
-          <div className="reveal section-label justify-center mb-3">Our Motto</div>
-          <h2
-            className="reveal text-3xl sm:text-5xl font-black mb-5"
-            style={{ fontFamily: 'inherit' }}
-          >
-            <span style={{ color: "var(--blue)" }}>SCIENCE</span> IN<br />HUMAN WELFARE
-          </h2>
-          <p
-            className="reveal text-sm sm:text-base leading-relaxed max-w-xl mx-auto"
-            style={{ color: "var(--muted)" }}
-          >
-            This motto reflects our belief that science is not just an academic pursuit — it is a tool
-            for improving lives, solving real-world problems, and creating a better future for humanity.
-            Every activity we organize, every article we publish, and every olympiad we host is guided by this core principle.
-          </p>
-        </div>
-      </section>
-
-      {/* ══ FULL MILESTONES TABLE ════════════════════════════════ */}
-      <section className="ab-sec py-16 sm:py-24">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="reveal section-label mb-2">Chronological Record</div>
-          <h2 className="reveal text-2xl sm:text-4xl font-black mb-3" style={{ fontFamily: 'inherit' }}>
-            KEY <span style={{ color: "var(--blue)" }}>MILESTONES</span>
-          </h2>
-          <p className="reveal text-sm mb-12 max-w-xl" style={{ color: "var(--muted)" }}>
-            40+ key milestones chronicling NDSC&apos;s journey from 1953 to its 70th Anniversary in 2026.
-          </p>
-
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-10 xl:gap-16 items-start">
-
-            {/* Era selector pills */}
-            <div className="xl:sticky xl:top-24">
-              <div className="flex flex-wrap gap-2 mb-6">
-                {ERAS.map((e, i) => (
-                  <button
-                    key={e.year}
-                    onClick={() => setActiveEra(i)}
-                    className="px-3 py-1.5 rounded-full text-xs font-bold border transition-all duration-200"
-                    style={{
-                      fontFamily: "var(--font-mono)",
-                      background: activeEra === i ? e.color : "transparent",
-                      color: activeEra === i ? "#000" : "var(--muted)",
-                      borderColor: activeEra === i ? e.color : "var(--border)",
-                      boxShadow: activeEra === i ? `0 0 14px ${tint(e.color, 33)}` : "none",
-                    }}
-                  >
-                    <e.icon size={13} className="inline mr-1 -mt-0.5" /> {e.year}
-                  </button>
-                ))}
-              </div>
-
-              {/* Active era detail card — key={activeEra} makes React remount
-                  it on era change, so the .reveal class re-runs and gives
-                  a clean crossfade between eras. */}
-              {(() => { const EraIcon = ERAS[activeEra].icon; return (
-              <div
-                key={activeEra}
-                className="reveal p-6 sm:p-8 rounded-2xl border mb-6"
-                style={{ borderColor: tint(ERAS[activeEra].color, 40), background: `color-mix(in srgb, ${ERAS[activeEra].color} 9%, rgba(4,10,22,.9))` }}
-              >
-                <div className="flex items-center gap-3 mb-4">
-                  <EraIcon size={30} style={{ color: ERAS[activeEra].color }} />
-                  <div>
-                    <p
-                      className="text-xs font-bold tracking-widest"
-                      style={{ fontFamily: "var(--font-mono)", color: ERAS[activeEra].color }}
-                    >
-                      {ERAS[activeEra].year}
-                    </p>
-                    <h4 className="text-base sm:text-lg font-black" style={{ fontFamily: 'inherit' }}>
-                      {ERAS[activeEra].label}
-                    </h4>
-                  </div>
-                </div>
-                <p className="text-xs sm:text-sm leading-relaxed mb-5" style={{ color: "var(--muted)" }}>
-                  {ERAS[activeEra].summary}
-                </p>
-
-                {/* Individual milestones */}
-                <div className="space-y-3 border-t pt-4" style={{ borderColor: "var(--border)" }}>
-                  {ERAS[activeEra].milestones.map((m, mi) => (
-                    <div key={mi} className="flex gap-3 items-start">
-                      <span
-                        className="shrink-0 text-xs font-black mt-0.5"
-                        style={{
-                          fontFamily: "var(--font-mono)",
-                          color: ERAS[activeEra].color,
-                          minWidth: "4.5rem",
-                        }}
-                      >
-                        {m.y}
-                      </span>
-                      <p className="text-xs leading-relaxed" style={{ color: "var(--muted)" }}>{m.text}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              ); })()}
-            </div>
-
-            {/* Right: compact all-era vertical timeline */}
-            <div>
-              <div className="relative pl-6 border-l-2" style={{ borderColor: "var(--border)" }}>
-                {ERAS.map((e, i) => (
-                  <button
-                    key={e.year}
-                    onClick={() => setActiveEra(i)}
-                    className="relative w-full text-left mb-0 last:mb-0 group"
-                  >
-                    {/* dot */}
-                    <div
-                      className="absolute -left-[29px] top-3 w-3.5 h-3.5 rounded-full border-2 transition-all duration-200"
-                      style={{
-                        background: activeEra === i ? e.color : "var(--bg)",
-                        borderColor: activeEra === i ? e.color : "var(--border)",
-                        boxShadow: activeEra === i ? `0 0 10px ${e.color}` : "none",
-                      }}
-                    />
-                    {/* connector line fill */}
-                    {activeEra === i && (
-                      <div
-                        className="absolute -left-[28px] top-5 w-0.5"
-                        style={{ background: e.color, height: "calc(100% - 12px)", opacity: 0.3 }}
-                      />
-                    )}
-
-                    <div
-                      className="mb-4 p-4 rounded-xl border transition-all duration-200"
-                      style={{
-                        borderColor: activeEra === i ? tint(e.color, 45) : "var(--border)",
-                        background: activeEra === i ? `color-mix(in srgb, ${e.color} 9%, rgba(4,10,22,.9))` : "var(--card)",
-                      }}
-                    >
-                      <div className="flex items-center gap-2 mb-2">
-                        <e.icon size={13} style={{ color: activeEra === i ? e.color : "var(--muted)" }} />
-                        <span
-                          className="text-xs font-black tracking-wider"
-                          style={{ fontFamily: 'inherit', color: activeEra === i ? e.color : "var(--muted)", fontSize: "0.65rem" }}
-                        >
-                          {e.year}
-                        </span>
-                        <span
-                          className="ml-auto text-xs font-bold"
-                          style={{ color: activeEra === i ? e.color : "var(--muted)" }}
-                        >
-                          {e.label}
-                        </span>
-                      </div>
-                      {/* Show mini milestone list when active */}
-                      {activeEra === i ? (
-                        <div className="space-y-1.5 mt-2">
-                          {e.milestones.map((m, mi) => (
-                            <div key={mi} className="flex gap-2 items-start">
-                              <span
-                                className="shrink-0 text-xs font-bold"
-                                style={{ fontFamily: "var(--font-mono)", color: e.color, minWidth: "4rem", fontSize: "0.6rem" }}
-                              >
-                                {m.y}
-                              </span>
-                              <p className="text-xs leading-relaxed" style={{ color: "var(--muted)", fontSize: "0.7rem" }}>{m.text}</p>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="text-xs leading-relaxed line-clamp-2" style={{ color: "var(--muted)", fontSize: "0.7rem" }}>
-                          {e.summary}
-                        </p>
-                      )}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Stats — same strip as the homepage (app/_components/home2/StatsStrip.tsx) */}
-          <div className="ch-stats-grid ab-stats reveal mt-14">
+                Every activity we organize, every article we publish, and every olympiad we host is guided by this core principle.</p>
+      </div>
+      <div><h3>Who we are</h3><Essay>
+  <div className="story-copy" >
+    <p>
+      Notre Dame Science Club, also known as <strong style={{ color: "var(--white)" }}>NDSC</strong>, is the most promising, versatile, and eminent co-curricular activities club of Notre Dame College, Dhaka. It began its inception in <strong style={{ color: "var(--blue)" }}>1955</strong> with a singular mission — to ignite a passion for science among students. It holds the proud distinction of being the <strong style={{ color: "var(--blue)" }}>pioneer science club of South Asia</strong>. Holding the noble motto &ldquo;Science in Human Welfare,&rdquo; the eminent scientist <strong style={{ color: "var(--white)" }}>Fr. Richard William Timm, C.S.C.</strong> inaugurated the flag of NDSC on September 18, 1955, alongside 19 founding student members.
+    </p>
+    <p>
+      The NDSC has a long history of inspiring its followers to rediscover their innate passion for science by serving as the country&apos;s <strong style={{ color: "var(--white)" }}>oldest and most prestigious scientific club</strong>. NDSC provides necessary guidelines to budding scientists and is the trailblazer in spreading scientific awareness among the people. We foster a love of science and an eagerness to learn more about the world&apos;s mysteries, touch the untouched, and see the unseen. For the last few decades, NDSC has turned into the most prominent club to organize numerous <strong style={{ color: "var(--white)" }}>science fairs</strong> — the ultimate platform for student project demonstrations across the nation.
+    </p>
+    <p>
+      Besides its events and competitions, NDSC has provided the momentum to research advanced knowledge. The official quiz teams of Notre Dame Science Club — <strong style={{ color: "var(--blue)" }}>"NDC Blue", "NDC Green" & "NDC Gold"</strong> — are prestigious platforms for quizzers working relentlessly to uphold the glory of competitive science. These teams have represented Bangladesh at national and international levels, earning glory for the institution and inspiring a culture of intellectual excellence.
+    </p>
+    <p>
+      Every year, distinguished members of NDSC compete in <strong style={{ color: "var(--white)" }}>international science fairs</strong> and bring honour to the institution. The club has secured remarkable positions at global competitions — including 2nd place at the International Science Festival in Lucknow, India (2006), and 8th place globally out of 128 competing international teams at the ISSF (2007). Run by experienced moderators and a dedicated executive panel, NDSC continues to be the pioneer of the science movement in Bangladesh and will upgrade the noble cause of promoting science in every sphere of life.
+    </p>
+    <p>
+      Today, as NDSC celebrates its <strong style={{ color: "var(--blue)" }}>70th Anniversary — the Platinum Jubilee</strong> — it stands not just as a college club, but as an institution that has systematically defined the landscape of scientific education, secular thought, and technological innovation in Bangladesh for seven glorious decades. With over <strong style={{ color: "var(--white)" }}>5000 alumni members</strong> across the globe, more than 100 events hosted, and 6 departments working in unison, NDSC remains the benchmark of scientific co-curricular excellence in the region.
+    </p>
+  </div>
+      </Essay></div>
+    </section>
+    <div className="ledger-stats">
             <div className="ch-stat"><b>70+</b><span>Years of Legacy</span></div>
             <div className="ch-stat"><b>20,000+</b><span>Members &amp; Alumni</span></div>
             <div className="ch-stat"><b>1,000+</b><span>Workshops &amp; Sessions</span></div>
             <div className="ch-stat"><b>1st</b><span>Science Club in S. Asia</span></div>
-          </div>
-        </div>
-      </section>
-
-      {/* ══ GOALS ════════════════════════════════════════════════ */}
-      <section className="ab-sec ab-sec--alt py-16 sm:py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="reveal section-label mb-2">Mission</div>
-          <h2 className="reveal text-2xl sm:text-3xl font-black mb-10" style={{ fontFamily: 'inherit' }}>
-            OUR <span style={{ color: "var(--blue)" }}>GOALS</span>
-          </h2>
-          <div className="space-y-4">
-            {GOALS.map((g, i) => (
-              <div
-                key={g.title}
-                className="reveal card-lift flex gap-5 p-5 sm:p-6 rounded-xl border"
-                style={{
-                  borderColor: "var(--border)",
-                  background: "var(--card)",
-                  transitionDelay: `${i * 0.06}s`,
-                }}
-              >
-                <span
-                  className="text-xl sm:text-2xl font-black shrink-0 opacity-25 leading-none pt-1"
-                  style={{ fontFamily: 'inherit', color: "var(--blue)" }}
-                >
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3 className="font-bold text-sm mb-1" style={{ fontFamily: 'inherit' }}>{g.title}</h3>
-                  <p className="text-xs leading-relaxed" style={{ color: "var(--muted)" }}>{g.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
     </div>
-  );
+
+    <section id="milestones" className="ledger-dark">
+      <div className="ledger-sheet">
+        <div className="ledger-kicker">Our legacy &nbsp; / &nbsp; 1953 – 2026</div>
+        <h2>Key <em>milestones</em></h2>
+        <div className="era-options" role="group" aria-label="Choose a period">
+          {ERAS.map((e,i)=><button key={e.year} onClick={()=>setActiveEra(i)} aria-pressed={i===activeEra}>{e.year}</button>)}
+        </div>
+        <div key={activeEra} className="era-detail">
+          <div className="era-pin">
+            <button className="era-print" onClick={()=>setPage(source)} aria-label={"Open Audri page "+source}>
+              <img loading="lazy" src={"/tidal/audri/"+(photo===null?"p34.jpg":"h"+photo+".webp")} alt={caption}/>
+              <span>{caption}</span>
+            </button>
+            <button className="ledger-link" onClick={()=>setPage(source)}>Inside Audri · Page {source} ↗</button>
+          </div>
+          <div aria-live="polite">
+            <h3>{era.label}</h3>
+            <p>{era.summary}</p>
+            <ol>{era.milestones.map((m,i)=><li key={i}><b>{m.y}</b><span>{m.text}</span></li>)}</ol>
+            <div className="era-steps">
+              <button className="ledger-link" onClick={()=>setActiveEra((activeEra+ERAS.length-1)%ERAS.length)}>← Previous era</button>
+              <button className="ledger-link" onClick={()=>setActiveEra((activeEra+1)%ERAS.length)}>Next era →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    {page!==null && <ReadingRoom title={"Audri · 70th anniversary / Page "+page+" · 27–44"} picture={"/tidal/audri/p"+page+".jpg"}
+      dismiss={()=>setPage(null)} step={d=>setPage(27+(page-27+d+18)%18)}/>}
+
+    <section className="ledger-sheet ledger-history">
+      <div><div className="ledger-kicker">Historical narrative &nbsp; / &nbsp; 1955 – 2026</div>
+        <h2>Our <em>legacy</em></h2>
+        <blockquote>&ldquo;The pioneer science club of South Asia — 70 years of igniting curiosity, innovation, and scientific excellence.&rdquo;</blockquote>
+        <button className="ledger-link" onClick={()=>setPage(27)}>Read Audri · Pages 27–44 ↗</button>
+      </div>
+      <Essay>
+<div className="story-copy" >
+  <p>
+    The institutional culture of nurturing scientific temperament outside the traditional classroom at Notre Dame College dates back to <strong style={{ color: "var(--blue)" }}>1953</strong>, under the visionary guidance of <strong style={{ color: "var(--white)" }}>Rev. Fr. Richard William Timm, C.S.C.</strong> He actively orchestrated co-curricular scientific initiatives for enthusiastic students in the newly constructed science laboratories of the Motijheel campus. These activities officially materialized on <strong style={{ color: "var(--blue)" }}>September 18, 1955</strong>, with the formal inauguration of &ldquo;The Science Club&rdquo; — breaking ground as the <strong style={{ color: "var(--blue)" }}>first non-institutional, student-centric club movement for science propagation</strong> in the region. Guided by Fr. Timm as founding director, 19 pioneering students embarked on a historic journey to demystify science, making it accessible, experimental, and deeply engaging.
+  </p>
+  <p>
+    By the turn of the <strong style={{ color: "var(--white)" }}>1960s</strong>, NDSC redefined science education in East Pakistan by introducing the concept of the <strong style={{ color: "var(--white)" }}>Annual Science Fair</strong> at the college level — a first for the entire region. These exhibitions served as vital interactive platforms where students presented indigenous innovations, models, and research projects. As the decade progressed, these fairs expanded from internal displays to multi-institutional festivals, profoundly impacting the youth of Dhaka. Despite escalating socio-political unrest, the club&apos;s publications and seminars continuously bridged the gap between theoretical knowledge and practical engineering, cementing NDSC&apos;s reputation as a vanguard of public science.
+  </p>
+  <p>
+    The <strong style={{ color: "var(--white)" }}>1970s</strong> brought immense challenges — the devastating cyclone of November 1970 and the bloody Liberation War of 1971. Under the leadership of College Principal Fr. Richard Timm and later Fr. Julian Bat, the club shifted its focus toward critical <strong style={{ color: "var(--white)" }}>humanitarian relief operations</strong>, providing essential medical aids and rehabilitation materials to war-ravaged communities. In the wake of an independent Bangladesh, the club underwent structural modernization. In June 1972, under the stewardship of the 6th Director, Mr. Tamal Kanti Dutt, the club&apos;s constitution was radically amended to formally allow <strong style={{ color: "var(--white)" }}>female students</strong> from the college&apos;s science department to participate actively. In 1973, NDSC proudly secured top accolades at the historic <strong style={{ color: "var(--blue)" }}>1st National Science Fair of independent Bangladesh</strong>. By 1978, the club&apos;s celebrated annual journal, <em>Cosmos</em>, launched television interviews and public science broadcasts, bringing science directly into living rooms across the nation through <strong style={{ color: "var(--white)" }}>Bangladesh Television (BTV)</strong>.
+  </p>
+  <p>
+    The <strong style={{ color: "var(--white)" }}>1980s</strong> heralded a decade of unprecedented competitive dominance and technical innovation. Under the guidance of Directors like Mr. Amar Chand Das Talukdar and Mr. Amulya Krishna Banik, NDSC members developed pioneering tech projects. In January 1984, the club engineered an indigenous <strong style={{ color: "var(--white)" }}>electronic scoreboard</strong>, winning 1st prize at the National Science Exhibition. In 1987, the club developed an exceptionally <strong style={{ color: "var(--white)" }}>low-cost offset printing technique</strong>, clinching top honors at the 10th National Science and Technology Week. NDSC also secured 5th place <strong style={{ color: "var(--white)" }}>globally</strong> for inventing a low-cost steam-powered water pump optimized for rural irrigation. The decade concluded with Club President Imran Zulkarnain being nominated by the <strong style={{ color: "var(--blue)" }}>Government of Japan</strong> for an elite research internship following his exceptional invention of a cost-effective Geiger-Müller Survey Meter model.
+  </p>
+  <p>
+    In the <strong style={{ color: "var(--white)" }}>1990s</strong>, the club scaled up its organizational capabilities. On December 20, 1990, the club organized the historic <strong style={{ color: "var(--white)" }}>first-ever Inter-College General Knowledge and Science Competition</strong> in Dhaka. Celebrating its 36th anniversary in 1992, the club organized a grand reunion graced by the Planning Minister and former NDSC member, <strong style={{ color: "var(--white)" }}>Dr. Moyeen Khan</strong>. This period saw the introduction of the massive wall-magazine <em style={{ color: "var(--white)" }}>Mohona</em> and high-caliber national educational tours spanning Chittagong, Cox&apos;s Bazar, Kaptai, and Teknaf. NDSC&apos;s projects were chosen as primary exhibits representing college-level innovation at the <strong style={{ color: "var(--white)" }}>National UNESCO Week (1994)</strong>. In 1997, the club swept the 12th, 13th, 14th, and 17th National Science Weeks as <strong style={{ color: "var(--blue)" }}>absolute champion</strong>. A monumental physical milestone was achieved in 1998, when a permanent, state-of-the-art modern office suite was inaugurated on the 5th floor of the newly constructed six-story college building.
+  </p>
+  <p>
+    With the dawn of the new millennium, NDSC dynamically transitioned into the <strong style={{ color: "var(--white)" }}>digital age</strong>. In 2003, the club launched its official website (<strong style={{ color: "var(--blue)" }}>www.ndscbd.org</strong>) and premiered the country&apos;s first digital student science magazine, <em style={{ color: "var(--white)" }}>Ablaze</em>. The <strong style={{ color: "var(--blue)" }}>Golden Jubilee (50th Anniversary)</strong> was celebrated with monumental scale in 2005, including the 3rd National ICT Fair drawing participation from over 19 institutions chaired by Dr. Mohammad Kaykobad. International glory followed in 2006 when a 10-member NDSC delegation competed against teams from India, Pakistan, Nepal, Bhutan, Thailand, and Sri Lanka at the International Science Festival in Lucknow, India, securing an illustrious <strong style={{ color: "var(--white)" }}>2nd place overall</strong>. In 2007, NDSC placed <strong style={{ color: "var(--white)" }}>8th globally out of 128 competing international teams</strong> at the ISSF.
+  </p>
+  <p>
+    Entering the <strong style={{ color: "var(--white)" }}>2010s</strong>, NDSC consistently dominated national science olympiads. At the 20th National GK Festival, NDSC swept championships across <strong style={{ color: "var(--white)" }}>Astronomy, General Knowledge, Biology, and Math Olympiads</strong>. In 2012, the club continued its dominance at the BCSIR Science Fair, winning 1st & 3rd prizes in Physical Sciences and 1st prize in Information Technology. The <strong style={{ color: "var(--blue)" }}>60th Anniversary (Diamond Jubilee)</strong> in 2015 was marked by the publication of a definitive historical legacy magazine. Through the mid-2010s to the historic benchmark of 2025/2026, Notre Dame Science Club reached its monumental <strong style={{ color: "var(--blue)" }}>70th Anniversary — the Platinum Jubilee</strong>. Today, it stands not just as a college club, but as an institution that has systematically defined the landscape of scientific education, secular thought, and technological innovation in Bangladesh for seven glorious decades.
+  </p>
+</div>
+      </Essay>
+    </section>
+
+    {(videoUrl||posterUrl) && <section className="ledger-reel" aria-label="Club media">
+      {videoUrl ? <video controls playsInline preload="none" poster={posterUrl||undefined} src={videoUrl}/> :
+        <img loading="lazy" src={posterUrl} alt="Notre Dame Science Club" />}
+    </section>}
+
+    <section className="ledger-divisions" id="departments">
+      <div className="ledger-sheet">
+        <div className="ledger-kicker">How the club works</div>
+        <h2>Six departments.<br/><em>One mission.</em></h2>
+        <p>Each department runs independently and reports to the Executive Committee.</p>
+        <div>{DEPT_PLATES.map(d=><article key={d.n}>
+          <b>{d.n}</b><h3>{d.name}</h3><p>{d.desc}</p>
+        </article>)}</div>
+      </div>
+    </section>
+
+    <section id="leaders" className="ledger-sheet">
+      <div className="ledger-kicker">Leadership &nbsp; / &nbsp; 2025–26</div>
+      <h2>Voice of our <em>leaders</em></h2>
+      <div className="ledger-voices">{LEADERS.map(l=><LeaderCard key={l.id} l={l}/>)}</div>
+    </section>
+    <section className="ledger-goals">
+      <div className="ledger-sheet">
+        <div className="ledger-kicker">What we work towards</div><h2>Our <em>goals</em></h2>
+        <ol>{GOALS.map((g,i)=><li key={g.title}><b>0{i+1}</b><h3>{g.title}</h3><p>{g.desc}</p></li>)}</ol>
+      </div>
+    </section>
+  </div>;
 }
