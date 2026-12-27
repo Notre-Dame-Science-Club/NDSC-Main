@@ -29,7 +29,7 @@ function label(key: string): [string,string] {
   return Object.hasOwn(standard,key) ? standard[key] :
     [key.replace(/_/g," ").trim().replace(/\b\w/g, c=>c.toUpperCase()) || "Publication","Publication"];
 }
-type View = { item: Publication; mode:"picture" | "reader" };
+type View = { item: Publication; mode:"picture" | "reader" | "pdf" };
 type Open = (view:View)=>void;
 const readable = (item:Publication)=>!!(item.flipbook_url || item.pdf_url);
 
@@ -95,9 +95,13 @@ export default function Press({category}:{category?:string}) {
       picture={view.mode==="picture"?view.item.cover_image_url:undefined}
       tools={<>
         {view.mode==="picture" && readable(view.item) && <button aria-label="Read online" onClick={()=>open({...view,mode:"reader"})}><BookOpen/></button>}
+        {view.mode!=="picture" && view.item.pdf_url && view.item.flipbook_url &&
+          <button className="press-format" onClick={()=>open({...view,mode:view.mode==="reader"?"pdf":"reader"})}>
+            {view.mode==="reader"?"PDF view":"Flipbook"}
+          </button>}
         {view.item.pdf_url && <a href={view.item.pdf_url} download target="_blank" rel="noopener noreferrer"><Download/> Download</a>}
       </>}>
-      {view.mode==="reader" && <PdfViewer url={view.item.pdf_url} flipbookUrl={view.item.flipbook_url}/>}
+      {view.mode!=="picture" && <PdfViewer url={view.item.pdf_url} flipbookUrl={view.mode==="reader" ? view.item.flipbook_url : null}/>}
     </ReadingRoom>}
 
     {category ? <div className="press-archive">

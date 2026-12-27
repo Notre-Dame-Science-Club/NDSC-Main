@@ -118,3 +118,11 @@
     .press-project .press-print,.press-shelf article{animation:hang-print linear both;animation-timeline:view();animation-range:entry 0% entry 72%}
   }
 }
+
+.press .reading-head .press-format{padding-inline:14px;white-space:nowrap}
+.press .reading-document>div{height:100%!important}
+.press .reading-document iframe{border:none!important}
+@media(max-width:375px){
+  .press .reading-head>div{gap:4px}
+  .press .reading-head :is(a,.press-format){font-size:13px;padding-inline:8px;gap:4px}
+}

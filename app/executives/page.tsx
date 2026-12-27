@@ -260,18 +260,24 @@ function SessionSelector({ years, selected, onSelect }:{ years:string[]; selecte
     if(dir==="newer"&&canNewer) setWindowStart(w=>Math.max(0,w-1));
     if(dir==="older"&&canOlder) setWindowStart(w=>Math.min(total-WINDOW,w+1));
   };
-  useEffect(()=>{
-    const idx=years.indexOf(selected);
-    if(idx<windowStart) setWindowStart(idx);
-    else if(idx>=windowStart+WINDOW) setWindowStart(Math.max(0,idx-WINDOW+1));
-  },[selected,years,windowStart]);
+  const selectedIndex = years.indexOf(selected);
+  useEffect(() => {
+    // Changing pages must not snap back to the previously selected committee.
+    setWindowStart(start => {
+      const max = Math.max(0, total - WINDOW);
+      if (selectedIndex < 0) return Math.min(max, start);
+      const visible = Math.max(selectedIndex - WINDOW + 1, Math.min(selectedIndex, start));
+      return Math.min(max, visible);
+    });
+  }, [selectedIndex, total]);
+  useEffect(() => () => { if (wheelTimer.current) clearTimeout(wheelTimer.current); }, []);
   if(!years.length) return null;
   const onTouchStart=(e:React.TouchEvent)=>{touchStartX.current=e.touches[0].clientX;touchLastX.current=e.touches[0].clientX;};
   const onTouchMove =(e:React.TouchEvent)=>{touchLastX.current=e.touches[0].clientX;};
   const onTouchEnd  =()=>{ const d=touchStartX.current-touchLastX.current; if(Math.abs(d)>40){d>0?shift("older"):shift("newer");} };
   const onWheel=(e:React.WheelEvent)=>{ const h=Math.abs(e.deltaX)>Math.abs(e.deltaY); if(!h&&!e.ctrlKey)return; e.preventDefault(); const d=e.ctrlKey?e.deltaY:e.deltaX; wheelAcc.current+=d; if(wheelTimer.current)clearTimeout(wheelTimer.current); wheelTimer.current=setTimeout(()=>{wheelAcc.current=0;},300); if(Math.abs(wheelAcc.current)>60){wheelAcc.current>0?shift("older"):shift("newer"); wheelAcc.current=0;} };
   const Arr=({dir}:{dir:"newer"|"older"})=>{ const dis=dir==="newer"?!canNewer:!canOlder; return (
-    <button onClick={()=>shift(dir)} disabled={dis}
+    <button aria-label={dir==="newer"?"Newer sessions":"Older sessions"} onClick={()=>shift(dir)} disabled={dis}
       style={{ width:40,height:40,borderRadius:"50%",border:`1px solid ${dis?"rgba(255,255,255,0.07)":"rgba(var(--blue-rgb), 0.4)"}`,background:dis?"rgba(255,255,255,0.02)":"rgba(var(--blue-rgb), 0.08)",color:dis?"rgba(255,255,255,0.18)":"var(--blue)",cursor:dis?"not-allowed":"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,flexShrink:0,transition:"all 0.2s" }}
       onMouseEnter={e=>{if(!dis)(e.currentTarget as HTMLButtonElement).style.background="rgba(var(--blue-rgb), 0.2)";}}
       onMouseLeave={e=>{if(!dis)(e.currentTarget as HTMLButtonElement).style.background="rgba(var(--blue-rgb), 0.08)";}}>
@@ -279,18 +285,19 @@ function SessionSelector({ years, selected, onSelect }:{ years:string[]; selecte
     </button>
   );};
   return (
-    <div style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:10,marginBottom:28,userSelect:"none" }}
-      onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onWheel={onWheel}>
-      <Arr dir="newer" />
-      <div style={{ display:"flex",gap:8 }}>
-        {years.slice(windowStart,windowStart+WINDOW).map(y=>(
-          <button key={y} onClick={()=>onSelect(y)}
-            style={{ padding:"8px 16px",borderRadius:12,border:`1px solid ${selected===y?"rgba(var(--blue-rgb), 0.65)":"rgba(255,255,255,0.08)"}`,background:selected===y?"linear-gradient(135deg,rgba(var(--blue-rgb), 0.22),rgba(0,100,190,0.18))":"rgba(255,255,255,0.03)",color:selected===y?"var(--blue)":"rgba(160,195,215,0.5)",fontFamily:"'Poppins',sans-serif",fontWeight:700,fontSize:13,cursor:"pointer",boxShadow:selected===y?"0 0 18px rgba(var(--blue-rgb), 0.18)":"none",transform:selected===y?"scale(1.06)":"scale(1)",transition:"all 0.22s ease",whiteSpace:"nowrap" }}>
-            {y}
-          </button>
-        ))}
+    <div className="exec-years" role="group" aria-label="Committee sessions">
+      <div className="exec-year-track"
+        onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onWheel={onWheel}>
+        <Arr dir="newer" />
+        <div className="exec-year-options">
+          {years.slice(windowStart,windowStart+WINDOW).map(y=>(
+            <button key={y} onClick={()=>onSelect(y)} aria-pressed={selected===y}>
+              {y}
+            </button>
+          ))}
+        </div>
+        <Arr dir="older" />
       </div>
-      <Arr dir="older" />
     </div>
   );
 }

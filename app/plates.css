@@ -60,3 +60,18 @@
   @keyframes type-lift{from{translate:0 22px;opacity:.3}}
   :is(.nd-people-title,.nd-olympiads,.nd-community) h1{animation:type-lift .66s ease-out both}
 }
+
+.exec-years{margin-bottom:28px;user-select:none}
+.exec-year-track{display:flex;align-items:center;justify-content:center;gap:10px}
+.exec-year-options{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(94px,112px);gap:8px}
+.exec-year-options button{
+  border:1px solid var(--nd-line);padding:0 4px;min-height:42px;cursor:pointer;
+  border-radius:32px;color:var(--white);font:500 13px/1 var(--nd-index);white-space:nowrap;
+}
+.exec-year-options button:hover{border-color:currentColor}
+.exec-year-options button[aria-pressed=true]{background:var(--white);color:var(--bg)}
+@media(max-width:620px){
+  .exec-year-track{gap:clamp(4px,1.5vw,8px)}
+  .exec-year-options{grid-template-columns:repeat(2,minmax(0,112px));grid-auto-flow:row;min-width:0;gap:6px}
+  .exec-year-options button{font-size:clamp(11px,3.5vw,13px);min-height:44px}
+}
