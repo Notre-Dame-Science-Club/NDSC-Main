@@ -52,7 +52,8 @@ export function createCampus({
       side: THREE.DoubleSide
     });
     mat.onBeforeCompile = shader => {
-      const decl = 'varying vec3 realPos; varying float code; ';
+      // The Lambert source starts with a preprocessor directive on its own line.
+      const decl = 'varying vec3 realPos; varying float code;\n';
       shader.vertexShader = 'attribute float codeID; ' + decl + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 loc4=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nloc4=instanceMatrix*loc4;\n#endif\n realPos=(modelMatrix*loc4).xyz;code=codeID;');
       shader.fragmentShader = decl + 'float fleck(vec2 p){vec3 s=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));s+=dot(s,s.yzx+33.33);return fract((s.x+s.y)*s.z);} \n' + shader.fragmentShader.replace('#include <color_fragment>', ['#include <color_fragment>', 'vec3 nW=normalize(cross(dFdx(realPos),dFdy(realPos)));', 'vec2 p2=abs(nW.y)>.7 ? realPos.xz : vec2(abs(nW.x)>.5?realPos.z:realPos.x,realPos.y);', 'float rID=floor(code+.5);', 'float lod1=1.-smoothstep(.025,.15,length(fwidth(p2)));', 'float grit=fleck(floor(p2*91.));', 'if(rID==29.||rID==30.||rID==24.){', 'vec2 pat=p2*vec2(4.1,12.);pat.x+=mod(floor(pat.y),2.)*.5;', 'float seam=1.-smoothstep(.025,.095,min(fract(pat.y),fract(pat.x)*2.));', 'diffuseColor.rgb*=1.+lod1*((fleck(floor(pat))-.5)*.27+(grit-.5)*.12);', 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.31,.21,.155),seam*.68*lod1);', '}else if(rID>=63.&&rID<=68.){', 'vec3 eye=normalize(cameraPosition-realPos);float shine=pow(1.-abs(dot(nW,eye)),2.);', 'diffuseColor.rgb+=vec3(.052,.099,.15)*(.22+shine+.55*smoothstep(2.,18.,realPos.y));', '}else if(rID==57.||rID==88.){', 'diffuseColor.rgb*=1.12+.24*fleck(floor(p2*1.7))+(grit-.5)*lod1*.52+.1*sin(p2.x*1.3);', '}else if(rID==109.||rID==91.){diffuseColor.rgb*=3.;}', 'else{diffuseColor.rgb*=1.+(grit-.5)*.11*lod1;}'].join('\n'));
     };

@@ -27,7 +27,8 @@
 .tidal h1,.tidal h2,.tidal h3 {
   font-weight: 550;
   line-height: .96;
-  letter-spacing: -.067em;
+  letter-spacing: -.035em;
+  word-spacing: .035em;
   text-wrap: balance
 }
 .tidal h2 {
@@ -1898,7 +1899,7 @@ to {
   line-height: 1.08;
   font-size: 8.35vw;
   white-space: nowrap;
-  letter-spacing: -.054em;
+  letter-spacing: -.043em;
   word-spacing: .052em;
   text-wrap: nowrap
 }
@@ -2537,7 +2538,7 @@ to {
 .tidal #overview {
   padding-bottom: .081em;
   font-size: 11.6vw;
-  letter-spacing: -.084em;
+  letter-spacing: -.043em;
   margin: 5.7vw 0 8vw
 }
 .tidal #overview em {
@@ -2727,7 +2728,7 @@ to {
 .tidal .voiceHeader h2 {
   font-size: 10vw;
   margin: 4vw 0 7vw;
-  letter-spacing: -.075em
+  letter-spacing: -.04em
 }
 .tidal .voiceHeader h2 em {
   color: #a64129
@@ -3454,7 +3455,7 @@ to {
   font-size: min(8vw,13svh);
   font-weight: 530;
   color: #162534;
-  letter-spacing: -.075em;
+  letter-spacing: -.04em;
   margin: 2.4svh 0 0;
   line-height: .96
 }
@@ -3744,7 +3745,32 @@ body:has(.tidal) #main-content { padding: 0; overflow: visible; }
 .tidal :is(h1,h2,h3,h4) { font-family: "Inter Tight", sans-serif; }
 .tidal [hidden] { display: none !important; }
 .tidal .adminPhoto { object-position: var(--desktop-focus); }
-.tidal .fallbackCrest { object-fit: contain; padding: 11%; background: #101b29; }
+.tidal #catalog img.fallbackCrest { object-fit: contain; padding: 5%; background: #101b29; }
+.tidal #reel .shot:has(.fallbackCrest) {
+  container-type: inline-size;
+  background:
+    repeating-radial-gradient(ellipse 84% 105% at 95% -12%, transparent 0 6%, #acdcfa1f 6.2% 6.4%),
+    linear-gradient(118deg,#071325,#254e76);
+}
+.tidal #reel .shot:nth-child(3n):has(.fallbackCrest) {
+  background:
+    repeating-radial-gradient(ellipse 70% 102% at 90% 112%, transparent 0 7%, #ffd0ac21 7.1% 7.4%),
+    linear-gradient(135deg,#0a1325,#82351c);
+}
+.tidal #reel .shot img.fallbackCrest {
+  position: absolute; top: 7%; right: 6%;
+  width: 13%; height: auto; aspect-ratio: 1;
+  object-fit: contain; border-radius: 50%;
+}
+.tidal #reel .shot:has(.fallbackCrest)::after {
+  content: attr(aria-label);
+  inset: auto 8% 11%;
+  font-size: 7cqw; font-weight: 500;
+  line-height: 1.085; color: #fff; letter-spacing: -.025em;
+  box-shadow: none; text-align: left;
+  display: -webkit-box; -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
 .tidal .feedStatus { position: absolute; top: 60%; text-align: center; width: 100%; max-width: none; }
 .tidal #activities.feedEmpty { height: 100svh; }
 .tidal #activities.feedEmpty :is(#bottom,#flanks,#focus,#reel,#sidecount),
@@ -3765,6 +3791,10 @@ body:has(.tidal) #main-content { padding: 0; overflow: visible; }
   z-index: 5;
   /* Leave the floating NDSCBot control clear of the jump link. */
   padding-inline-end: max(0px, calc(106px - var(--edge)));
+}
+.tidal #bottom #pause { margin-inline-end: max(0px, calc(106px - var(--edge))); }
+@media (min-width: 801px) and (max-width: 1080px) {
+  .tidal #activities #frameTitle { max-width: 22vw; min-width: 0; }
 }
 .tidal #stage button:focus-visible,.tidal button:focus-visible,.tidal a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (max-width: 820px) {
