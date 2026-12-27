@@ -1,0 +1,5 @@
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(/tidal/fonts/instrument.woff2) format('woff2');}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(/tidal/fonts/instrument-italic.woff2) format('woff2');}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 900;font-display:swap;src:url(/tidal/fonts/inter-tight.woff2) format('woff2');}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(/tidal/fonts/jetbrains.woff2) format('woff2');}
+@font-face{font-family:'Noto Serif Bengali';font-style:normal;font-weight:400;font-display:swap;src:url(/tidal/fonts/bengali.woff2) format('woff2');unicode-range:U+0980-09FF,U+200C-200D;}

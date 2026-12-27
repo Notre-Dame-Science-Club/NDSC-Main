@@ -62,11 +62,14 @@ export default function AppearanceSettingsAdmin() {
     link.href = href
   }, [values.font_google_url])
 
+  const [appearanceError, setAppearanceError] = useState("")
   const save = async (key: string, value: string) => {
+    setAppearanceError("")
     const res = await fetch('/api/admin/appearance-settings', {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key, value }),
     })
+    if (!res.ok) { setAppearanceError('Could not save the change. Check your access and try again.'); return }
     if (res.ok) {
       setValues((v) => ({ ...v, [key]: value }))
       setSaved((s) => ({ ...s, [key]: true }))
@@ -188,6 +191,38 @@ export default function AppearanceSettingsAdmin() {
         <p className="text-sm" style={{ color: 'var(--muted)' }}>Loading…</p>
       ) : (
         <div className="space-y-5">
+          <section className="rounded-xl border p-6 space-y-4" style={sectionCard}>
+            <h2 className="font-semibold">Homepage motion and campus</h2>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {([
+                ['tidal_flow', 'Hero flow', ['gentle', 'normal', 'vivid'], 'normal'],
+                ['tidal_feed', 'Latest activities speed', ['gentle', 'normal', 'vivid'], 'normal'],
+                ['tidal_campus', 'Campus lighting', ['day', 'golden', 'cloud'], 'day'],
+              ] as const).map(([key, label, options, fallback]) => (
+                <label className="space-y-2 text-sm" key={key}>
+                  <span>{label}{saved[key] && ' ✓'}</span>
+                  <select className={inp} style={{...inpStyle,background:'var(--bg2)'}} value={values[key] || fallback}
+                    onChange={e=>save(key,e.currentTarget.value)}>
+                    {options.map(option=><option key={option} value={option}>
+                      {option === 'cloud' ? 'Overcast' : option === 'golden' ? 'Golden hour' : option[0].toUpperCase()+option.slice(1)}
+                    </option>)}
+                  </select>
+                </label>
+              ))}
+            </div>
+            <label htmlFor="tidal-motto" className="text-sm">Hero motto {saved.tidal_motto && '✓'}</label>
+            <form className="flex gap-3" onSubmit={e=>{
+              e.preventDefault()
+              void save('tidal_motto',String(new FormData(e.currentTarget).get('motto') || '').trim())
+            }}>
+              <input name="motto" id="tidal-motto" maxLength={60} pattern="[^<>]*" className={inp}
+                style={inpStyle} defaultValue={values.tidal_motto || ''} placeholder="Science in Human Welfare"/>
+              <button type="submit" className="rounded-lg px-4 py-2 border">Save</button>
+            </form>
+            <p className="text-sm" style={{color:'var(--muted)'}}>Leave the motto blank to use the club motto. Motion respects each visitor’s reduced motion setting.</p>
+            {appearanceError && <p role="alert">{appearanceError}</p>}
+          </section>
+
 
           {/* THEME MODEL */}
           <div className="rounded-xl border p-6" style={sectionCard}>

@@ -7,7 +7,7 @@ import Image from "next/image";
  * here. The quotes are split into words client-side by <HomeChrome> for
  * the staggered reveal (see .ch-leader-card q .qword in home2.css).
  */
-const LEADERS = [
+export const LEADERS = [
   {
     key: "moderator",
     role: "Moderator",

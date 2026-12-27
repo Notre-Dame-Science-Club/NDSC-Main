@@ -1,4 +1,5 @@
 "use client";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const QUOTES = [
@@ -13,6 +14,11 @@ const QUOTES = [
 ];
 
 export default function SpaceRocket() {
+  const pathname = usePathname();
+  return pathname === "/" ? null : <OrbitingRocket />;
+}
+
+function OrbitingRocket() {
   const containerRef = useRef<HTMLDivElement>(null);
   const rocketRef = useRef<HTMLDivElement>(null);
   const [currentQuote, setCurrentQuote] = useState(QUOTES[0]);

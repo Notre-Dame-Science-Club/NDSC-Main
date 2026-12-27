@@ -13,6 +13,7 @@ import { validateAppearanceSetting } from '@/lib/safeStyle'
 // GET is intentionally public (no requireAdmin) — every page on the site
 // fetches this on load to apply the site-wide theme/font/header size/accent.
 const APPEARANCE_KEYS = [
+  'tidal_flow', 'tidal_feed', 'tidal_campus', 'tidal_motto',
   'default_theme',
   // Which theme model the public switcher may offer, and whether it shows at
   // all. Stored as '1'/'0' and a comma list ('dark,light,cosmos').
