@@ -49,8 +49,8 @@ vec3 gas(float inv,float phi,float dop,float echo){
  float grain=mix(ridges(d1*vec2(2.9,3.9)+vec2(rad,rad*.2)+floor((at+2.5)*.2)*61.),ridges(d0*vec2(2.9,3.9)+vec2(rad,rad*.2)+floor(at*.2)*57.),w);
  float trail=n(vec2(r*78.+grain*2.4+cos(3.*phi-at*q0*.41),sin(phi*4.-at*.25)+2.*r));
  float filaments=n(vec2(r*237.+grain*4.+trail*2.4,grain*4.+r*13.));
- float patch=pow(max(.04,grain),2.65)*3.9;
- float white=mix(n(d1*2.6+r*2.8+floor((at+2.5)*.2)*17.),n(d0*2.6+r*2.8+floor(at*.2)*27.),w);float fine=n(vec2(sin(theta),cos(theta))*2.8+vec2(239.*r,27.*grain))*.14+.92;float light=fine*(.23+2.33*white*white)*patch*(.26+1.75*trail*trail)*(.54+filaments)+.03;
+ float gasDensity=pow(max(.04,grain),2.65)*3.9;
+ float white=mix(n(d1*2.6+r*2.8+floor((at+2.5)*.2)*17.),n(d0*2.6+r*2.8+floor(at*.2)*27.),w);float fine=n(vec2(sin(theta),cos(theta))*2.8+vec2(239.*r,27.*grain))*.14+.92;float light=fine*(.23+2.33*white*white)*gasDensity*(.26+1.75*trail*trail)*(.54+filaments)+.03;
  float hot=smoothstep(2.89,3.5,R)*pow(3./R,2.35)*(1.-smoothstep(25.,72.,R));
  float D=clamp(1.+dop*sqrt(inv)*.91,.42,1.52);
  vec3 tint=mix(vec3(.59,.105,.018),vec3(1.,.485,.16),smoothstep(.02,.32,inv));

@@ -1898,7 +1898,8 @@ to {
   line-height: 1.08;
   font-size: 8.35vw;
   white-space: nowrap;
-  letter-spacing: -.068em;
+  letter-spacing: -.054em;
+  word-spacing: .052em;
   text-wrap: nowrap
 }
 .tidal #nameplate span {
@@ -3760,7 +3761,11 @@ body:has(.tidal) #main-content { padding: 0; overflow: visible; }
 .tidal.unavailable #launch { height: 95svh; }
 .tidal.unavailable .shutter { display: none; }
 .tidal .navbar-gap { scroll-margin-top: 100px; }
-.tidal .flightbar { z-index: 5; }
+.tidal .flightbar {
+  z-index: 5;
+  /* Leave the floating NDSCBot control clear of the jump link. */
+  padding-inline-end: max(0px, calc(106px - var(--edge)));
+}
 .tidal #stage button:focus-visible,.tidal button:focus-visible,.tidal a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (max-width: 820px) {
   .tidal .adminPhoto { object-position: var(--mobile-focus); }
