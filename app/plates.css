@@ -14,7 +14,7 @@
 .nd-join section:not(.nd-community) .rounded-2xl{border-width:1px 0 0;border-radius:0;background:transparent!important;padding:28px 14px 24px 0}
 .nd-join section:not(.nd-community) .rounded-2xl h3{font-size:22px;letter-spacing:-.02em}
 .nd-join section:not(.nd-community) .rounded-2xl p{font-size:15px;line-height:1.55}
-.nd-olympiads,.nd-people-title{position:relative;isolation:isolate;overflow:hidden}
+.nd-olympiads,.nd-people-title{position:relative;isolation:isolate;overflow:clip}
 .nd-olympiads{padding:clamp(110px,12vw,216px) 3% clamp(60px,9vw,130px);border-bottom:1px solid var(--nd-line)}
 .nd-olympiads h1 span,.nd-people-title h1 span{display:block}
 .nd-olympiads p,.nd-people-title p{font:460 clamp(16px,1.35vw,23px)/1.45 var(--nd-face)!important;max-width:36ch;letter-spacing:-.01em;color:var(--muted)!important}

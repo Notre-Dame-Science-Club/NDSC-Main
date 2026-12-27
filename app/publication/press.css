@@ -17,7 +17,7 @@
   font:500 clamp(10px,.81vw,14px)/1.5 var(--nd-index);letter-spacing:.12em;text-transform:uppercase
 }
 .press-feature{
-  isolation:isolate;position:relative;overflow:hidden;
+  isolation:isolate;position:relative;overflow:clip;
   background:radial-gradient(ellipse 80% 120% at 80% 0%,#fffdf4,transparent),#f2ecdb
 }
 .press-feature:before{

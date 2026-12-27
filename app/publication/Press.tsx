@@ -155,7 +155,7 @@ export default function Press({category}:{category?:string}) {
             {item ? <div className="press-exhibit">
               <Print key={item.id} item={item} open={open}/>
               <div>
-                <div className="press-stamp">Edition &nbsp; / &nbsp; {item.published_year}</div>
+                <div className="press-stamp">Published &nbsp; / &nbsp; {item.published_year}</div>
                 <h3>{item.title}</h3>
                 {item.description && <p>{item.description}</p>}
                 <Tools item={item} open={open}/>

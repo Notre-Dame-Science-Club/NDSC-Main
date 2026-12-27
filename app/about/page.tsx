@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, type ReactNode } from "react";
+import { useRef, useState, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Landmark, Microscope, Globe2, Trophy, Newspaper, Globe, Sparkles } from "lucide-react";
@@ -228,6 +228,13 @@ function Essay({children}: {children: ReactNode}) {
 
 export default function AboutPage() {
   const [activeEra, setActiveEra] = useState(0);
+  const eraPicker = useRef<HTMLDivElement>(null);
+  function stepEra(delta: number) {
+    const next = (activeEra + delta + ERAS.length) % ERAS.length;
+    setActiveEra(next);
+    eraPicker.current?.querySelectorAll("button")[next]?.focus({ preventScroll: true });
+    eraPicker.current?.scrollIntoView({ block: "start" });
+  }
   const [page,setPage] = useState<number | null>(null);
   const [heroData, setHeroData] = useState({videoUrl:"", posterUrl:""});
   useEffect(() => {
@@ -297,7 +304,7 @@ export default function AboutPage() {
       <div className="ledger-sheet">
         <div className="ledger-kicker">Our legacy &nbsp; / &nbsp; 1953 – 2026</div>
         <h2>Key <em>milestones</em></h2>
-        <div className="era-options" role="group" aria-label="Choose a period">
+        <div ref={eraPicker} className="era-options" role="group" aria-label="Choose a period">
           {ERAS.map((e,i)=><button key={e.year} onClick={()=>setActiveEra(i)} aria-pressed={i===activeEra}>{e.year}</button>)}
         </div>
         <div key={activeEra} className="era-detail">
@@ -313,8 +320,8 @@ export default function AboutPage() {
             <p>{era.summary}</p>
             <ol>{era.milestones.map((m,i)=><li key={i}><b>{m.y}</b><span>{m.text}</span></li>)}</ol>
             <div className="era-steps">
-              <button className="ledger-link" onClick={()=>setActiveEra((activeEra+ERAS.length-1)%ERAS.length)}>← Previous era</button>
-              <button className="ledger-link" onClick={()=>setActiveEra((activeEra+1)%ERAS.length)}>Next era →</button>
+              <button className="ledger-link" onClick={()=>stepEra(-1)}>← Previous era</button>
+              <button className="ledger-link" onClick={()=>stepEra(1)}>Next era →</button>
             </div>
           </div>
         </div>

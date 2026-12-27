@@ -1,3 +1,4 @@
+import ScienceQuotes from "./ScienceQuotes";
 import Link from "next/link";
 import Image from "next/image";
 import { Mail, Phone, MapPin, ExternalLink, Code2, Facebook, Instagram, Youtube, Linkedin, Navigation, UserPlus, LogIn, LayoutDashboard, ShieldCheck, BookOpen, Users, Microscope, Trophy, Newspaper } from "lucide-react";
@@ -71,7 +72,7 @@ export default function Footer() {
             <Image src="/images/cropped-logo.png" alt="NDSC" fill className="object-contain" />
           </div>
           <p className="foot-brand-copy">
-            The pioneer science club of <b>South Asia</b>, founded <em>1955</em> at
+            The pioneer science club of <b>South Asia</b>, founded in <em>1955</em> at
             Notre Dame College, Dhaka.
           </p>
         </div>
@@ -129,7 +130,7 @@ export default function Footer() {
         </div>
         <div className="foot-base">
           <span>© {new Date().getFullYear()} Notre Dame Science Club</span>
-          <span>Science in Human Welfare</span>
+          <ScienceQuotes />
           <span>Est. 1955 · Dhaka, BD</span>
         </div>
       </div>

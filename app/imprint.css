@@ -18,7 +18,7 @@
   background-color:transparent!important
 }
 #ch-footer.footer-shell{
-  isolation:isolate;position:relative;width:100%;overflow:hidden;
+  isolation:isolate;position:relative;width:100%;overflow:clip;
   color:#f2efe8;background:#090b0e;font:450 15px/1.45 var(--nd-display);
   padding:clamp(38px,5.3vw,90px) max(5vw,22px) max(38px,env(safe-area-inset-bottom));border:0;
 }
@@ -85,3 +85,22 @@
   }
 }
 @media print{#ch-footer .foot-spectrum{display:none}}
+
+#ch-footer .foot-motto,#ch-footer .foot-quotes button{
+  display:inline-flex;align-items:center;gap:9px;cursor:pointer;color:inherit;text-transform:inherit;font:inherit;letter-spacing:inherit;
+}
+#ch-footer .foot-motto{padding:12px 0;margin:-12px 0}
+#ch-footer .foot-motto:hover,#ch-footer .foot-quotes button:hover{color:#ffb28d}
+#ch-footer .foot-quotes{
+  margin:auto;padding:0;width:min(92vw,560px);max-height:90svh;overflow:auto;color:#faf4ec;
+  background:radial-gradient(ellipse at 97% 123%,#205058,#111619 56%);border:1px solid #ffffff40;
+}
+#ch-footer .foot-quotes::backdrop{background:#060a0dcc}
+#ch-footer .foot-quotes>div{padding:18px clamp(24px,5vw,48px) 26px;display:grid}
+#ch-footer .foot-quotes figure{margin:24px 0 40px}
+#ch-footer .foot-quotes blockquote{
+  margin:0 0 24px;font:italic 400 clamp(30px,4vw,44px)/1.1 var(--nd-book);text-transform:none;letter-spacing:-.015em
+}
+#ch-footer .foot-quotes figcaption{color:#f8b389}
+#ch-footer .foot-quotes button{min-height:44px;justify-self:end;justify-content:center;min-width:44px}
+#ch-footer .foot-quotes button:last-child{justify-self:start}

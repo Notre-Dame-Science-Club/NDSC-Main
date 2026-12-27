@@ -19,7 +19,7 @@
 .ledger-cover{
   display:flex;align-items:center;min-height:max(700px,97svh);padding:140px var(--gutter) 80px;
   background:radial-gradient(ellipse at 74% 65%,#5a6354 0%,#203c33 39%,#0d221f 75%,#081816 100%);
-  position:relative;overflow:hidden;isolation:isolate;color:#fff6e5;
+  position:relative;overflow:clip;isolation:isolate;color:#fff6e5;
 }
 .ledger-cover:after,.ledger-dark:before{
   content:"";position:absolute;inset:0;pointer-events:none;
@@ -64,7 +64,7 @@
 .ledger-stats>div{border-top:1px solid #14312866;padding-top:25px;display:grid;gap:14px}
 .ledger-stats b{font:400 clamp(46px,5.8vw,112px)/1 var(--nd-book);letter-spacing:-.04em}
 .ledger-dark{position:relative;background:radial-gradient(ellipse at 0% 130%,#334f41,transparent 67%),#102421;color:#faf1df;--red:#ffb18b}
-.era-options{border-block:1px solid #ebdccc38;display:flex;align-items:center;flex-wrap:wrap;gap:8px 2vw;padding:18px 0;margin:3.5vw 0 5vw}
+.era-options{scroll-margin-top:96px;border-block:1px solid #ebdccc38;display:flex;align-items:center;flex-wrap:wrap;gap:8px 2vw;padding:18px 0;margin:3.5vw 0 5vw}
 .era-options button{font-size:clamp(11px,.94vw,16px);letter-spacing:.02em;flex:auto;padding:.8em .5em;border-radius:5em;background:none;color:#eeebde}
 .era-options button:hover{background:#ffffff15}
 .era-options [aria-pressed=true]{background:#fac297;color:#0c2625}
