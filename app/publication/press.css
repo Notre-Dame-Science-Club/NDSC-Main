@@ -120,8 +120,9 @@
 }
 
 .press .reading-head .press-format{padding-inline:14px;white-space:nowrap}
-.press .reading-document>div{height:100%!important}
-.press .reading-document iframe{border:none!important}
+.press .reading-document iframe{display:block;border:none;width:100%;height:100%}
+.press .press-pdf-link{display:grid;place-content:center;text-align:center;gap:24px;min-height:100%;padding:24px}
+.press .press-pdf-link a{justify-self:center;background:#f5f1e8;color:#132a50;padding:12px 24px;border-radius:999px}
 @media(max-width:375px){
   .press .reading-head>div{gap:4px}
   .press .reading-head :is(a,.press-format){font-size:13px;padding-inline:8px;gap:4px}
