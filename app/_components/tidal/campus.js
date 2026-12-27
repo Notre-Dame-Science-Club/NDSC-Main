@@ -97,6 +97,14 @@ export function createCampus({
           float seam=smoothstep(.422,.494,max(gap.y,.5-(.5-gap.x)*2.)+.047*(chips-.5));
           diffuseColor.rgb*=1.+closeDetail*((fired-.5)*.37+speckle*.18)+.19*(weather-.5);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.186,.138),seam*.7*closeDetail);
+        }else if(idMat==46.||idMat==85.||idMat==69.){
+          // Mineral aggregate with wide patches of rain absorption visible from above.
+          float wet=grainAt(xy*.16+weather*.42);
+          float runoff=grainAt(xy*vec2(.54,2.4)+.38*wet);
+          float mottling=.76+.24*wet+.15*weather+.11*runoff;
+          diffuseColor.rgb*=mottling+closeDetail*(.36*speckle+.19*(chips-.5));
+          diffuseColor.rgb*=mix(vec3(.8,.85,.91),vec3(1.16,1.08,.95),smoothstep(.25,.75,wet));
+          bounce=vec3(.059,.073,.092)*grazing*(1.-wet);
         }else if(glazing){
           // Fresnel reflection with a broken treeline and skyline.
           vec2 r=reflected.xz/(.3+abs(reflected.y));
@@ -105,7 +113,7 @@ export function createCampus({
           float skyMask=smoothstep(horizonHeight-.012,horizonHeight+.012,reflected.y+realPos.y*.012);
           vec3 tree=vec3(.025,.054,.028)*(.65+leavesAtHorizon);
           vec3 sky=mix(vec3(.67,.73,.8),vec3(.14,.32,.6),clamp(reflected.y*1.6,0.,1.));
-          bounce=mix(tree,sky,skyMask)*(.102+.51*grazing)*(.87+.19*weather);
+          bounce=mix(tree,sky,skyMask)*(.141+.51*grazing)*(.87+.19*weather);
           diffuseColor.rgb*=.72;
         }else if(leaves){
           float veins=grainAt(realPos.xz*8.1+realPos.y*3.);
@@ -119,6 +127,7 @@ export function createCampus({
           float worn=grainAt(xy*.35+weather*1.4);
           diffuseColor.rgb*=mix(vec3(.67,.8,.65),vec3(1.69,1.36,.85),worn);
           diffuseColor.rgb*=.84+.32*chips+speckle*closeDetail*.64;
+          if(idMat!=26.) bounce=vec3(.011,.021,.004)*(.42+worn);
         }else if(idMat==109.||idMat==91.){
           bounce=vec3(.98,.81,.53);
         }else if((idMat>=95.&&idMat<=101.)||idMat==89.||idMat==55.){
@@ -302,7 +311,7 @@ export function createCampus({
   let atmosphere;
   function relight() {
     if (!sun) return;
-    const [sunColor, power, sky, amb, x, y, z, air] = [[0xffe1bb, 3.28, 0xd6e6ff, 1.93, -62, 95, 52, 0xd2e1e7], [0xffaf6b, 3.79, 0xc7d9fc, 1.74, -105, 45, 26, 0xf9d5b1], [0xf2f7ff, .72, 0xebf4ff, 3.6, -22, 108, 29, 0xc7d3da]][pref.light] || [];
+    const [sunColor, power, sky, amb, x, y, z, air] = [[0xffe2c2, 3.55, 0xd6e6ff, 2.04, -62, 95, 82, 0xd2e1e7], [0xffaf6b, 3.79, 0xc7d9fc, 1.74, -105, 45, 26, 0xf9d5b1], [0xf2f7ff, .72, 0xebf4ff, 3.6, -22, 108, 29, 0xc7d3da]][pref.light] || [];
     sun.color.set(sunColor);
     sun.intensity = power;
     sun.position.set(x, y, z);
@@ -311,6 +320,7 @@ export function createCampus({
     hemi.color.set(sky);
     hemi.intensity = amb;
     scene.fog.color.set(air);
+    scene.fog.far = [305,280,242][pref.light];
     world.style.background = ['linear-gradient(#619fd5,#f3e9d6 55%,#99997c)', 'linear-gradient(#a5bbdb,#ffd6a6 55%,#b69172)', 'linear-gradient(#aebdce,#e2e7ea 55%,#9da79e)'][pref.light];
     renderer.shadowMap.needsUpdate = true;
     dirty = true;
@@ -505,13 +515,13 @@ export function createCampus({
       if (i !== idx) return;
       const depth = chapters[idx][1],
         h = depth * 2 * Math.tan(camera.fov * Math.PI / 360);
-      let unit = Math.min(h * .213, h * camera.aspect * .83 / width),
+      let unit = Math.min(h * .158, h * camera.aspect * (camera.aspect < .92 ? .73 : .64) / width),
         direction = i % 2 ? -1 : 1;
       const aim = camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(depth).add(v);
       const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion),
         right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
       rig.position.copy(aim).lerp(center, .11).addScaledVector(up, h * .075);
-      rig.position.addScaledVector(right, -direction * motion * h * camera.aspect * .36 * d);
+      rig.position.addScaledVector(right, -direction * motion * h * camera.aspect * .26 * d);
       rig.scale.setScalar(unit);
       rig.children.forEach((l, j) => {
         let offset = (j / (rig.children.length - 1) - .5) * .13,

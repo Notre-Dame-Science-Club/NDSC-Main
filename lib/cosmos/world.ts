@@ -44,7 +44,7 @@ function tx(renderer: THREE.WebGLRenderer, el: HTMLCanvasElement, o: { wrap?: TH
   t.wrapS = t.wrapT = o.wrap || THREE.ClampToEdgeWrapping;
   if (o.repeat) t.repeat.set(o.repeat[0], o.repeat[1]);
   t.anisotropy = Math.min(o.aniso || 8, renderer.capabilities.getMaxAnisotropy());
-  if (o.srgb !== false) t.encoding = THREE.sRGBEncoding;
+  if (o.srgb !== false) t.colorSpace = THREE.SRGBColorSpace;
   t.needsUpdate = true;
   return t;
 }

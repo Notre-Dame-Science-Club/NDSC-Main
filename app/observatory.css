@@ -130,6 +130,11 @@ body aside.nd-drawer,body .mnav-drawer.nd-drawer{background:radial-gradient(115%
 body .nd-drawer .mnav-item{border-radius:0;border-bottom:1px solid #ffffff20;color:#fff4ee;font:470 23px/1.17 var(--nd-display);letter-spacing:-.02em;text-transform:none;min-height:55px}
 body .nd-drawer .mnav-item:is(.open,.active){color:#ffb298;background:none}
 body .nd-drawer .mnav-sub a,body .nd-drawer .mnav-section-label,body .nd-drawer .mnav-foot{color:#e7c8b7}
+body .mnav-backdrop.open{z-index:119}
+body aside.nd-drawer.mnav-drawer{z-index:120}
+body .nd-drawer .mnav-close,body .nd-drawer .mnav-item .arrow{color:#ffe2ca!important}
+body .nd-drawer .mnav-close{width:42px;height:42px;border-radius:50%;border-color:#ffffff48;background:#ffffff12}
+body .nd-drawer :focus-visible{outline:2px solid #ffc3a4;outline-offset:2px}
 @media(max-width:1100px){header.nd-navigation>div{max-width:98%}header.nd-navigation :is(nav,div:has(>nav)){gap:12px}}
 @media(max-width:1023px){
   header.nd-navigation>div{max-width:94%;height:60px!important;padding:0 10px}

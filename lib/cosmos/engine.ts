@@ -60,7 +60,7 @@ export function bootCosmos(opts: EngineOptions): EngineHandle {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !wantPost, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
   renderer.setSize(vpW(), vpH(), true);
-  renderer.outputEncoding = wantPost ? THREE.LinearEncoding : THREE.sRGBEncoding;
+  renderer.outputColorSpace = wantPost ? THREE.LinearSRGBColorSpace : THREE.SRGBColorSpace;
   renderer.toneMapping = wantPost ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
   renderer.setClearColor(0x03060e, 1);
 

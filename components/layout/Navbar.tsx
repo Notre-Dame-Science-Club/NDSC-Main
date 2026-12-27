@@ -209,8 +209,19 @@ export default function Navbar() {
   }, [pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    const trigger = document.activeElement;
+    document.body.style.overflow = "hidden";
+    document.querySelector<HTMLButtonElement>(".nd-drawer .mnav-close")?.focus({preventScroll:true});
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const collapse = () => { if (desktop.matches) setMobileOpen(false); };
+    desktop.addEventListener("change", collapse);
+    return () => {
+      desktop.removeEventListener("change", collapse);
+      document.body.style.overflow = previous;
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({preventScroll:true});
+    };
   }, [mobileOpen]);
 
   const hidden = HIDE_NAVBAR_ON.some((p) => pathname === p || pathname.startsWith(p + "/"));
@@ -472,7 +483,7 @@ export default function Navbar() {
             onClick={() => setMobileOpen(!mobileOpen)}
             style={{ borderColor: "var(--border)", background: mobileOpen ? "var(--blue)" : "transparent" }}
             aria-expanded={mobileOpen} aria-label="Toggle menu">
-            {mobileOpen ? <X size={20} color="#000" /> : <Menu size={20} style={{ color: "var(--blue)" }} />}
+            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </header>
@@ -681,7 +692,17 @@ export default function Navbar() {
         aria-modal="true"
         aria-label="Mobile navigation"
         inert={!mobileOpen}
-        onKeyDown={event => { if (event.key === "Escape") setMobileOpen(false); }}
+        onKeyDown={event => {
+          if (event.key === "Escape") setMobileOpen(false);
+          if (event.key !== "Tab") return;
+          const links = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),[tabindex='0']"))
+            .filter(el => el.getClientRects().length);
+          const first = links[0], last = links[links.length - 1];
+          if (first && last && document.activeElement === (event.shiftKey ? first : last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          }
+        }}
       >
         <div className="mnav-header">
           <Link href="/" className="mnav-brand" onClick={() => setMobileOpen(false)}>
