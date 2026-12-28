@@ -138,13 +138,15 @@ export default function Press({category}:{category?:string}) {
           const book=key==='annual_magazine'
           const pin=calendarType(key)
           const show=()=>open({item,mode:readable(item)?"reader":"picture"})
-          const subtitle=book?"Annual magazine":pin?"Wall calendar":key==="trimatrik"?"3D wall magazine":key==="abhishkar"?"Focus publication":"Exhibition"
-          const exhibit = key==="trimatrik" || /^abh?ish?kar(?:_focus)?$/.test(key)
+          const subtitle=book?"Annual magazine":pin?"Wall calendar":"Exhibition"
+          const exhibit = key==="wall_magazine" ? {ink:"0",label:"Club publication"}
+            : key==="trimatrik" ? {ink:"1",label:"3D wall magazine"}
+            : /^abh?ish?kar(?:_focus)?$/.test(key) ? {ink:"2",label:"Focus publication"}
+            : null
           if(exhibit){
-            const trimatrik=key==="trimatrik"
-            return <section className="press-project" key={key} id={key} data-ink={trimatrik?"1":"2"}>
+            return <section className="press-project" key={key} id={key} data-ink={exhibit.ink}>
               <div className="press-wrap">
-                <div className="press-stamp">{String(i+1).padStart(2,"0")} &nbsp; / &nbsp; {trimatrik?"3D wall magazine":"Focus publication"}</div>
+                <div className="press-stamp">{String(i+1).padStart(2,"0")} &nbsp; / &nbsp; {exhibit.label}</div>
                 <div className="press-heading">
                   <h2>{title}</h2>
                   <Link href={"/publication/"+encodeURIComponent(key)}>View previous <ArrowUpRight size={17}/></Link>
