@@ -13,7 +13,9 @@
   background: #fff;
   position: relative;
   isolation: isolate;
-  overflow: visible;
+  /* Keep the spinning rings inside the viewport and let results extend below. */
+  overflow-x: clip;
+  overflow-y: visible;
   min-height: clamp(565px,78svh,960px);
   display: flex;
   align-items: center;
