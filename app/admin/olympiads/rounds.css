@@ -1,0 +1,69 @@
+/* Size the action group against the card itself: a linked competition
+   can be narrower than a standalone one in the same desktop layout. */
+.round-admin-head,.round-group-head{gap:14px;flex-wrap:wrap;overflow-wrap:anywhere}
+.round-admin-head :is(button,a),.round-group-head a{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 15px;min-height:44px;line-height:1.3;border-radius:12px
+}
+.round-admin-head h1{min-width:0}
+.round-admin-head button:not(.desk-primary):not([style*="linear-gradient"]){background:#fff}
+.round-admin>.round-admin-head+p{max-width:76ch;line-height:1.55;color:var(--muted)!important}
+.round-group-head{padding:4px 3px;align-items:center}
+.round-group-head p{flex:1 1 260px;line-height:1.4;font-family:var(--nd-face)}
+.round-group-head a{background:white;border:1px solid var(--desk-edge);font-size:13px;font-weight:600}
+.round-admin-row{container-type:inline-size;background:white!important;box-shadow:var(--desk-shadow)}
+.round-admin-body{flex-wrap:wrap}
+.round-info{overflow-wrap:anywhere;flex:1 1 245px}
+.round-info>a{padding:3px 0;flex-wrap:wrap}
+.round-info svg,.round-tools svg,.round-admin-head svg,.round-group-head svg{flex:none}
+.round-tools{flex-wrap:wrap;max-width:100%;gap:7px}
+.admin-desk .round-tools :is(button,a){
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:39px;min-width:39px;padding:8px;border-radius:11px;
+  font-size:13px;font-weight:600;line-height:1.25;
+  border:1px solid #d9e5f5;background:#f5f9ff;color:var(--blue)!important
+}
+.admin-desk .round-tools .round-entries{background:var(--desk-action);color:white!important;border-color:var(--blue)!important}
+.admin-desk .round-tools .round-csv{color:var(--success)!important;background:#effbf6}
+.admin-desk .round-tools .round-delete{color:var(--danger)!important;background:#fff4f6;border-color:#f4dbe1}
+.admin-desk .round-tools :is(button,a):hover{box-shadow:inset 0 0 0 1px currentColor}
+.admin-desk .round-tools :is(.round-edit,.round-delete,.round-visibility,.round-more) svg{width:17px;height:17px}
+.round-editor :is(input,textarea,select){min-width:0;max-width:100%}
+.round-editor .grid>div{min-width:0}
+.round-editor .round-admin-head button{white-space:nowrap}
+@container (max-width:850px){
+  .round-admin-body{gap:12px;padding:16px}
+  .round-info{flex:1 1 0}
+  .round-tools{width:100%;padding-top:13px;border-top:1px solid var(--desk-edge)}
+  .admin-desk .round-tools :is(button,a){min-width:44px;min-height:44px}
+}
+@container (max-width:570px){
+  .round-admin-body{padding:13px}
+  .round-tools{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-template-areas:"visibility edit delete more" "entries entries entries entries" "builder builder csv csv"
+  }
+  .admin-desk .round-tools :is(button,a){padding:8px 3px;text-align:center}
+  .round-visibility{grid-area:visibility}
+  .round-edit{grid-area:edit}
+  .round-delete{grid-area:delete}
+  .round-more{grid-area:more}
+  .round-entries{grid-area:entries}
+  .round-builder{grid-area:builder}
+  .round-csv{grid-area:csv}
+}
+@container (max-width:255px){
+  .round-tools{grid-template-areas:"visibility edit delete more" "entries entries entries entries" "builder builder builder builder" "csv csv csv csv";gap:5px}
+  .round-admin-body{padding:10px}
+}
+@media(max-width:640px){
+  .round-admin-head :is(a,button){margin-inline:0}
+  .round-admin-head>h1{width:100%}
+  .round-admin-head>.flex,.round-admin-head>.desk-primary{width:100%}
+  .round-admin-head>.flex button{flex:1}
+  .round-admin-head>.desk-primary{margin-bottom:6px}
+  .round-group-head a{width:100%}
+  .round-admin a[href="/admin/announcements"] svg{flex:none}
+  .round-editor{overflow-wrap:anywhere}
+  .round-editor .grid.grid-cols-1{grid-template-columns:minmax(0,1fr)}
+}

@@ -507,12 +507,11 @@ export default function Navbar() {
           backdrop-filter: blur(20px) saturate(150%);
           -webkit-backdrop-filter: blur(20px) saturate(150%);
           border-right: 1px solid rgba(var(--blue-rgb), 0.14);
-          box-shadow: 18px 0 50px rgba(0, 0, 0, 0.5);
           transform: translateX(-100%);
-          transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+          transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .25s;
           will-change: transform;
         }
-        .mnav-drawer.open { transform: translateX(0); }
+        .mnav-drawer.open { transform: translateX(0); box-shadow: 18px 0 50px rgba(0, 0, 0, 0.5); }
         .mnav-header {
           display: flex; align-items: center; justify-content: space-between;
           padding: 16px 18px;

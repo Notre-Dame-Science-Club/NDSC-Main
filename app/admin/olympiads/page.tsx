@@ -1,4 +1,5 @@
 'use client'
+import './rounds.css'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Plus, Trash2, Edit2, ChevronDown, ChevronUp, Eye, EyeOff, X, Megaphone, ArrowRight, Image as ImageIcon, FileText, Clock, ClipboardList, Link2, Lightbulb, BookOpen, CheckCircle2, Download, Workflow } from 'lucide-react'
@@ -388,7 +389,7 @@ export default function AdminOlympiadsPage() {
     const olympiad = olympiads.find(o => o.id === selectedOlympiadId)
     return (
       <div>
-        <div className="flex items-center gap-4 mb-6">
+        <div className="round-admin-head flex items-center gap-4 mb-6">
           <button onClick={() => setTab('olympiads')} className="text-sm px-3 py-1 rounded border" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>← Back</button>
           <h1 className="text-xl font-bold" style={h}>{olympiad?.name} — Form Builder</h1>
         </div>
@@ -407,7 +408,7 @@ export default function AdminOlympiadsPage() {
     const olympiad = olympiads.find(o => o.id === selectedOlympiadId)
     return (
       <div>
-        <div className="flex items-center gap-4 mb-6">
+        <div className="round-admin-head flex items-center gap-4 mb-6">
           <button onClick={() => setTab('olympiads')} className="text-sm px-3 py-1 rounded border" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>← Back</button>
           <h1 className="text-xl font-bold" style={h}>{olympiad?.name} — Registrations ({regs.length})</h1>
           <button onClick={() => loadRegistrations(selectedOlympiadId!)} className="text-sm px-3 py-1 rounded border ml-auto" style={{ borderColor: 'rgba(var(--blue-rgb), 0.3)', color: 'var(--blue)' }}>↺ Refresh</button>
@@ -512,8 +513,8 @@ export default function AdminOlympiadsPage() {
   // ── Editor modal ────────────────────────────────────────────────────────────
   if (editing !== null) {
     return (
-      <div>
-        <div className="flex items-center justify-between mb-6">
+      <div className="round-editor">
+        <div className="round-admin-head flex items-center justify-between mb-6">
           <h1 className="text-xl font-bold" style={h}>{editing.id ? 'Edit Olympiad' : 'New Olympiad'}</h1>
           <div className="flex gap-3">
             <button onClick={() => { setEditing(null); setUploadError('') }} className="px-4 py-2 rounded-lg text-sm border" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>Cancel</button>
@@ -536,7 +537,7 @@ export default function AdminOlympiadsPage() {
               <label className="block text-xs mb-1" style={{ color: 'var(--muted)' }}>Description</label>
               <textarea rows={3} className={inputClass + ' resize-none'} style={inputStyle} value={editing.description || ''} onChange={e => setEditing(p => ({ ...p, description: e.target.value }))} />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs mb-1" style={{ color: 'var(--muted)' }}>Status</label>
                 <select className={inputClass} style={inputStyle} value={editing.is_active ? 'true' : 'false'} onChange={e => setEditing(p => ({ ...p, is_active: e.target.value === 'true' }))}>
@@ -721,7 +722,7 @@ export default function AdminOlympiadsPage() {
               When on, students see a plain &quot;Submit&quot; entry point with no countdown or auto-submit —
               everything else (questions, subjects, relay mode, scheduling, grading) works exactly the same.
             </p>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs mb-1" style={{ color: 'var(--muted)' }}>Question Display</label>
                 <select className={inputClass} style={inputStyle} value={editing.question_display || 'all_at_once'} onChange={e => setEditing(p => ({ ...p, question_display: e.target.value as any }))}>
@@ -743,7 +744,7 @@ export default function AdminOlympiadsPage() {
             {/* Organizer login — issued from here so admins control who can review this olympiad's submissions */}
             <div className="rounded-lg p-4 space-y-3" style={{ background: 'var(--bg3)', border: '1px solid var(--border)' }}>
               <p className="text-xs font-bold tracking-widest" style={{ color: 'var(--cat-teal)' }}>ORGANIZER LOGIN</p>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs mb-1" style={{ color: 'var(--muted)' }}>Organizer Username</label>
                   <input className={inputClass} style={inputStyle} value={editing.organizer_username || ''} onChange={e => setEditing(p => ({ ...p, organizer_username: e.target.value }))} placeholder="e.g. physics-organizer" />
@@ -760,7 +761,7 @@ export default function AdminOlympiadsPage() {
               </p>
             </div>
 
-            <div className="flex gap-6">
+            <div className="flex flex-wrap gap-6">
               <label className="flex items-center gap-2 text-sm cursor-pointer" style={{ color: 'var(--muted)' }}>
                 <input type="checkbox" checked={editing.result_published || false} onChange={e => setEditing(p => ({ ...p, result_published: e.target.checked }))} />
                 Publish results (students can see scores)
@@ -780,7 +781,7 @@ export default function AdminOlympiadsPage() {
               Start and End — set both to the same day for a one-day exam. Before Start, the page shows a countdown;
               after End, submissions are locked.
             </p>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs mb-1" style={{ color: 'var(--muted)' }}>Start</label>
                 <input type="datetime-local" className={inputClass} style={inputStyle}
@@ -857,7 +858,7 @@ export default function AdminOlympiadsPage() {
             <div>
               <p className="text-xs font-semibold mb-2" style={{ color: 'var(--warning)' }}>Subject List</p>
               {((editing as any).subjects || []).map((sub: any, idx: number) => (
-                <div key={sub.id} className="flex gap-2 mb-2">
+                <div key={sub.id} className="flex flex-wrap gap-2 mb-2">
                   <input placeholder="Subject name (e.g. Physics, Mathematics)" value={sub.name}
                     onChange={e => {
                       const updated = [...((editing as any).subjects || [])]
@@ -881,7 +882,7 @@ export default function AdminOlympiadsPage() {
           {/* Cover & PDF */}
           <div className="rounded-xl p-5 space-y-4" style={s}>
             <p className="text-xs font-bold tracking-widest" style={{ color: 'var(--blue)' }}>COVER IMAGE & PDF</p>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs mb-1" style={{ color: 'var(--muted)' }}>Cover Image (max {MAX_COVER_MB}MB)</label>
                 <label className="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm border cursor-pointer" style={{ ...inputStyle, color: 'var(--blue)', opacity: uploading === 'cover' ? 0.6 : 1 }}>
@@ -927,7 +928,7 @@ export default function AdminOlympiadsPage() {
               Customize how this specific olympiad looks to students on the register, exam, and result pages. Leave anything blank to use the site's normal look.
             </p>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs mb-1" style={{ color: 'var(--muted)' }}>Background Color</label>
                 <div className="flex items-center gap-2">
@@ -952,7 +953,7 @@ export default function AdminOlympiadsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs mb-1" style={{ color: 'var(--muted)' }}>Background Image (optional, max {MAX_COVER_MB}MB)</label>
                 <label className="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm border cursor-pointer" style={{ ...inputStyle, color: 'var(--blue)', opacity: uploading === 'bg' ? 0.6 : 1 }}>
@@ -985,7 +986,7 @@ export default function AdminOlympiadsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs mb-1" style={{ color: 'var(--muted)' }}>Header Title (overrides the olympiad name)</label>
                 <input type="text" className={inputClass} style={inputStyle} placeholder={editing.name || 'Defaults to the olympiad name'}
@@ -1046,20 +1047,18 @@ export default function AdminOlympiadsPage() {
 
   // ── Main list view ──────────────────────────────────────────────────────────
   return (
-    <div>
-      <div className="flex items-center justify-between mb-2">
+    <div className="round-admin">
+      <div className="round-admin-head flex items-center justify-between mb-2">
         <h1 className="text-2xl font-bold" style={h}>Olympiads</h1>
         <button onClick={() => { setEditing({ ...BLANK }); setUploadError(''); setUploadProgress(0); setUploading(null) }}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold"
-          style={{ background: 'rgba(var(--blue-rgb), 0.12)', color: 'var(--blue)', border: '1px solid rgba(var(--blue-rgb), 0.3)' }}>
-          <Plus size={16} /> New Olympiad
+          className="desk-primary flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold">
+          <Plus size={16} /> <span>New Olympiad</span>
         </button>
       </div>
       <p className="text-xs mb-6" style={{ color: 'var(--border-soft)' }}>
         Most olympiads should be created from <Link href="/admin/activities" className="underline" style={{ color: 'var(--blue)' }}>Activities</Link> —
-        mark a registration leaf as "online" there and it shows up here automatically, with its registration form already matching the
-        rest of that activity. Use "New Olympiad" only for a fully standalone exam with no associated Activity registration.
-      </p>
+        For an event, mark its registration option as “online” in <Link href="/admin/activities" className="underline" style={{ color: 'var(--blue)' }}>Activities</Link>.
+        {' '}The round will appear here with the event’s registration form. Use “New Olympiad” for a standalone exam.
 
       {pageError && (
         <div className="mb-4 px-4 py-3 rounded-lg text-sm flex items-center justify-between" style={{ background: 'rgba(var(--danger-rgb), 0.12)', border: '1px solid rgba(var(--danger-rgb), 0.4)', color: 'var(--danger)' }}>
@@ -1101,10 +1100,10 @@ export default function AdminOlympiadsPage() {
         const linkedGroups = [...groupsMap.values()]
 
         const OlympiadRow = (o: (typeof olympiads)[number], hideBreadcrumbHead: boolean) => (
-          <div key={o.id} className="rounded-xl overflow-hidden" style={s}>
-            <div className="flex items-center gap-4 px-5 py-4">
+          <div key={o.id} className="round-admin-row rounded-xl overflow-hidden" style={s}>
+            <div className="round-admin-body flex items-center gap-4 px-5 py-4">
               {o.cover_image_url && <img src={o.cover_image_url} alt="" className="w-14 h-14 rounded-lg object-cover flex-shrink-0" />}
-              <div className="flex-1 min-w-0">
+              <div className="round-info flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-semibold" style={{ color: 'var(--white-soft)' }}>{o.name}</span>
                   <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: o.is_active ? 'rgba(var(--success-rgb), 0.13)' : 'rgba(var(--danger-soft-rgb), 0.13)', color: o.is_active ? 'var(--success)' : 'var(--danger-soft)' }}>
@@ -1130,30 +1129,30 @@ export default function AdminOlympiadsPage() {
                   <span className="text-xs mt-1 inline-block" style={{ color: '#5a7a3a' }}>Standalone (not linked to any Activity)</span>
                 )}
               </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <button onClick={() => toggleField(o.id, 'is_active', !o.is_active)} title={o.is_active ? 'Hide' : 'Activate'} className="p-1.5 rounded" style={{ color: 'var(--border-soft)' }}>
+              <div className="round-tools flex items-center gap-2 flex-shrink-0">
+                <button aria-label={`${o.is_active ? "Hide" : "Activate"} ${o.name}`} className="round-visibility" onClick={() => toggleField(o.id, 'is_active', !o.is_active)} title={o.is_active ? 'Hide' : 'Activate'} style={{ color: 'var(--border-soft)' }}>
                   {o.is_active ? <Eye size={15} /> : <EyeOff size={15} />}
                 </button>
-                <button onClick={() => { setEditing({ ...o, scheduled_start_at: isoToDhakaLocal(o.scheduled_start_at), scheduled_end_at: isoToDhakaLocal(o.scheduled_end_at), registration_deadline: isoToDhakaLocal(o.registration_deadline) } as any); setUploadError(''); setUploadProgress(0); setUploading(null) }} className="p-1.5 rounded" style={{ color: 'var(--muted)' }}>
+                <button aria-label={`Edit ${o.name}`} title="Edit" onClick={() => { setEditing({ ...o, scheduled_start_at: isoToDhakaLocal(o.scheduled_start_at), scheduled_end_at: isoToDhakaLocal(o.scheduled_end_at), registration_deadline: isoToDhakaLocal(o.registration_deadline) } as any); setUploadError(''); setUploadProgress(0); setUploading(null) }} className="round-edit" style={{ color: 'var(--muted)' }}>
                   <Edit2 size={15} />
                 </button>
-                <button onClick={() => del(o.id)} className="p-1.5 rounded" style={{ color: 'var(--danger-soft)' }}><Trash2 size={15} /></button>
+                <button aria-label={`Delete ${o.name}`} title="Delete" onClick={() => del(o.id)} className="round-delete" style={{ color: 'var(--danger-soft)' }}><Trash2 size={15} /></button>
                 <button onClick={() => { setSelectedOlympiadId(o.id); setTab('registrations'); loadRegistrations(o.id) }}
-                  className="text-xs px-3 py-1.5 rounded-lg border" style={{ borderColor: 'rgba(var(--blue-rgb), 0.3)', color: 'var(--blue)' }}>
+                  className="round-entries text-xs px-3 py-1.5 rounded-lg border" style={{ borderColor: 'rgba(var(--blue-rgb), 0.3)', color: 'var(--blue)' }}>
                   Registrations
                 </button>
                 <button onClick={() => { setSelectedOlympiadId(o.id); setTab('form-builder') }}
                   title="Full flowchart-style form builder for this olympiad's registration"
-                  className="text-xs px-3 py-1.5 rounded-lg border flex items-center gap-1" style={{ borderColor: 'rgba(var(--accent2-rgb), 0.3)', color: 'var(--accent2)' }}>
+                  className="round-builder text-xs px-3 py-1.5 rounded-lg border flex items-center gap-1" style={{ borderColor: 'rgba(var(--accent2-rgb), 0.3)', color: 'var(--accent2)' }}>
                   <Workflow size={12} /> Form Builder
                 </button>
                 <a href={`/api/admin/olympiads/${o.id}/registrations.csv`}
-                  className="text-xs px-3 py-1.5 rounded-lg border flex items-center gap-1"
+                  className="round-csv text-xs px-3 py-1.5 rounded-lg border flex items-center gap-1"
                   style={{ borderColor: 'rgba(var(--cat-teal-rgb), 0.3)', color: 'var(--cat-teal)' }}
                   title="Download all registrations as CSV">
                   <Download size={12} /> CSV
                 </a>
-                <button onClick={() => toggleExpand(o.id)} className="p-1.5 rounded" style={{ color: 'var(--border-soft)' }}>
+                <button aria-label={`Details for ${o.name}`} aria-expanded={expandedId === o.id} title="Details" onClick={() => toggleExpand(o.id)} className="round-more" style={{ color: 'var(--border-soft)' }}>
                   {expandedId === o.id ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                 </button>
               </div>
@@ -1176,7 +1175,7 @@ export default function AdminOlympiadsPage() {
                   {o.eligibility && <span>Eligibility: {o.eligibility}</span>}
                   <span>Display: {o.question_display === 'one_by_one' ? 'One by one' : 'All at once'}</span>
                 </div>
-                <div className="flex gap-3 pt-1">
+                <div className="flex flex-wrap gap-3 pt-1">
                   <button onClick={() => toggleField(o.id, 'result_published', !o.result_published)}
                     className="text-xs px-3 py-1.5 rounded-lg border inline-flex items-center gap-1.5" style={{ borderColor: o.result_published ? 'rgba(var(--success-rgb), 0.27)' : 'var(--border)', color: o.result_published ? 'var(--success)' : 'var(--border-soft)' }}>
                     {o.result_published && <CheckCircle2 size={13} />} {o.result_published ? 'Results Published' : 'Publish Results'}
@@ -1198,7 +1197,7 @@ export default function AdminOlympiadsPage() {
                 <p className="text-xs font-bold tracking-widest inline-flex items-center gap-1.5" style={{ color: 'var(--blue)' }}><Link2 size={13} /> LINKED FROM ACTIVITIES</p>
                 {linkedGroups.map(g => (
                   <div key={g.label} className="rounded-xl p-3 space-y-3" style={{ background: 'rgba(var(--blue-rgb), 0.03)', border: '1px dashed rgba(var(--blue-rgb), 0.25)' }}>
-                    <div className="flex items-center justify-between px-2">
+                    <div className="round-group-head flex items-center justify-between px-2">
                       <p className="text-sm font-semibold" style={{ color: 'var(--white-soft)' }}>{g.label}</p>
                       <Link href={`/admin/activity-registration/${g.sessionId}`} className="text-xs hover:underline flex items-center gap-1" style={{ color: 'var(--blue)' }}>
                         Manage in Activity Admin <ArrowRight size={11} />
