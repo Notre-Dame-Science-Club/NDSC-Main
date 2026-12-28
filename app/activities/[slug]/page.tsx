@@ -13,10 +13,38 @@ import { ActivityIcon } from '@/lib/activityIcons'
 
 export const dynamic = 'force-dynamic'
 
-function getYoutubeId(url: string) {
-  if (!url) return null
-  const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/)
-  return m ? m[1] : null
+function videoSource(raw?: string) {
+  if (!raw) return null
+  try {
+    const url = new URL(raw.trim())
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return null
+    const host = url.hostname.toLowerCase().replace(/^(?:www|m|music)\./, '')
+    if (['facebook.com', 'fb.watch'].includes(host)) {
+      url.protocol = 'https:'
+      return { facebook: url.href }
+    }
+    if (!['youtu.be', 'youtube.com', 'youtube-nocookie.com'].includes(host)) return null
+    const parts = url.pathname.split('/').filter(Boolean)
+    const id = host === 'youtu.be' ? parts[0] : parts[0] === 'watch' ? url.searchParams.get('v')
+      : ['shorts','live','embed'].includes(parts[0]) ? parts[1] : null
+    return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? { youtube: id } : null
+  } catch {
+    return null
+  }
+}
+
+// A festival's edition year can differ from the year it was held.
+function eventDays(dates: string[]) {
+  const days = Array.from(new Set(dates.map(d => Date.parse(d)).filter(Number.isFinite))).sort((a,b) => a-b)
+  const fmt = new Intl.DateTimeFormat('en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Dhaka' })
+  if (days.length < 2) return days.length ? fmt.format(days[0]) : ''
+  if (days.every((day,i) => !i || day - days[i-1] === 86400000)) {
+    return fmt.formatRange(days[0], days[days.length - 1])
+  }
+  const year = (t: number) => new Date(t).toLocaleDateString('en-GB', {year: 'numeric', timeZone:'Asia/Dhaka'})
+  if (year(days[0]) !== year(days[days.length-1])) return days.map(t => fmt.format(t)).join(' · ')
+  const short = new Intl.DateTimeFormat('en-GB', { day:'numeric', month:'short', timeZone:'Asia/Dhaka' })
+  return days.map(t => short.format(t)).join(' · ') + ' ' + year(days[0])
 }
 
 function renderMarkdown(text: string) {
@@ -46,7 +74,7 @@ function renderMarkdown(text: string) {
 function introduction(text: string) {
   const plain = text.replace(/^\s*#{1,3}\s+/gm, '').replace(/\*\*/g, '').trim()
   if (plain.length <= 245 && plain.split('\n').length <= 4) return ''
-  const excerpt = plain.replace(/\s+/g, ' ').slice(0, 222)
+  const excerpt = plain.replace(/^[*#\s]+/, '').replace(/\s+/g, ' ').slice(0, 190)
   const sentence = [...excerpt.matchAll(/[.!?।](?=\s|$)/gu)].pop()?.index
   if (sentence && sentence >= 74) return excerpt.slice(0, sentence + 1)
   return excerpt.replace(/\s+\S*$/, '').trimEnd() + '…'
@@ -101,7 +129,8 @@ export default async function SessionDetailPage({
     if (verData) versionLabel = verData.version_label || `v${verData.version_number}`
   }
 
-  const ytId = getYoutubeId(session.youtube_url)
+  const video = videoSource(session.youtube_url)
+  const ytId = video?.youtube
 
   const teaser = introduction(session.description || '')
   const count = session.gallery_urls.length
@@ -197,10 +226,7 @@ export default async function SessionDetailPage({
               <div className="nd-story-facts">
                 {session.event_dates && session.event_dates.length > 0 ? (
                   <span className="inline-flex items-center gap-1.5">
-                    <CalendarDays size={14} /> {session.event_dates.map((d: string) =>
-                      new Date(d).toLocaleDateString('en-BD', { month: 'short', day: 'numeric', timeZone: 'Asia/Dhaka' })
-                    ).join(' · ')}
-                    {session.event_dates.length > 1 && ` (${session.event_dates.length}-day event)`}
+                    <CalendarDays size={14} /> {eventDays(session.event_dates)}
                   </span>
                 ) : session.session_date && (
                   <span className="inline-flex items-center gap-1.5"><CalendarDays size={14} /> {new Date(session.session_date).toLocaleDateString('en-BD', {
@@ -213,8 +239,9 @@ export default async function SessionDetailPage({
               <div className="nd-story-actions">
                 {count > 0 && <a href="#photographs"><Images size={18} /> Gallery <span>{count}</span></a>}
                 {ytId && <a href="#recording"><Play size={16} /> Watch video</a>}
+                {video?.facebook && <a href={video.facebook} target="_blank" rel="noopener noreferrer"><Play size={16} /> Watch on Facebook <ArrowUpRight size={14}/></a>}
                 {session.pdf_url && <a href="#documents"><FileText size={16} /> Read PDF</a>}
-                {!count && !ytId && !session.pdf_url && session.description && <a href="#overview"><ArrowDown size={17} /> Overview</a>}
+                {!count && !video && !session.pdf_url && session.description && <a href="#overview"><ArrowDown size={17} /> Overview</a>}
               </div>
             </div>
             {session.cover_image_url && (
