@@ -8,7 +8,7 @@ import PdfViewer from './PdfViewer'
 import RegistrationCTA from './RegistrationCTA'
 import { flowModeOf, type FlowMode } from '@/lib/entryMode'
 import { normalizeUploadUrl, normalizeUploadUrls } from '@/lib/uploadUrl'
-import { CalendarDays, MapPin, FileText, Download, ArrowLeft, ArrowDown, ArrowUpRight } from 'lucide-react'
+import { CalendarDays, MapPin, FileText, Download, ArrowLeft, ArrowDown, ArrowUpRight, Images, Play, Plus, ArrowUp } from 'lucide-react'
 import { ActivityIcon } from '@/lib/activityIcons'
 
 export const dynamic = 'force-dynamic'
@@ -40,6 +40,22 @@ function renderMarkdown(text: string) {
   }
   if (inList) blocks.push('</ul>')
   return blocks.join('')
+}
+
+// The publicly displayed excerpt never replaces the admin's full text.
+function introduction(text: string) {
+  const plain = text.replace(/^\s*#{1,3}\s+/gm, '').replace(/\*\*/g, '').trim()
+  if (plain.length <= 245 && plain.split('\n').length <= 4) return ''
+  const excerpt = plain.replace(/\s+/g, ' ').slice(0, 222)
+  const sentence = [...excerpt.matchAll(/[.!?।](?=\s|$)/gu)].pop()?.index
+  if (sentence && sentence >= 74) return excerpt.slice(0, sentence + 1)
+  return excerpt.replace(/\s+\S*$/, '').trimEnd() + '…'
+}
+
+function StoryTitle({ title }: { title: string }) {
+  const match = title.match(/^(.+?)\s+((?:[^\s]+\s+)?[^\s]+)$/u)
+  if (!match || title.length < 16) return <>{title}</>
+  return <>{match[1]} <em>{match[2]}</em></>
 }
 
 export default async function SessionDetailPage({
@@ -87,8 +103,10 @@ export default async function SessionDetailPage({
 
   const ytId = getYoutubeId(session.youtube_url)
 
+  const teaser = introduction(session.description || '')
+  const count = session.gallery_urls.length
   const recording = ytId && (
-    <div className="rounded-2xl overflow-hidden mb-8 border" style={{ borderColor: 'var(--border)' }}>
+    <div id="recording" className="nd-recording rounded-2xl overflow-hidden mb-8 border" style={{ borderColor: 'var(--border)' }}>
       <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
         <iframe loading="lazy" src={`https://www.youtube.com/embed/${ytId}`} title={session.title}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -136,12 +154,15 @@ export default async function SessionDetailPage({
   }
 
   return (
-    <div className="session-detail nd-story">
+    <div className="session-detail nd-story" id="activity-start">
       <section className="nd-story-top">
         <div className="nd-story-inner">
+          <div className="story-route">
           <Link className="nd-return" href={typeSlug ? '/activities?tab=' + typeSlug : '/activities'}>
             <ArrowLeft size={17} /> Back to {typeName}
           </Link>
+          <span>Notre Dame Science Club</span>
+          </div>
           <div className="nd-story-lead" data-poster={!!session.cover_image_url}>
             <div className="nd-story-copy">
               <div className="nd-story-labels">
@@ -170,7 +191,7 @@ export default async function SessionDetailPage({
               </div>
 
               <h1 className="nd-activity-title" data-long={session.title.length > 68}>
-                {session.title}
+                <StoryTitle title={session.title} />
               </h1>
 
               <div className="nd-story-facts">
@@ -189,12 +210,16 @@ export default async function SessionDetailPage({
                 {session.location && <span className="inline-flex items-center gap-1.5"><MapPin size={14} /> {session.location}</span>}
               </div>
 
-              {session.gallery_urls.length > 0 && (
-                <a href="#photographs" className="nd-gallery-jump"><ArrowDown size={16} /> View gallery <span>{session.gallery_urls.length}</span></a>
-              )}
+              <div className="nd-story-actions">
+                {count > 0 && <a href="#photographs"><Images size={18} /> Gallery <span>{count}</span></a>}
+                {ytId && <a href="#recording"><Play size={16} /> Watch video</a>}
+                {session.pdf_url && <a href="#documents"><FileText size={16} /> Read PDF</a>}
+                {!count && !ytId && !session.pdf_url && session.description && <a href="#overview"><ArrowDown size={17} /> Overview</a>}
+              </div>
             </div>
             {session.cover_image_url && (
               <figure className="nd-story-art" data-native={session.image_display_mode === 'native'}>
+                <div className="nd-art-rings" aria-hidden="true"><i/><i/><i/></div>
                 <a href={session.cover_image_url} target="_blank" rel="noreferrer" aria-label="View full-size artwork">
                   <img src={session.cover_image_url} alt={session.title} fetchPriority="high" />
                   <span><ArrowUpRight size={19} /></span>
@@ -205,7 +230,6 @@ export default async function SessionDetailPage({
         </div>
       </section>
       <div className="nd-story-body">
-        {!session.cover_image_url && recording}
         {/* Registration CTA — the Form Builder graph is now the canonical
             registration system for activities, the same one olympiads use
             via /register/olympiad/<id>. RegistrationCTA checks real
@@ -229,13 +253,30 @@ export default async function SessionDetailPage({
         )}
 
         {session.description && (
-          <article className="nd-story-prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(session.description) }} />
+          <section className="nd-brief" id="overview" aria-labelledby="overview-title">
+            <h2 id="overview-title">Overview</h2>
+            <div>
+              {teaser ? (
+                <details className="nd-more">
+                  <summary>
+                    <span className="nd-teaser">{teaser}</span>
+                    <span className="nd-read"><span>Read full story</span><span>Show less</span><Plus size={16}/></span>
+                  </summary>
+                  <article className="nd-story-prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(session.description) }} />
+                </details>
+              ) : <article className="nd-story-prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(session.description) }} />}
+            </div>
+          </section>
         )}
 
-        {session.cover_image_url && recording}
+        {session.gallery_urls.length > 0 && (
+          <SessionGallery title={session.title} urls={session.gallery_urls} />
+        )}
+
+        {recording}
 
         {updates && updates.length > 0 && (
-          <div className="rounded-2xl border p-6 mb-8"
+          <div className="nd-story-updates rounded-2xl border p-6 mb-8"
             style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
             <h2 className="text-lg font-bold mb-4" style={{ fontFamily: 'inherit', color: 'var(--white)' }}>
               Updates
@@ -249,7 +290,7 @@ export default async function SessionDetailPage({
                       {new Date(u.created_at).toLocaleDateString('en-BD', { month: 'short', day: 'numeric', timeZone: 'Asia/Dhaka' })}
                     </span>
                   </div>
-                  {u.body && <p className="text-sm" style={{ color: '#a0b4c8' }}>{u.body}</p>}
+                  {u.body && <p className="text-sm" style={{ color: 'var(--muted)' }}>{u.body}</p>}
                   {u.link_url && (
                     <a href={u.link_url} target="_blank" rel="noopener noreferrer"
                       className="text-xs underline mt-1 inline-block" style={{ color: 'var(--blue)' }}>
@@ -263,7 +304,7 @@ export default async function SessionDetailPage({
         )}
 
         {session.pdf_url && (
-          <div className="rounded-2xl border overflow-hidden mb-8"
+          <div id="documents" className="rounded-2xl border overflow-hidden mb-8"
             style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
             <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: 'var(--border)' }}>
               <span className="font-bold text-sm flex items-center gap-2"
@@ -280,9 +321,10 @@ export default async function SessionDetailPage({
           </div>
         )}
 
-        {session.gallery_urls?.length > 0 && (
-          <SessionGallery title={session.title} urls={session.gallery_urls} />
-        )}
+        <div className="nd-story-end">
+          <Link href={typeSlug ? '/activities?tab=' + typeSlug : '/activities'}><ArrowLeft size={17}/> More {typeName}</Link>
+          <a href="#activity-start">Back to top <ArrowUp size={16}/></a>
+        </div>
       </div>
     </div>
   )
