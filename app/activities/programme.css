@@ -1,14 +1,53 @@
 .programme{--margin:max(5.6vw,20px);background:var(--bg);color:var(--white)}
-.programme-hero{position:relative;min-height:clamp(565px,78svh,960px);display:flex;align-items:center;padding:calc(74px + 5.2vw) var(--margin) 5.5vw;color:#f2eee5;background:#0d1019}
-.programme-intro{position:relative;z-index:32;max-width:100%;width:min(41vw,630px)}
-.programme-intro>div:first-child{font:500 clamp(10px,.83vw,15px)/1.5 var(--nd-index);color:#efba93;letter-spacing:.17em;text-transform:uppercase}
-#main-content .programme .programme-intro h1{font:510 clamp(78px,10vw,183px)/.84 var(--nd-face)!important;letter-spacing:-.065em!important;color:#fff6ee!important;margin:clamp(28px,2.4vw,52px) 0 clamp(39px,3.8vw,64px);padding:0}
-.programme-intro h1 em{font:italic 400 1.09em/.86 var(--nd-book);letter-spacing:-.03em;color:#f4c4a6}
-.programme-search{max-width:485px}
-.programme-search input{background:#141d2acc!important;border:1px solid #ffffff54!important;color:#f9f8f3!important;padding:17px 45px 17px 52px;border-radius:34px;font-size:16px}
-.programme-search input::placeholder{color:#c0c7ce}
-.programme-search>div>div:first-child svg{color:#eee!important}
-.programme-search .search-dropdown{max-height:min(50svh,365px);overflow-y:auto;box-shadow:0 16px 54px #03060955}
+.programme-hero {
+  /* Match the activity stories without changing the category bar or event list. */
+  --white: #101f39;
+  --blue: #164fcc;
+  --muted: #475b74;
+  --border: #d6dfeb;
+  --card: #fff;
+  --bg: #eff5ff;
+  --bg2: #fff;
+  color-scheme: light;
+  color: var(--white);
+  background: #fff;
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  min-height: clamp(565px,78svh,960px);
+  display: flex;
+  align-items: center;
+  padding: calc(74px + 5.2vw) var(--margin) 5.5vw;
+}
+.programme-intro { position: relative; z-index: 32; max-width: 100%; width: min(41vw,630px) }
+.programme-intro > div:first-child {
+  display: flex; gap: 12px; align-items: center;
+  font: 550 clamp(10px,.83vw,15px)/1.5 var(--nd-index); color: var(--muted);
+  letter-spacing: .17em; text-transform: uppercase;
+}
+.programme-intro > div:first-child::before {
+  content: ""; width: 32px; height: 2px; background: var(--blue);
+}
+#main-content .programme .programme-intro h1 {
+  font: 510 clamp(78px,10vw,183px)/.84 var(--nd-face)!important;
+  letter-spacing: -.065em!important; color: var(--white)!important;
+  margin: clamp(28px,2.4vw,52px) 0 clamp(39px,3.8vw,64px); padding: 0;
+}
+.programme-intro h1 em { font: italic 400 1.09em/.86 var(--nd-book); letter-spacing: -.03em; color: var(--blue) }
+.programme-search { max-width: 485px }
+.programme-search input {
+  border: 1px solid #b5c6dc!important; border-radius: 34px;
+  padding: 17px 50px; font-size: 16px; caret-color: var(--blue);
+  box-shadow: 0 5px 18px #163d7910;
+}
+.programme-search input::placeholder { color: var(--muted); opacity: 1 }
+.programme-search input:focus-visible { box-shadow: 0 6px 24px #164fcc1c }
+.programme-search input + button { width: 38px; height: 38px; right: 7px; display: grid; place-items: center; border-radius: 50% }
+.programme-search input + button:hover { background: var(--bg) }
+.programme-search svg { color: var(--blue) }
+.programme-search input + button:focus-visible, .programme .nd-orbit :focus-visible {
+  outline: 2px solid var(--blue); outline-offset: 3px;
+}
 .programme-nav{position:sticky;top:calc(var(--navbar-height,72px) + 8px);background:color-mix(in srgb,var(--bg) 95%,transparent);z-index:28;backdrop-filter:blur(12px);border-block:1px solid var(--nd-line)}
 .programme-nav>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:17px 3vw}
 .programme-nav button,.programme-heading button{
@@ -46,7 +85,7 @@
 .session-detail img{height:auto;object-fit:contain}
 @media(max-width:1023px){.programme-nav{position:relative;top:auto}}
 @media(max-width:740px){
-  .programme-hero{min-height:620px;padding:270px var(--margin) 48px;align-items:end}
+  .programme-hero{padding-bottom:48px;align-items:end}
   .programme-intro{width:100%}
   #main-content .programme .programme-intro h1{font-size:clamp(76px,19vw,104px)!important;margin:21px 0 34px}
   .programme-nav>div{justify-content:flex-start;padding:18px 4vw}
@@ -73,33 +112,32 @@
 .nd-orbit button{display:grid;place-items:center;position:absolute;right:1%;bottom:3%;height:42px;width:42px;border:1px solid var(--nd-line);border-radius:50%;color:var(--white);background:var(--bg2)}
 .nd-orbit button:hover{color:var(--nd-tint);border-color:currentColor}
 
-.programme .nd-orbit{position:absolute;right:5%;top:54%;translate:0 -50%;--diameter:min(42vw,66svh,620px)}
-.programme .nd-orbit figure{border-radius:4%;overflow:clip;outline:1px solid #ffffff36;box-shadow:0 12px 30px #0005}
-.programme .nd-orbit button{background:#122542;color:white;border-color:#fff7;cursor:pointer}
-@media(max-width:740px){
-  .programme-hero{padding-top:calc(96px + min(78vw,330px));min-height:0}
-  .programme .nd-orbit{--diameter:min(78vw,330px);top:81px;right:50%;translate:50% 0}
-
+.programme .nd-orbit {
+  position: absolute; right: 5%; top: 54%; translate: 0 -50%;
+  --diameter: min(42vw,66svh,620px); z-index: 2; isolation: isolate;
 }
+.programme .nd-orbit figure {
+  inset: 35% 31%; overflow: clip; border: 2px solid white; border-radius: 7px;
+  box-shadow: 0 2px 6px #122f591a, 0 12px 24px #122f5926;
+}
+.programme .nd-orbit img { object-fit: cover; color: transparent }
+.programme .nd-orbit button {
+  background: white; color: var(--blue); border-color: #adbfda;
+  box-shadow: 0 4px 14px #122f5914; cursor: pointer;
+}
+.programme .nd-orbit button:hover { background: var(--blue); color: white; border-color: var(--blue) }
 
 /* The hero is a sibling of the sticky type bar. Its dropdown has to escape that layer. */
-.programme-hero {
-  background: linear-gradient(116deg,#060d1a 3%, #0d2039 60%, #111b30);
-  isolation: isolate;
-  overflow: visible;
-}
 .programme-hero:focus-within, .programme-hero:has(.search-dropdown) { z-index: 35 }
 .programme-search .search-dropdown {
   max-height: min(46dvh,370px);
+  overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  border-color: #7ba6d777!important;
-  background: #0e1c31!important;
-  box-shadow: 0 18px 45px #02091488;
+  scrollbar-color: #8da7c9 white;
+  box-shadow: 0 16px 45px #09235029, 0 3px 6px #0923500a;
 }
-.programme-search .search-dropdown p { color: #f2f7ff!important }
-.programme-search .search-dropdown p + p { color: #adc6e2!important }
-.programme-search .search-dropdown a:is(:hover,:focus-visible) { background: #203754; outline-offset: -3px }
+.programme-search .search-dropdown a:is(:hover,:focus-visible) { background: var(--bg); outline-offset: -3px }
 .programme-search .search-dropdown .truncate {
   white-space: normal;
   text-overflow: initial;
@@ -111,36 +149,37 @@
   content: ""; position: absolute; inset: -12%; pointer-events: none;
 }
 .programme-sky:before {
-  background: radial-gradient(ellipse 32% 50% at 70% 51%,#2f91ba94,transparent 85%),
-              radial-gradient(ellipse 30% 24% at 85% 66%,#d4895e45,transparent),
-              radial-gradient(ellipse 36% 29% at 46% 0,#21589f59,transparent);
+  background: radial-gradient(ellipse 27% 49% at 70% 52%,#dceaff,transparent 95%);
 }
 .programme-sky:after {
-  background: radial-gradient(circle at 15% 43%,#d0f4ffcc 0 .7px,transparent 1.3px) 0 0/119px 163px,
-              radial-gradient(circle at 70% 15%,#f4cebdbb 0 .65px,transparent 1.3px) 0 0/201px 139px,
-              radial-gradient(circle at 64% 62%,#accbfda6 0 .5px,transparent 1px) 0 0/91px 73px;
-  mask-image: linear-gradient(101deg,transparent 5%,#000 63%);
+  background: radial-gradient(circle,#164fcc36 0 .8px,transparent 1.2px) 0 0/23px 23px;
+  mask-image: radial-gradient(ellipse 30% 42% at 70% 51%,#000 18%,transparent);
 }
 .programme-sky i {
-  inset: 40% -22% -55% 16%; border: 1px solid #b1e8ff42;
-  border-radius: 50%; rotate: -16deg; box-shadow: 0 -13px 60px #428ae51f;
+  inset: 40% -22% -55% 16%; border: 1px solid #164fcc25;
+  border-radius: 50%; rotate: -16deg;
+  mask-image: linear-gradient(to right,transparent 22%,black 58%);
 }
-.programme-sky i + i { inset: -35% -25% 30% 9%; rotate: 17deg; border-color: #eeceac2a }
-.programme .nd-orbit { z-index: 2; isolation: isolate }
-.orbit-halo { position: absolute; inset: -4%; pointer-events: none; border-radius: 50%;
-  border: 1px solid #aedbff42; box-shadow: inset 0 0 12vw #73beff32, 0 0 60px #81cfff22 }
-.orbit-halo i { position: absolute; inset: 3%; border-radius: 50%; border: 1px dashed #99cefc54 }
-.orbit-halo i:nth-child(2) { inset: 12%; border: 1px solid #c8e6ff40 }
-.orbit-halo i:nth-child(3) { inset: -4%; border-color: transparent #ffcf9d63 transparent #9dd4fb70; border-style: solid }
-.orbit-halo i:before { content: ""; position: absolute; left: 50%; top: -3px; width: 6px; height: 6px; border-radius: 50%;
-  background: #fed3ab; box-shadow: 0 0 16px #ffab64,0 0 4px white }
+.programme-sky i + i { inset: -35% -25% 30% 9%; rotate: 17deg }
+.orbit-halo {
+  position: absolute; inset: -4%; pointer-events: none; border-radius: 50%;
+  border: 1px solid #164fcc33; box-shadow: inset 0 0 60px #427ef40d;
+}
+.orbit-halo i { position: absolute; inset: 3%; border-radius: 50%; border: 1px dashed #164fcc4d }
+.orbit-halo i:nth-child(2) { inset: 12%; border: 1px solid #164fcc2e }
+.orbit-halo i:nth-child(3) { inset: -4%; border-color: transparent #164fcc45; border-style: solid }
+.orbit-halo i:before {
+  content: ""; position: absolute; left: 50%; top: -3px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--blue); box-shadow: 0 0 0 3px white, 0 0 0 4px #164fcc29;
+}
+.orbit-halo i:nth-child(3):before { background: #df4339 }
 .nd-orbit-touch { position: relative }
-.programme .nd-orbit figure { inset: 35% 31%; border-radius: 7px; box-shadow: 0 10px 25px #02091755 }
-.programme .nd-orbit img { object-fit: cover; color: transparent }
 @media (max-width:740px) {
-  .programme-sky:before { background: radial-gradient(ellipse 55% 42% at 50% 36%,#327a9e,transparent) }
-  .programme .nd-orbit { top: 90px }
-  .programme-hero { padding-top: calc(126px + min(78vw,330px)) }
+  .programme-sky:before { background: radial-gradient(ellipse 48% 30% at 50% 37%,#dceaff,transparent) }
+  .programme-sky:after { mask-image: radial-gradient(ellipse 45% 27% at 50% 37%,#000,transparent) }
+  .programme-sky i { mask-image: linear-gradient(to top,transparent 42%,black 75%) }
+  .programme .nd-orbit { --diameter: min(78vw,330px); top: 90px; right: 50%; translate: 50% 0 }
+  .programme-hero { padding-top: calc(126px + min(78vw,330px)); min-height: 0 }
   .programme-search .search-dropdown { max-height: min(46dvh,300px) }
 }
 @media (prefers-reduced-motion: no-preference) {
