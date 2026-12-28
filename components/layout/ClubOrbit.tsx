@@ -3,9 +3,19 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import photos from "@/app/_components/tidal/glance.json";
+type Frame = { photo: string; title: string };
 
 export default function ClubOrbit() {
+  const [pool, setPool] = useState<Frame[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/activity-orbit', { signal: controller.signal })
+      .then(r => r.ok ? r.json() : [])
+      .then(data => { if (Array.isArray(data)) setPool(data); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  const photos = pool.length ? Array.from({length: 14}, (_,i) => pool[i % pool.length]) : [];
   const sphere = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
   const drag = useRef<{ id: number; x: number; start: number } | null>(null);
@@ -36,7 +46,8 @@ export default function ClubOrbit() {
     return () => { watcher.disconnect(); cancelAnimationFrame(frame); };
   }, [playing]);
 
-  return <div className="nd-orbit" role="group" aria-label="Club photographs">
+  return <div className="nd-orbit" data-playing={playing} role="group" aria-label="Club photographs">
+    <div className="orbit-halo" aria-hidden="true"><i/><i/><i/></div>
     <div className="nd-orbit-touch" role="group" aria-label="Drag or use arrow keys to rotate" tabIndex={0}
       onPointerDown={e => {
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -59,9 +70,9 @@ export default function ClubOrbit() {
         {photos.map(({ photo, title }, i) => {
           const row = i < 4 ? -1 : i < 10 ? 0 : 1;
           const azimuth = row ? i * 90 + row * 19 : (i - 4) * 60;
-          return <figure key={photo} style={{transform:
+          return <figure key={i + photo} style={{transform:
             "rotateY(" + azimuth + "deg) rotateX(" + (-row * 47) + "deg) translateZ(var(--radius))"}}>
-            <Image src={photo} unoptimized alt={title} draggable={false} fill sizes="(max-width: 720px) 32vw, 15vw"/>
+            <Image src={photo} onError={() => setPool(p => p.filter(frame => frame.photo !== photo))} unoptimized alt={title} draggable={false} fill sizes="(max-width: 720px) 32vw, 15vw"/>
           </figure>;
         })}
       </div>

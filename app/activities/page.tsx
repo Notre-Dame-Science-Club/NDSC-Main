@@ -2,7 +2,7 @@
 import ReadingRoom from "@/components/layout/ReadingRoom";
 import "./programme.css";
 import ClubOrbit from "@/components/layout/ClubOrbit";
-import { useState, useEffect, Suspense } from "react";
+import { useRef, useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Play, FileText, Mic, ChevronDown, ChevronUp, Search, X, Image as ImageIcon, Images, CalendarDays, MapPin, Clock, Microscope, ArrowRight } from "lucide-react";
 import { ActivityIcon } from "@/lib/activityIcons";
@@ -546,34 +546,66 @@ function ActivitySearchBar() {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
 
+  const input = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState(false);
+
   useEffect(() => {
     const q = query.trim();
-    if (q.length < 2) { setResults([]); setOpen(false); return; }
+    setResults([]);
+    setError(false);
+    if (q.length < 2) { setOpen(false); setLoading(false); return; }
+    const request = new AbortController();
     setLoading(true);
-    const handle = setTimeout(() => {
-      fetch(`/api/activity-search?q=${encodeURIComponent(q)}`)
-        .then(r => r.json())
-        .then(d => { setResults(Array.isArray(d) ? d : []); setOpen(true); })
-        .catch(() => setResults([]))
-        .finally(() => setLoading(false));
-    }, 300); // debounce so we don't fire a request on every keystroke
-    return () => clearTimeout(handle);
+    setOpen(true);
+    const handle = setTimeout(async () => {
+      try {
+        const response = await fetch('/api/activity-search?q=' + encodeURIComponent(q), {signal: request.signal});
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        if (!request.signal.aborted) setResults(Array.isArray(data) ? data : []);
+      } catch {
+        if (!request.signal.aborted) setError(true);
+      } finally {
+        if (!request.signal.aborted) setLoading(false);
+      }
+    }, 240);
+    return () => { clearTimeout(handle); request.abort(); };
   }, [query]);
 
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [open]);
+
   return (
-    <div className="relative">
+    <div className="relative" ref={box}
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
+      onKeyDown={e => {
+        if (e.key === 'Escape') { input.current?.focus(); setOpen(false); }
+        if (!open || !['ArrowDown','ArrowUp'].includes(e.key)) return;
+        const links = Array.from(box.current?.querySelectorAll<HTMLAnchorElement>('.search-dropdown a') || []);
+        if (!links.length) return;
+        e.preventDefault();
+        const next = links.indexOf(e.target as HTMLAnchorElement) + (e.key === 'ArrowDown' ? 1 : -1);
+        (links[next] || input.current)?.focus();
+      }}>
       <div className="relative">
         <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: "var(--muted)" }} />
         <input
-          value={query}
+          ref={input} aria-controls={open ? "activity-matches" : undefined} autoComplete="off" value={query}
           onChange={e => setQuery(e.target.value)}
-          onFocus={() => results.length > 0 && setOpen(true)}
+          onFocus={() => query.trim().length >= 2 && setOpen(true)}
           aria-label="Search activities" placeholder="Search activities…"
           className="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm outline-none border transition-colors"
           style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--white)" }}
         />
         {query && (
-          <button aria-label="Clear search" onClick={() => { setQuery(""); setResults([]); setOpen(false); }}
+          <button aria-label="Clear search" onClick={() => { input.current?.focus(); setQuery(""); setResults([]); setOpen(false); }}
             className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: "var(--muted)" }}>
             <X size={15} />
           </button>
@@ -581,11 +613,11 @@ function ActivitySearchBar() {
       </div>
 
       {open && (
-        <div className="search-dropdown absolute left-0 right-0 mt-2 rounded-xl border overflow-hidden text-left z-40 max-h-96 overflow-y-auto"
+        <div id="activity-matches" aria-label="Activity results" role="region" className="search-dropdown absolute left-0 right-0 mt-2 rounded-xl border overflow-hidden text-left z-40 max-h-96 overflow-y-auto"
           style={{ background: "var(--bg2)", borderColor: "var(--border)" }}>
           {loading ? (
             <p className="px-4 py-3 text-sm" style={{ color: "var(--muted)" }}>Searching...</p>
-          ) : results.length === 0 ? (
+          ) : error ? (<p className="px-4 py-3 text-sm">Search unavailable. Please try again.</p>) : results.length === 0 ? (
             <p className="px-4 py-3 text-sm" style={{ color: "var(--muted)" }}>No activities found.</p>
           ) : (
             results.map(r => (
@@ -614,6 +646,7 @@ export default function ActivitiesPage() {
   return (
     <div className="programme">
       <section className="programme-hero">
+        <div className="programme-sky" aria-hidden="true"><i/><i/></div>
         <ClubOrbit/>
         <div className="programme-intro">
           <div>Notre Dame Science Club</div>

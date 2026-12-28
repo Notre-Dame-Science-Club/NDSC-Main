@@ -72,13 +72,86 @@
 .nd-orbit img{object-fit:cover}
 .nd-orbit button{display:grid;place-items:center;position:absolute;right:1%;bottom:3%;height:42px;width:42px;border:1px solid var(--nd-line);border-radius:50%;color:var(--white);background:var(--bg2)}
 .nd-orbit button:hover{color:var(--nd-tint);border-color:currentColor}
-.programme-hero{background:radial-gradient(ellipse 55% 96% at 72% 40%,#254f74 0%,transparent 80%),linear-gradient(112deg,#060f21,#102649 65%,#102443);isolation:isolate}
-.programme-hero:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 73% 51%,#bfe1ff29 0 .6px,transparent 1px 30px);mask-image:linear-gradient(105deg,transparent 32%,#111)}
+
 .programme .nd-orbit{position:absolute;right:5%;top:54%;translate:0 -50%;--diameter:min(42vw,66svh,620px)}
 .programme .nd-orbit figure{border-radius:4%;overflow:clip;outline:1px solid #ffffff36;box-shadow:0 12px 30px #0005}
 .programme .nd-orbit button{background:#122542;color:white;border-color:#fff7;cursor:pointer}
 @media(max-width:740px){
   .programme-hero{padding-top:calc(96px + min(78vw,330px));min-height:0}
   .programme .nd-orbit{--diameter:min(78vw,330px);top:81px;right:50%;translate:50% 0}
-  .programme-hero:before{background:repeating-radial-gradient(circle at 50% 240px,#bfe1ff20 0 .6px,transparent 1px 25px);mask-image:linear-gradient(#111,transparent 76%)}
+
+}
+
+/* The hero is a sibling of the sticky type bar. Its dropdown has to escape that layer. */
+.programme-hero {
+  background: linear-gradient(116deg,#060d1a 3%, #0d2039 60%, #111b30);
+  isolation: isolate;
+  overflow: visible;
+}
+.programme-hero:focus-within, .programme-hero:has(.search-dropdown) { z-index: 35 }
+.programme-search .search-dropdown {
+  max-height: min(46dvh,370px);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-color: #7ba6d777!important;
+  background: #0e1c31!important;
+  box-shadow: 0 18px 45px #02091488;
+}
+.programme-search .search-dropdown p { color: #f2f7ff!important }
+.programme-search .search-dropdown p + p { color: #adc6e2!important }
+.programme-search .search-dropdown a:is(:hover,:focus-visible) { background: #203754; outline-offset: -3px }
+.programme-search .search-dropdown .truncate {
+  white-space: normal;
+  text-overflow: initial;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+.programme-sky { position: absolute; inset: 0; overflow: clip; pointer-events: none }
+.programme-sky:before, .programme-sky:after, .programme-sky i {
+  content: ""; position: absolute; inset: -12%; pointer-events: none;
+}
+.programme-sky:before {
+  background: radial-gradient(ellipse 32% 50% at 70% 51%,#2f91ba94,transparent 85%),
+              radial-gradient(ellipse 30% 24% at 85% 66%,#d4895e45,transparent),
+              radial-gradient(ellipse 36% 29% at 46% 0,#21589f59,transparent);
+}
+.programme-sky:after {
+  background: radial-gradient(circle at 15% 43%,#d0f4ffcc 0 .7px,transparent 1.3px) 0 0/119px 163px,
+              radial-gradient(circle at 70% 15%,#f4cebdbb 0 .65px,transparent 1.3px) 0 0/201px 139px,
+              radial-gradient(circle at 64% 62%,#accbfda6 0 .5px,transparent 1px) 0 0/91px 73px;
+  mask-image: linear-gradient(101deg,transparent 5%,#000 63%);
+}
+.programme-sky i {
+  inset: 40% -22% -55% 16%; border: 1px solid #b1e8ff42;
+  border-radius: 50%; rotate: -16deg; box-shadow: 0 -13px 60px #428ae51f;
+}
+.programme-sky i + i { inset: -35% -25% 30% 9%; rotate: 17deg; border-color: #eeceac2a }
+.programme .nd-orbit { z-index: 2; isolation: isolate }
+.orbit-halo { position: absolute; inset: -4%; pointer-events: none; border-radius: 50%;
+  border: 1px solid #aedbff42; box-shadow: inset 0 0 12vw #73beff32, 0 0 60px #81cfff22 }
+.orbit-halo i { position: absolute; inset: 3%; border-radius: 50%; border: 1px dashed #99cefc54 }
+.orbit-halo i:nth-child(2) { inset: 12%; border: 1px solid #c8e6ff40 }
+.orbit-halo i:nth-child(3) { inset: -4%; border-color: transparent #ffcf9d63 transparent #9dd4fb70; border-style: solid }
+.orbit-halo i:before { content: ""; position: absolute; left: 50%; top: -3px; width: 6px; height: 6px; border-radius: 50%;
+  background: #fed3ab; box-shadow: 0 0 16px #ffab64,0 0 4px white }
+.nd-orbit-touch { position: relative }
+.programme .nd-orbit figure { inset: 35% 31%; border-radius: 7px; box-shadow: 0 10px 25px #02091755 }
+.programme .nd-orbit img { object-fit: cover; color: transparent }
+@media (max-width:740px) {
+  .programme-sky:before { background: radial-gradient(ellipse 55% 42% at 50% 36%,#327a9e,transparent) }
+  .programme .nd-orbit { top: 90px }
+  .programme-hero { padding-top: calc(126px + min(78vw,330px)) }
+  .programme-search .search-dropdown { max-height: min(46dvh,300px) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes nd-orbital-turn { to { transform: rotate(360deg) } }
+  @keyframes nd-activity-glow { to { transform: translate(-6%,4%) scale(1.12); opacity: .8 } }
+  @keyframes nd-activity-stars { to { transform: translate(7%, -5%) } }
+  .orbit-halo i { animation: nd-orbital-turn 42s linear infinite }
+  .orbit-halo i:nth-child(2) { animation-duration: 25s; animation-direction: reverse }
+  .orbit-halo i:nth-child(3) { animation-duration: 55s }
+  .programme-sky:before { animation: nd-activity-glow 12s ease-in-out alternate infinite }
+  .programme-sky:after { animation: nd-activity-stars 23s linear alternate infinite }
+  .nd-orbit[data-playing=false] .orbit-halo i, .programme-hero:has([data-playing=false]) .programme-sky:before,
+  .programme-hero:has([data-playing=false]) .programme-sky:after { animation-play-state: paused }
 }
