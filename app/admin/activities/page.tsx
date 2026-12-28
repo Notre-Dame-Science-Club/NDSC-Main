@@ -325,12 +325,13 @@ function VersionForm({ typeId, initial, onSave, onClose }: {
   );
 }
 
-function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: {
+function SessionForm({ types, typeId, versionId, versions, initial, onSave, onClose }: {
+  types: ActivityType[];
   typeId: string;
   versionId?: string | null;
   versions: ActivityVersion[];
   initial?: Partial<ActivitySession>;
-  onSave: () => void;
+  onSave: (savedTypeId: string) => void;
   onClose: () => void;
 }) {
   const [form, setForm] = useState({
@@ -357,6 +358,36 @@ function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: 
     welcome_email_subject: initial?.welcome_email_subject || "",
     welcome_email_body: initial?.welcome_email_body || "",
   });
+  // A session keeps its ID and public slug when it changes type. Versions
+  // belong to a single type, so never offer a previous type's versions.
+  const [destination, setDestination] = useState<{
+    typeId: string; versions: ActivityVersion[]; failed: boolean;
+  } | null>(null);
+  const selectedTypeId = form.activity_type_id;
+  useEffect(() => {
+    if (selectedTypeId === typeId) return;
+    const controller = new AbortController();
+    fetch(`/api/admin/activity-versions?type_id=${encodeURIComponent(selectedTypeId)}`, { signal: controller.signal })
+      .then(async res => {
+        if (!res.ok) throw new Error();
+        const rows = await res.json();
+        if (!Array.isArray(rows)) throw new Error();
+        if (!controller.signal.aborted) {
+          setDestination({ typeId: selectedTypeId, versions: rows, failed: false });
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setDestination({ typeId: selectedTypeId, versions: [], failed: true });
+        }
+      });
+    return () => controller.abort();
+  }, [selectedTypeId, typeId]);
+  const moving = selectedTypeId !== typeId;
+  const availableVersions = !moving ? versions
+    : destination?.typeId === selectedTypeId ? destination.versions : [];
+  const pendingVersions = moving && (!destination || destination.typeId !== selectedTypeId || destination.failed);
+
   const [newEventDate, setNewEventDate] = useState("");
   const [uploading, setUploading] = useState("");
   const [galleryProgress, setGalleryProgress] = useState("");
@@ -432,7 +463,7 @@ function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: 
       });
       const data = await parseApiResponse(res);
       if (!res.ok) throw new Error(data.error);
-      onSave();
+      onSave(selectedTypeId);
     } catch (e: any) { setErr(e.message); }
     setSaving(false);
   };
@@ -444,12 +475,34 @@ function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: 
           value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} />
       </Field>
 
+      {initial?.id && (
+        <Field label="Activity type">
+          <select aria-label="Activity type" className={inputCls} style={inputStyle}
+            value={selectedTypeId} disabled={saving || !!uploading}
+            onChange={e => {
+              const nextType = e.target.value;
+              setDestination(null);
+              setForm(p => ({
+                ...p, activity_type_id: nextType,
+                activity_version_id: nextType === typeId ? initial.activity_version_id || "" : "",
+              }));
+            }}>
+            {types.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+          {moving && <p className="text-xs mt-2" role="status" style={{ color: pendingVersions && destination?.failed ? S.danger : S.muted }}>
+            {pendingVersions
+              ? destination?.failed ? "Could not load versions. Select the original type and try again." : "Loading versions…"
+              : "Saving moves this session and its gallery to the new type. Its link stays the same."}
+          </p>}
+        </Field>
+      )}
+
       <Field label="Version (optional — leave blank if no version)">
-        <select className={inputCls} style={inputStyle}
+        <select className={inputCls} style={inputStyle} disabled={pendingVersions}
           value={form.activity_version_id}
           onChange={e => setForm(p => ({ ...p, activity_version_id: e.target.value }))}>
           <option value="">— No version (direct session) —</option>
-          {versions.map(v => (
+          {availableVersions.map(v => (
             <option key={v.id} value={v.id}>
               v{v.version_number} — {v.version_label || `Version ${v.version_number}`}
             </option>
@@ -669,7 +722,7 @@ function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: 
       <div className="flex gap-3 justify-end">
         <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm"
           style={{ background: S.background, border: `1px solid ${S.border}`, color: S.muted }}>Cancel</button>
-        <button onClick={handleSave} disabled={saving || !!uploading}
+        <button onClick={handleSave} disabled={saving || !!uploading || pendingVersions}
           className="px-4 py-2 rounded-lg text-sm font-medium"
           style={{ background: S.accent, color: "#fff" }}>
           <Check aria-hidden="true" size={16} />{saving ? "Saving…" : "Save Session"}
@@ -893,11 +946,17 @@ export default function ActivitiesAdminPage() {
       )}
       {modal === "session" && selType && (
         <SessionForm
+          types={types}
           typeId={selType.id}
           versionId={selVersion?.id || null}
           versions={versions}
           initial={editing}
-          onSave={() => { setModal(null); loadSessions(selType.id); }}
+          onSave={savedTypeId => {
+            setModal(null);
+            const target = types.find(t => t.id === savedTypeId);
+            if (target && target.id !== selType.id) selectType(target);
+            else loadSessions(selType.id);
+          }}
           onClose={() => setModal(null)} />
       )}
     </div>
