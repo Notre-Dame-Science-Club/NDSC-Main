@@ -66,9 +66,9 @@ export default function Footer() {
             <div className="signature-seal">
               <svg aria-hidden="true" viewBox="0 0 240 164" fill="none">
                 {[0,60,120].map(angle=><ellipse key={angle} cx="120" cy="82" rx="95" ry="33" transform={"rotate("+angle+" 120 82)"} stroke="currentColor"/>)}
-                <circle fill="#ffc08b" cx="215" cy="82" r="3.4"/>
+                <circle fill="#ff8578" cx="215" cy="82" r="3.4"/>
                 <circle fill="#82d6ff" cx="73" cy="164" r="2.5"/>
-                <circle fill="#fff5cd" cx="73" cy="0" r="2.5"/>
+                <circle fill="#d4efff" cx="73" cy="0" r="2.5"/>
               </svg>
               <Image src="/images/cropped-logo.png" width={210} height={210} alt="NDSC"/>
             </div>

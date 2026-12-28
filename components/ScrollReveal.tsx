@@ -9,14 +9,14 @@ const legacy = ".reveal, .reveal-mask, .reveal-stagger";
 const owned = ".tidal, .nd-interviews, .press-exhibit, .press-heading, .campus-scroll, .programme-item, .ledger-intro, .division-list, .nd-orbit, .reveal-stagger, dialog, [role=dialog], [aria-hidden=true], [contenteditable=true], .react-flow, .katex, .fixed, .sticky, [data-motion=off]";
 const groups = [
   ["title", "h1, h2"],
-  ["line", ".ledger-kicker, .member-kicker, .press-stamp, .nd-workline, .section-label, .programme-intro>div:first-child, .signature-directory nav h3"],
-  ["frame", ".era-print, .press-shelf .press-print, .press-stage>button:not(.press-pin), .session-detail .rounded-2xl>img, .exec-grid>*, .olympiad-entry, .signature-seal img"],
+  ["line", ".ledger-kicker, .member-kicker, .press-stamp, .nd-workline, .section-label, .programme-intro>div:first-child"],
+  ["frame", ".era-print, .press-shelf .press-print, .press-stage>button:not(.press-pin), .session-detail .rounded-2xl>img, .exec-grid>*, .olympiad-entry"],
   ["card", ".member-grid article, .member-process li, .member-wing, .ledger-stats>*, .era-steps>*, .nd-admin-directory>a, .grid>.rounded-2xl, .grid>.rounded-xl, .card-hover, .card-lift, .glow-card"],
-  ["text", "h3, h4, p, .ledger-sign, .ledger-link, .press-all, .press-tools, .member-actions, .lab-register>a, .member-orbit, .press-index a, .era-options button, .directory-switch button, .exec-years, .programme-nav button, .signature-core strong, .signature-directory li, .signature-colophon, .foot-motto"],
+  ["text", "h3, h4, p, .ledger-sign, .ledger-link, .press-all, .press-tools, .member-actions, .lab-register>a, .member-orbit, .press-index a, .era-options button, .directory-switch button, .exec-years, .programme-nav button"],
   ["panel", "fieldset, legend, form>div, form>section, .rounded-2xl.border, .rounded-xl.border, .nd-member-head, .nd-admin-link, .nd-admin-title, [role=tablist], [role=tabpanel], table thead, [role=status], [role=alert], .press-status"]
 ] as const;
 const select=groups.map(([,selector])=>selector).join(", ");
-const nested=".member-grid article, .member-process li, .member-wing, .olympiad-entry, .ledger-stats>*, .era-steps>*, .exec-grid>*, .ledger-goals li, .nd-admin-directory>a, .signature-colophon, .signature-directory li, .press-tools";
+const nested=".member-grid article, .member-process li, .member-wing, .olympiad-entry, .ledger-stats>*, .era-steps>*, .exec-grid>*, .ledger-goals li, .nd-admin-directory>a, .press-tools";
 const quietRoutes=/^\/(admin|dashboard|organizer|login|auth|register|reset-password|forgot-password|survey|certificate|delete-account)(\/|$)|\/relay-exam(\/|$)/;
 
 function entrance(kind:string, side:number, quiet:boolean, narrow:boolean):Keyframe[] {
@@ -57,7 +57,6 @@ export default function ScrollReveal(){
     const reduce=matchMedia("(prefers-reduced-motion: reduce)");
     const narrow=matchMedia("(max-width: 720px)");
     const main=document.getElementById("main-content");
-    const footer=document.getElementById("ch-footer");
     const calm=quietRoutes.test(path);
     const motions=new Map<Element,Animation>();
     const kinds=new WeakMap<Element,string>();
@@ -81,7 +80,7 @@ export default function ScrollReveal(){
         if(seen.has(target) || !target.isConnected || target.matches(":focus-within"))continue;
         seen.add(target);
         if(reduce.matches || !target.animate || (path==="/" && main?.firstElementChild?.classList.contains("still")))continue;
-        const quiet=(calm && !footer?.contains(target)) || Boolean(target.closest("form, [role=tabpanel]"));
+        const quiet=calm || Boolean(target.closest("form, [role=tabpanel]"));
         const side=box.left+box.width/2 > innerWidth/2+15 ? 1 : -1;
         const idx=target.matches(":nth-child(4n+1)")?0:target.matches(":nth-child(4n+2)")?1:target.matches(":nth-child(4n+3)")?2:3;
         const stagger=kind==="card" || kind==="frame" || target.matches("li,button,.press-index a,.nd-admin-link");
@@ -118,7 +117,7 @@ export default function ScrollReveal(){
       if(root.matches(select))register(root);
       root.querySelectorAll(select).forEach(register);
     }
-    const roots=[main,footer].filter((node):node is HTMLElement=>!!node);
+    const roots=main?[main]:[];
     const updates=new MutationObserver(changes=>{
       for(const change of changes){
         if(change.target instanceof Element && change.target.closest(".tidal, .react-flow, .katex, dialog"))continue;
