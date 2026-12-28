@@ -78,6 +78,17 @@ export default async function SessionDetailPage({
 
   const ytId = getYoutubeId(session.youtube_url)
 
+  const recording = ytId && (
+    <div className="rounded-2xl overflow-hidden mb-8 border" style={{ borderColor: 'var(--border)' }}>
+      <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
+        <iframe loading="lazy" src={`https://www.youtube.com/embed/${ytId}`} title={session.title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 'none' }} />
+      </div>
+    </div>
+  )
+
   const { data: updates } = await supabaseAdmin
     .from('activity_updates')
     .select('id, title, body, link_url, created_at')
@@ -128,18 +139,9 @@ export default async function SessionDetailPage({
 
       <div className="max-w-4xl mx-auto px-4 pb-20">
 
-        {ytId && (
-          <div className="rounded-2xl overflow-hidden mb-8 border" style={{ borderColor: 'var(--border)' }}>
-            <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
-              <iframe src={`https://www.youtube.com/embed/${ytId}`} title={session.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 'none' }} />
-            </div>
-          </div>
-        )}
+        {!session.cover_image_url && recording}
 
-        {!ytId && session.cover_image_url && (
+        {session.cover_image_url && (
           <div className="rounded-2xl overflow-hidden mb-8 border" style={{ borderColor: 'var(--border)' }}>
             <img src={session.cover_image_url} alt={session.title}
               style={session.image_display_mode === 'native'
@@ -223,6 +225,8 @@ export default async function SessionDetailPage({
               dangerouslySetInnerHTML={{ __html: renderMarkdown(session.description) }} />
           </div>
         )}
+
+        {session.cover_image_url && recording}
 
         {updates && updates.length > 0 && (
           <div className="rounded-2xl border p-6 mb-8"

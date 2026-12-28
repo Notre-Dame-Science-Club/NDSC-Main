@@ -178,7 +178,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <Link href="/admin">NDSC</Link>
           <span aria-hidden="true">/</span>
           <strong>{activeTitle}</strong>
-          <Link href="/" target="_blank" rel="noopener noreferrer">View site <span aria-hidden="true">&nearr;</span></Link>
+          <Link href="/" target="_blank" rel="noopener noreferrer">View site <span aria-hidden="true">↗</span></Link>
         </div>
         {children}
       </div>

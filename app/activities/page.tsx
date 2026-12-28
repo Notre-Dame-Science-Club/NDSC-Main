@@ -77,7 +77,8 @@ function SessionCard({ s, isMember, regsLoading, getRegistrationForSession, vers
 }) {
   const router = useRouter();
   const ytId = getYoutubeId(s.youtube_url);
-  const thumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : s.cover_image_url;
+  const preview = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "";
+  const thumb = s.cover_image_url || preview;
   const registrationTurnedOn = s.is_upcoming && s.registration_enabled;
   // The Form Builder graph is the only registration system now (same one
   // the event detail page checks). A session can have registration
@@ -133,7 +134,8 @@ function SessionCard({ s, isMember, regsLoading, getRegistrationForSession, vers
       className="programme-item group flex flex-col rounded-2xl border overflow-hidden cursor-pointer"
       style={{ borderColor: "var(--border)", background: "var(--card)" }}>
       <div className="programme-frame">
-        {thumb ? <img src={thumb} alt={s.title} loading="lazy" decoding="async"/> :
+        {thumb ? <img src={thumb} alt={s.title} loading="lazy" decoding="async"
+          onError={event => { if (preview && event.currentTarget.src !== preview) event.currentTarget.src = preview; }} /> :
           <div className="programme-placeholder"><ImageIcon size={46}/></div>}
       </div>
       <div className="programme-badges">
