@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { X, Pencil, Trash2, FileText, Images, CalendarClock, ClipboardCheck, Play } from "lucide-react";
+import { X, Plus, Check, ArrowUpRight, Pencil, Trash2, FileText, Images, CalendarClock, ClipboardCheck, Play } from "lucide-react";
 import { ActivityIcon, ACTIVITY_ICON_OPTIONS } from "@/lib/activityIcons";
 import "./activities.css";
 import { normalizeUploadUrl } from "@/lib/uploadUrl";
@@ -235,8 +235,8 @@ function TypeForm({ initial, onSave, onClose }: {
           style={{ background: S.background, border: `1px solid ${S.border}`, color: S.muted }}>Cancel</button>
         <button onClick={handleSave} disabled={saving}
           className="px-4 py-2 rounded-lg text-sm font-medium"
-          style={{ background: S.accent, color: "#000" }}>
-          {saving ? "Saving…" : "Save"}
+          style={{ background: S.accent, color: "#fff" }}>
+          <Check aria-hidden="true" size={16} />{saving ? "Saving…" : "Save"}
         </button>
       </div>
     </Modal>
@@ -317,8 +317,8 @@ function VersionForm({ typeId, initial, onSave, onClose }: {
           style={{ background: S.background, border: `1px solid ${S.border}`, color: S.muted }}>Cancel</button>
         <button onClick={handleSave} disabled={saving}
           className="px-4 py-2 rounded-lg text-sm font-medium"
-          style={{ background: S.accent, color: "#000" }}>
-          {saving ? "Saving…" : "Save"}
+          style={{ background: S.accent, color: "#fff" }}>
+          <Check aria-hidden="true" size={16} />{saving ? "Saving…" : "Save"}
         </button>
       </div>
     </Modal>
@@ -477,7 +477,7 @@ function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: 
               setForm(p => ({ ...p, event_dates: [...p.event_dates, newEventDate].sort() }));
               setNewEventDate("");
             }
-          }} className="px-3 py-1.5 rounded text-xs font-semibold" style={{ background: S.accent, color: "#000" }}>
+          }} className="px-3 py-1.5 rounded text-xs font-semibold" style={{ background: S.accent, color: "#fff" }}>
             + Add day
           </button>
         </div>
@@ -671,8 +671,8 @@ function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: 
           style={{ background: S.background, border: `1px solid ${S.border}`, color: S.muted }}>Cancel</button>
         <button onClick={handleSave} disabled={saving || !!uploading}
           className="px-4 py-2 rounded-lg text-sm font-medium"
-          style={{ background: S.accent, color: "#000" }}>
-          {saving ? "Saving…" : "Save Session"}
+          style={{ background: S.accent, color: "#fff" }}>
+          <Check aria-hidden="true" size={16} />{saving ? "Saving…" : "Save Session"}
         </button>
       </div>
     </Modal>
@@ -733,11 +733,6 @@ export default function ActivitiesAdminPage() {
     reload();
   };
 
-  const btnPrimary = { background: S.accent, color: "#000", padding: "6px 14px",
-    borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer" };
-  const btnGhost = { background: "transparent", border: `1px solid ${S.border}`,
-    color: S.muted, padding: "5px 12px", borderRadius: 8, fontSize: 12, cursor: "pointer" };
-
   return (
     <div className="activity-admin" style={{ color: S.text }}>
       <div className="flex items-center justify-between mb-6">
@@ -754,7 +749,7 @@ export default function ActivitiesAdminPage() {
         <div className="rounded-xl p-4" style={{ background: S.card, border: `1px solid ${S.border}` }}>
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-sm" style={{ color: S.text }}>Activity Types</h2>
-            <button style={btnPrimary} onClick={() => { setEditing(null); setModal("type"); }}>+ New</button>
+            <button className="desk-primary" onClick={() => { setEditing(null); setModal("type"); }}><Plus aria-hidden="true" size={16} strokeWidth={2.3} /><span>New</span></button>
           </div>
           <div className="space-y-2">
             {types.map(t => (
@@ -769,8 +764,8 @@ export default function ActivitiesAdminPage() {
                   <p className="text-xs truncate" style={{ color: S.muted }}>/{t.slug}</p>
                 </div>
                 <div className="flex gap-1">
-                  <button aria-label={"Edit " + t.name} style={btnGhost} onClick={e => { e.stopPropagation(); setEditing(t); setModal("type"); }}><Pencil size={14} /></button>
-                  <button aria-label={"Delete " + t.name} style={{ ...btnGhost, color: S.danger }}
+                  <button aria-label={"Edit " + t.name} onClick={e => { e.stopPropagation(); setEditing(t); setModal("type"); }}><Pencil size={14} /></button>
+                  <button aria-label={"Delete " + t.name}
                     onClick={e => { e.stopPropagation(); del("/api/admin/activity-types", t.id, loadTypes); }}><Trash2 size={14} /></button>
                 </div>
               </div>
@@ -786,7 +781,7 @@ export default function ActivitiesAdminPage() {
               {selType ? `${selType.name} — Versions` : "Versions"}
             </h2>
             {selType && (
-              <button style={btnPrimary} onClick={() => { setEditing(null); setModal("version"); }}>+ New</button>
+              <button className="desk-primary" onClick={() => { setEditing(null); setModal("version"); }}><Plus aria-hidden="true" size={16} strokeWidth={2.3} /><span>New</span></button>
             )}
           </div>
           {!selType && <p className="text-xs py-4 text-center" style={{ color: S.muted }}>← Select a type</p>}
@@ -808,8 +803,8 @@ export default function ActivitiesAdminPage() {
                   </p>
                 </div>
                 <div className="flex gap-1">
-                  <button aria-label={"Edit " + v.version_label} style={btnGhost} onClick={e => { e.stopPropagation(); setEditing(v); setModal("version"); }}><Pencil size={14} /></button>
-                  <button aria-label={"Delete " + v.version_label} style={{ ...btnGhost, color: S.danger }}
+                  <button aria-label={"Edit " + v.version_label} onClick={e => { e.stopPropagation(); setEditing(v); setModal("version"); }}><Pencil size={14} /></button>
+                  <button aria-label={"Delete " + v.version_label}
                     onClick={e => { e.stopPropagation(); del("/api/admin/activity-versions", v.id, () => selType && loadVersions(selType.id)); }}><Trash2 size={14} /></button>
                 </div>
               </div>
@@ -827,7 +822,7 @@ export default function ActivitiesAdminPage() {
               {selType ? `${selType.name} — Sessions` : "Sessions"}
             </h2>
             {selType && (
-              <button style={btnPrimary} onClick={() => { setEditing(null); setModal("session"); }}>+ New</button>
+              <button className="desk-primary" onClick={() => { setEditing(null); setModal("session"); }}><Plus aria-hidden="true" size={16} strokeWidth={2.3} /><span>New</span></button>
             )}
           </div>
           {!selType && <p className="text-xs py-4 text-center" style={{ color: S.muted }}>← Select a type</p>}
@@ -864,13 +859,13 @@ export default function ActivitiesAdminPage() {
                       )}
                     </div>
                     <a href={`/admin/activity-registration/${s.id}`}
-                      className="inline-block text-xs mt-1.5 underline" style={{ color: S.accent }}>
-                      Manage →
+                      className="mt-2" style={{ color: S.accent }}>
+                      Manage<ArrowUpRight size={14} aria-hidden="true" />
                     </a>
                   </div>
                   <div className="flex gap-1">
-                    <button aria-label={"Edit " + s.title} style={btnGhost} onClick={() => { setEditing(s); setModal("session"); }}><Pencil size={14} /></button>
-                    <button aria-label={"Delete " + s.title} style={{ ...btnGhost, color: S.danger }}
+                    <button aria-label={"Edit " + s.title} onClick={() => { setEditing(s); setModal("session"); }}><Pencil size={14} /></button>
+                    <button aria-label={"Delete " + s.title}
                       onClick={() => del("/api/admin/activity-sessions", s.id, () => selType && loadSessions(selType.id))}><Trash2 size={14} /></button>
                   </div>
                 </div>
