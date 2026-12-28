@@ -17,6 +17,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { takeDestination } from '@/lib/authConfig'
 import { supabase } from '@/lib/supabase'
 
 export default function AuthCallbackPage() {
@@ -32,33 +33,18 @@ export default function AuthCallbackPage() {
     const finish = async () => {
       const params = new URLSearchParams(window.location.search)
 
-      // The provider can bounce us back with an explicit error (user denied
-      // consent, or the provider isn't enabled in this Supabase project).
-      const oauthError = params.get('error')
-      if (oauthError) {
-        setError(decodeURIComponent(params.get('error_description') || oauthError))
-        setTimeout(() => router.replace('/login'), 2500)
+      if(params.get('error')){
+        setError('Sign-in was cancelled or declined. You can try again or use your email.')
+        setTimeout(()=>router.replace('/login'),3000)
         return
       }
 
       try {
-        const code = params.get('code')
-        if (code) {
-          const auth = supabase.auth as unknown as {
-            exchangeCodeForSession?: (code: string) => Promise<{ error: { message: string } | null }>
-          }
-          if (typeof auth.exchangeCodeForSession !== 'function') {
-            throw new Error('OAuth sign-in is not available in this environment.')
-          }
-          const { error: exchangeError } = await auth.exchangeCodeForSession(code)
-          if (exchangeError) throw exchangeError
-        } else if (window.location.hash.startsWith('#access_token=')) {
-          // Implicit-grant fallback — the session arrived in the URL hash.
-          await supabase.auth.getSession()
-        } else {
-          throw new Error('Missing sign-in code. Please try again.')
-        }
-
+        const code=params.get('code')
+        if(!code)throw new Error('Missing sign-in code. Please try again.')
+        const {error:exchangeError}=await supabase.auth.exchangeCodeForSession(code)
+        if(exchangeError)throw exchangeError
+        history.replaceState(history.state,'',location.pathname)
         const { data: { user }, error: userError } = await supabase.auth.getUser()
         if (userError || !user) throw new Error('Could not verify your session. Please try again.')
 
@@ -68,13 +54,14 @@ export default function AuthCallbackPage() {
         // The /register/complete page collects the remaining NDSC fields
         // (college roll, batch, …). Reading `members` here mirrors what the
         // dashboard already does with the same client + RLS.
-        const { data: member } = await supabase
+        const { data: member, error: profileError } = await supabase
           .from('users')
           .select('id')
           .eq('id', user.id)
           .maybeSingle()
 
-        router.replace(member ? '/dashboard' : '/register/complete')
+        if(profileError)throw new Error('Could not verify your profile. Please try again.')
+        router.replace(member ? takeDestination() : '/register/complete')
       } catch (e: any) {
         setError(e?.message || 'Sign-in failed. Please try again.')
         setTimeout(() => router.replace('/login'), 2500)

@@ -3,7 +3,9 @@ import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
-import Image from 'next/image'
+import AccountFrame from '@/components/auth/AccountFrame'
+import OAuthButton from '@/components/auth/OAuthButton'
+import { destination } from '@/lib/authConfig'
 import { Eye, EyeOff, Loader2, LogIn } from 'lucide-react'
 import Input from '@/components/ui/Input'
 
@@ -49,8 +51,7 @@ function LoginPageInner() {
 
       // Only ever redirect to a same-site path (never an absolute/external
       // URL) so this query param can't be turned into an open redirect.
-      const safeRedirect = redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/dashboard'
-      router.push(safeRedirect)
+      router.push(destination(redirect))
       router.refresh()
     } catch {
       setLoading(false)
@@ -72,29 +73,8 @@ function LoginPageInner() {
   )
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12" style={{ background: 'var(--bg)' }}>
-      <div className="fixed inset-0 grid-bg opacity-30 pointer-events-none" />
-      <div className="fixed inset-0 pointer-events-none"
-        style={{ backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(var(--blue-rgb), 0.06) 0%, transparent 55%)' }} />
-
-      <div className="relative w-full max-w-md mx-4">
-        <div className="absolute -inset-1 rounded-2xl opacity-25 blur-xl"
-          style={{ background: 'radial-gradient(circle, var(--blue) 0%, transparent 70%)' }} />
-
-        <div className="relative rounded-2xl p-8 border"
-          style={{ background: 'var(--bg2)', borderColor: 'var(--border)' }}>
-
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 relative overflow-hidden"
-              style={{ background: 'rgba(var(--blue-rgb), 0.1)', border: '1px solid rgba(var(--blue-rgb), 0.3)' }}>
-              <Image src="/images/cropped-logo.png" alt="NDSC" width={34} height={34} className="object-contain" priority />
-            </div>
-            <h1 className="text-2xl font-black mb-1.5" style={{ fontFamily: 'var(--font-heading)', color: 'var(--white)' }}>
-              Welcome back
-            </h1>
-            <p className="text-sm" style={{ color: 'var(--muted)' }}>Sign in to your NDSC website account</p>
-          </div>
-
+    <AccountFrame mode="login">
+          <OAuthButton redirect={redirect}/>
           {error && (
             <div role="alert" className="px-4 py-3 rounded-lg mb-5 text-sm border"
               style={{ background: 'rgba(255,50,50,0.08)', borderColor: 'rgba(var(--danger-rgb), 0.3)', color: 'var(--danger-soft)' }}>
@@ -170,8 +150,6 @@ function LoginPageInner() {
               </span>
             </div>
           </form>
-        </div>
-      </div>
-    </div>
+    </AccountFrame>
   )
 }

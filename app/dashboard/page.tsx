@@ -68,11 +68,15 @@ export default function DashboardPage() {
       setAuthChecked(true)
 
       // Load member profile
-      const { data: m } = await supabase
+      const { data: m, error: profileError } = await supabase
         .from('users')
         .select('*')
         .eq('id', user.id)
-        .single()
+        .maybeSingle()
+      if(!m && !profileError && user.app_metadata?.provider==='google'){
+        router.replace('/register/complete')
+        return
+      }
 
       // Previously this signed out and blocked anyone with is_verified
       // === false, since a slip was mandatory at registration and

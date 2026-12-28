@@ -15,6 +15,8 @@
 
 import { NextRequest } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
+import { EDUCATION_LEVELS } from '@/lib/api/registerValidation'
+import { isNDCName } from '@/lib/college'
 import { validateCollegeRoll } from '@/lib/validation'
 import { apiError, apiOk } from '@/lib/api/response'
 import { getBearerFromAuthHeader } from '@/lib/localAuth'
@@ -36,18 +38,27 @@ export async function POST(req: NextRequest) {
 
     // ── Parse and validate body ───────────────────────────────────────
     const body = await req.json()
-    const full_name = (body.full_name || '').trim()
-    const phone = (body.phone || '').trim() || null
-    const ndsc_id = (body.ndsc_id || '').trim() || null
-    const college_roll = (body.college_roll || '').trim()
-    const batch = (body.batch || '').trim() || null
-    const payment_slip_url = body.payment_slip_url || null
+    if(!userEmail || !authUser.user.email_confirmed_at)return apiError('Please verify your sign-in email.',403)
+    const text=(v:unknown)=>typeof v==='string'?v.trim():''
+    const full_name=text(body.full_name)
+    const institution=text(body.institution)
+    const education_level=text(body.education_level)
+    const phone=text(body.phone).replace(/[\s-]/g,'')
+    if(!institution || institution.length>200 || full_name.length>150) return apiError('Enter your name and institution.',400)
+    if(!(EDUCATION_LEVELS as readonly string[]).includes(education_level))return apiError('Select your education level.',400)
+    if(!/^(\+?88)?01[3-9]\d{8}$/.test(phone))return apiError('Enter a valid phone number.',400)
+    const ndc=isNDCName(institution)
+    const ndsc_id=ndc?text(body.ndsc_id)||null:null
+    const college_roll=ndc?text(body.college_roll):null
+    const batch=ndc?text(body.batch)||null:null
+    const payment_slip_url=ndc?text(body.payment_slip_url)||null:null
+    if(payment_slip_url && !/^https:\/\/uploads\.ndscbd\.net\//.test(payment_slip_url))return apiError('Please upload your membership slip again.',400)
 
     if (!full_name) {
       return apiError('Full name is required.', 400)
     }
 
-    const rollError = validateCollegeRoll('Notre Dame College', college_roll)
+    const rollError = ndc ? validateCollegeRoll(institution, college_roll) : null
     if (rollError) {
       return apiError(rollError, 400)
     }
@@ -81,16 +92,8 @@ export async function POST(req: NextRequest) {
         batch,
         payment_slip_url,
         is_verified: false,
-        // This flow only ever validates the roll as an NDC roll (see
-        // validateCollegeRoll('Notre Dame College', ...) above) — it never
-        // asked for an institution, so `institution` was left null for
-        // every OAuth signup. That silently broke isNDCStudent() (and
-        // anything built on it, e.g. the olympiad eligibility check and
-        // club membership applications) for genuine NDC students who
-        // signed up with Google: their account looked "not NDC" simply
-        // because the field was empty. Since this route only ever creates
-        // NDC members, set it explicitly here.
-        institution: 'Notre Dame College',
+        institution,
+        education_level,
       })
       .select('id')
       .single()
@@ -111,6 +114,7 @@ export async function POST(req: NextRequest) {
 
     // A membership-form photo was attached at sign-up -> open a pending application
     // (the DB marks the account `pending`; admin approval adds them to `members`).
+    let applicationSaved=false
     if (payment_slip_url) {
       const { error: applyError } = await supabaseAdmin
         .from('membership_applications')
@@ -121,6 +125,7 @@ export async function POST(req: NextRequest) {
           payment_slip_url,
           status: 'pending',
         })
+      applicationSaved=!applyError
       if (applyError) {
         process.stderr.write(`[oauth/complete] application insert failed: ${applyError.message}\n`)
       }
@@ -131,7 +136,8 @@ export async function POST(req: NextRequest) {
     return apiOk({
       success: true,
       member_id: created.id,
-      message: payment_slip_url
+      applicationSaved,
+      message: applicationSaved
         ? 'Welcome to NDSC! Your membership application will be reviewed by an admin shortly.'
         : 'Welcome to NDSC! Your account is ready.',
     })

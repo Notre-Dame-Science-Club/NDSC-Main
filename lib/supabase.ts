@@ -321,6 +321,7 @@ function getSupabase(): SupabaseClient {
     // all; the shim below owns it exclusively.
     _supabase = createClient(url, anon, {
       auth: {
+        flowType: 'pkce',
         persistSession: isBrowser && !IS_LOCAL,
         autoRefreshToken: isBrowser && !IS_LOCAL,
         detectSessionInUrl: false,

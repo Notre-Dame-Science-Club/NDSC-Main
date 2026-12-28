@@ -12,9 +12,12 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
+import AccountFrame from '@/components/auth/AccountFrame'
+import { isNDCName } from '@/lib/college'
+import { EDUCATION_LEVELS } from '@/lib/api/registerValidation'
+import { takeDestination } from '@/lib/authConfig'
 import { supabase } from '@/lib/supabase'
-import { Upload, CheckCircle, UserPlus } from 'lucide-react'
+import { Upload, CheckCircle } from 'lucide-react'
 
 const MAX_SLIP_MB = 10
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
@@ -26,12 +29,16 @@ export default function CompleteRegistrationPage() {
 
   const [form, setForm] = useState({
     full_name: '',
+    institution: '',
+    education_level: '',
     college_roll: '',
     batch: '',
     phone: '',
     ndsc_id: '',
   })
 
+  const ndc=isNDCName(form.institution)
+  const [result,setResult]=useState('')
   const [slipFile, setSlipFile] = useState<File | null>(null)
   const [slipError, setSlipError] = useState('')
   const [uploadProgress, setUploadProgress] = useState(0)
@@ -56,7 +63,7 @@ export default function CompleteRegistrationPage() {
       if (cancelled) return
       if (member) {
         // Already a member — nothing to complete.
-        router.replace('/dashboard')
+        router.replace(takeDestination())
         return
       }
       // Pre-fill the name from the provider's user_metadata.
@@ -111,14 +118,16 @@ export default function CompleteRegistrationPage() {
 
   const submit = async () => {
     if (!form.full_name.trim()) return setError('Full name is required.')
-    if (!ROLL_RE.test(form.college_roll)) {
+    if (!form.institution.trim() || !form.education_level) return setError('Select your education level and enter your institution.')
+    if (!/^(\+?88)?01[3-9]\d{8}$/.test(form.phone.replace(/[\s-]/g,''))) return setError('Enter a valid phone number.')
+    if (ndc && !ROLL_RE.test(form.college_roll.trim())) {
       return setError('Notre Dame College roll numbers are exactly 8 digits.')
     }
     setLoading(true)
     setError('')
     setUploadProgress(0)
     try {
-      const payment_slip_url = slipFile ? await uploadSlip(slipFile) : undefined
+      const payment_slip_url = ndc && slipFile ? await uploadSlip(slipFile) : undefined
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) throw new Error('Your session has expired. Please sign in again.')
       const res = await fetch('/api/auth/oauth/complete', {
@@ -128,6 +137,7 @@ export default function CompleteRegistrationPage() {
       })
       const data = await res.json()
       if (!res.ok) { setError(data.error); setLoading(false); return }
+      setResult(data.applicationSaved ? 'Your membership application is awaiting review.' : payment_slip_url ? 'Your account was created. Please resubmit your membership application from the dashboard.' : 'Your website account is ready.')
       setSuccess(true)
     } catch (e: any) {
       setError(e.message || 'Something went wrong. Please try again.')
@@ -164,10 +174,9 @@ export default function CompleteRegistrationPage() {
               All set!
             </h2>
             <p className="text-sm mb-6" style={{ color: 'var(--muted)' }}>
-              Your membership has been saved. You can upload your membership slip from the dashboard —
-              an admin will review it and approve your account.
+              {result}
             </p>
-            <button onClick={() => router.push('/dashboard')}
+            <button onClick={() => router.push(takeDestination())}
               className="px-6 py-2.5 rounded-lg font-semibold text-sm text-black transition-all"
               style={{ background: 'var(--blue)', fontFamily: 'inherit' }}>
               Go to Dashboard
@@ -179,35 +188,16 @@ export default function CompleteRegistrationPage() {
   }
 
   const fields = [
-    { name: 'college_roll', label: 'College Roll Number (8 digits)', placeholder: 'e.g. 24010123', type: 'text', required: true },
-    { name: 'batch', label: 'Batch', placeholder: 'e.g. 2024', type: 'text' },
-    { name: 'phone', label: 'Phone Number', placeholder: '01XXXXXXXXX', type: 'text' },
-    { name: 'ndsc_id', label: 'NDSC ID (if known)', placeholder: 'NDSC-XXXX', type: 'text' },
+    { name: 'phone', label: 'Phone number', placeholder: '01XXXXXXXXX', type: 'tel', required:true },
+    ...(ndc ? [
+      { name:'college_roll',label:'College roll (8 digits)',placeholder:'e.g. 24010123',type:'text',required:true },
+      { name:'batch',label:'Batch',placeholder:'e.g. 2027',type:'text',required:false },
+      { name:'ndsc_id',label:'NDSC ID (if known)',placeholder:'NDSC-XXXX',type:'text',required:false }
+    ] : [])
   ]
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12" style={{ background: 'var(--bg)' }}>
-      <div className="fixed inset-0 grid-bg opacity-30 pointer-events-none" />
-
-      <div className="relative w-full max-w-md mx-4">
-        <div className="absolute -inset-1 rounded-2xl opacity-25 blur-xl"
-          style={{ background: 'radial-gradient(circle, var(--blue) 0%, transparent 70%)' }} />
-
-        <div className="relative rounded-2xl p-8 border" style={{ background: 'var(--bg2)', borderColor: 'var(--border)' }}>
-
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full mb-4"
-              style={{ background: 'rgba(var(--blue-rgb), 0.1)', border: '1px solid rgba(var(--blue-rgb), 0.3)' }}>
-              <UserPlus size={22} style={{ color: 'var(--blue)' }} />
-            </div>
-            <h1 className="text-xl font-bold mb-1" style={{ fontFamily: 'inherit', color: 'var(--blue)' }}>
-              Complete Your Membership
-            </h1>
-            <p className="text-sm" style={{ color: 'var(--muted)' }}>
-              Your Google account is verified. Just a few more details to join NDSC.
-            </p>
-          </div>
-
+    <AccountFrame mode="complete">
           {error && (
             <div className="px-4 py-3 rounded-lg mb-5 text-sm border"
               style={{ background: 'rgba(255,50,50,0.08)', borderColor: 'rgba(var(--danger-rgb), 0.3)', color: 'var(--danger-soft)' }}>
@@ -217,11 +207,11 @@ export default function CompleteRegistrationPage() {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium mb-1.5 uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
+              <label htmlFor="full_name" className="block text-xs font-medium mb-1.5 uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
                 Full Name <span style={{ color: 'var(--blue)' }}>*</span>
               </label>
               <input
-                name="full_name" type="text" value={form.full_name} onChange={handle}
+                id="full_name" name="full_name" type="text" value={form.full_name} onChange={handle}
                 placeholder="Your full name"
                 className="w-full rounded-lg px-3 py-2.5 text-sm outline-none transition-all"
                 style={inputStyle}
@@ -230,13 +220,24 @@ export default function CompleteRegistrationPage() {
               />
             </div>
 
+            <div>
+              <label htmlFor="institution">Institution</label>
+              <input id="institution" required name="institution" autoComplete="organization" value={form.institution} onChange={handle} placeholder="School, college or university" />
+            </div>
+            <div>
+              <label htmlFor="level">Education level</label>
+              <select id="level" value={form.education_level} required onChange={e=>setForm({...form,education_level:e.target.value})}>
+                <option value="">Choose your level</option>
+                {EDUCATION_LEVELS.map(level=><option key={level}>{level}</option>)}
+              </select>
+            </div>
             {fields.map(f => (
               <div key={f.name}>
-                <label className="block text-xs font-medium mb-1.5 uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
+                <label htmlFor={f.name} className="block text-xs font-medium mb-1.5 uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
                   {f.label} {f.required && <span style={{ color: 'var(--blue)' }}>*</span>}
                 </label>
                 <input
-                  name={f.name} type={f.type} value={(form as any)[f.name]} onChange={handle}
+                  id={f.name} name={f.name} type={f.type} value={(form as any)[f.name]} onChange={handle}
                   placeholder={f.placeholder}
                   className="w-full rounded-lg px-3 py-2.5 text-sm outline-none transition-all"
                   style={inputStyle}
@@ -246,7 +247,7 @@ export default function CompleteRegistrationPage() {
               </div>
             ))}
 
-            <div>
+            {ndc && <div>
               <label className="block text-xs font-medium mb-1.5 uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
                 Membership Slip <span style={{ color: 'var(--muted)' }}>(optional)</span>
               </label>
@@ -275,9 +276,9 @@ export default function CompleteRegistrationPage() {
                   </div>
                 </div>
               )}
-            </div>
+            </div>}
 
-            <button
+            <button data-finish="true"
               onClick={submit} disabled={loading}
               className="w-full py-2.5 rounded-lg font-semibold text-sm transition-all mt-2 text-black"
               style={{
@@ -289,15 +290,8 @@ export default function CompleteRegistrationPage() {
               {loading ? 'Please wait...' : 'Finish Registration'}
             </button>
 
-            <p className="text-center text-sm" style={{ color: 'var(--muted)' }}>
-              Already a member?{' '}
-              <Link href="/dashboard" className="font-medium transition-colors hover:underline" style={{ color: 'var(--blue)' }}>
-                Go to Dashboard
-              </Link>
-            </p>
+            <button type="button" className="account-switch" onClick={async()=>{await supabase.auth.signOut({scope:'local'});router.replace('/login')}}>Use a different account</button>
           </div>
-        </div>
-      </div>
-    </div>
+    </AccountFrame>
   )
 }

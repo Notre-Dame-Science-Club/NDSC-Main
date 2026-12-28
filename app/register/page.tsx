@@ -13,6 +13,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowRight, CheckCircle, Eye, EyeOff, Loader2, UserPlus } from 'lucide-react'
 import Input from '@/components/ui/Input'
+import AccountFrame from '@/components/auth/AccountFrame'
+import OAuthButton from '@/components/auth/OAuthButton'
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from '@/components/auth/TurnstileWidget'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -310,27 +312,8 @@ export default function RegisterPage() {
   )
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12" style={{ background: 'var(--bg)' }}>
-      <div className="fixed inset-0 grid-bg opacity-30 pointer-events-none" />
-
-      <div className="relative w-full max-w-md mx-4">
-        <div className="absolute -inset-1 rounded-2xl opacity-25 blur-xl"
-          style={{ background: 'radial-gradient(circle, var(--blue) 0%, transparent 70%)' }} />
-
-        <div className="relative rounded-2xl p-8 border"
-          style={{ background: 'var(--bg2)', borderColor: 'var(--border)' }}>
-
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full mb-4"
-              style={{ background: 'rgba(var(--blue-rgb), 0.1)', border: '1px solid rgba(var(--blue-rgb), 0.3)' }}>
-              <UserPlus size={22} style={{ color: 'var(--blue)' }} />
-            </div>
-            <h1 className="text-xl font-bold mb-1" style={{ fontFamily: 'inherit', color: 'var(--blue)' }}>
-              Create your account
-            </h1>
-            <p className="text-sm" style={{ color: 'var(--muted)' }}>Registration is open to all students</p>
-          </div>
-
+    <AccountFrame mode="register">
+          <OAuthButton label="Sign up with"/>
           {serverError && (
             <div role="alert" className="px-4 py-3 rounded-lg mb-5 text-sm border"
               style={{ background: 'rgba(255,50,50,0.08)', borderColor: 'rgba(var(--danger-rgb), 0.3)', color: 'var(--danger-soft)' }}>
@@ -435,8 +418,6 @@ export default function RegisterPage() {
               </Link>
             </p>
           </form>
-        </div>
-      </div>
-    </div>
+    </AccountFrame>
   )
 }

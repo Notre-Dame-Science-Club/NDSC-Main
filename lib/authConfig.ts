@@ -92,3 +92,19 @@ export function getSiteUrl(): string {
 export function getAuthCallbackUrl(): string {
   return `${getSiteUrl()}/auth/callback`
 }
+
+/** Preserve the requested club page across Google's round-trip. */
+export function destination(input?:string|null) {
+  if(!input?.startsWith('/') || input.startsWith('//') || input.includes('\\')) return '/dashboard'
+  try {
+    const url=new URL(input,'https://ndscbd.net')
+    if(url.origin==='https://ndscbd.net' && !url.pathname.startsWith('//') && !url.pathname.startsWith('/auth/')) return url.pathname+url.search+url.hash
+  } catch {}
+  return '/dashboard'
+}
+export function takeDestination() {
+  const key='ndsc.auth.return'
+  const target=destination(sessionStorage.getItem(key))
+  sessionStorage.removeItem(key)
+  return target
+}

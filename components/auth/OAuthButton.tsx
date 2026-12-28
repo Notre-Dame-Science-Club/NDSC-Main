@@ -1,83 +1,61 @@
 'use client'
-// components/auth/OAuthButton.tsx
-//
-// "Continue with <Provider>" button for /login and /register. Only rendered
-// by the caller when OAuth is enabled (NEXT_PUBLIC_AUTH_ENABLE_OAUTH defaults
-// to enabled; set it to 'false' to disable).
-//
-// Kicks off supabase.auth.signInWithOAuth with a safe callback URL; the
-// provider redirects the browser to /auth/callback, which finishes the flow.
-//
-// The local dev stack (SUPABASE_ENV=local) has no GoTrue, so its auth shim
-// in lib/supabase.ts does not implement signInWithOAuth — the handler
-// detects that and shows a friendly error instead of crashing.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
-import {
-  getAuthCallbackUrl,
-  getOAuthProvider,
-  getOAuthProviderForSupabase,
-  getOAuthProviderLabel,
-} from '@/lib/authConfig'
+import { destination, getAuthCallbackUrl, getOAuthProvider, isOAuthEnabled, type OAuthProviderName } from '@/lib/authConfig'
+import type { Provider } from '@supabase/supabase-js'
 
-export default function OAuthButton({ label = 'Continue with' }: { label?: string }) {
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const provider = getOAuthProvider()
+function GoogleMark(){
+  return <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z"/>
+    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"/>
+    <path fill="#FBBC05" d="M5.84 14.09A6.6 6.6 0 0 1 5.49 12c0-.72.13-1.43.35-2.09V7.07H2.15a11 11 0 0 0 0 9.86l3.69-2.84Z"/>
+    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.54 10.54 0 0 0 12 1a11 11 0 0 0-9.85 6.07l3.69 2.84C6.71 7.31 9.14 5.38 12 5.38Z"/>
+  </svg>
+}
 
-  const start = async () => {
-    if (loading) return
-    setLoading(true)
+export default function OAuthButton({label='Continue with',redirect}:{label?:string;redirect?:string|null}){
+  const [busy,setBusy]=useState('')
+  const [error,setError]=useState('')
+  const configured=getOAuthProvider()
+  const providers:OAuthProviderName[]=configured==='google'?['google']:['google',configured]
+  useEffect(()=>{
+    const reset=()=>setBusy('')
+    window.addEventListener('pageshow',reset)
+    return ()=>window.removeEventListener('pageshow',reset)
+  },[])
+  if(!isOAuthEnabled())return null
+  async function start(provider:OAuthProviderName) {
+    if(busy)return
     setError('')
+    setBusy(provider)
     try {
-      const auth = supabase.auth as unknown as {
-        signInWithOAuth?: (opts: {
-          provider: ReturnType<typeof getOAuthProviderForSupabase>
-          options?: { redirectTo: string }
-        }) => Promise<{ error: { message: string } | null }>
+      if(typeof supabase.auth.signInWithOAuth!=='function') throw Error('Use your email to sign in to this local version.')
+      // Keep the form available instead of sending people to a raw provider error.
+      if(provider==='google'){
+        const settings=await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+'/auth/v1/settings',{
+          headers:{apikey:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''},
+          cache:'no-store',signal:AbortSignal.timeout(4500)
+        }).then(r=>r.ok?r.json():null).catch(()=>null)
+        if(settings?.external?.google===false) throw Error('Google sign-in is not enabled yet. Please use email for now.')
       }
-      if (typeof auth.signInWithOAuth !== 'function') {
-        throw new Error('OAuth sign-in is not available in this environment.')
-      }
-      const { error: oauthError } = await auth.signInWithOAuth({
-        provider: getOAuthProviderForSupabase(),
-        options: { redirectTo: getAuthCallbackUrl() },
+      sessionStorage.setItem('ndsc.auth.return',destination(redirect))
+      const {error}=await supabase.auth.signInWithOAuth({
+        provider:(provider==='microsoft'?'azure':provider) as Provider,
+        options:{redirectTo:getAuthCallbackUrl(), ...(provider==='google'?{queryParams:{prompt:'select_account'}}:{})}
       })
-      if (oauthError) throw oauthError
-      // On success the browser is being redirected to the provider — nothing
-      // else to do. Don't flip loading back off; the page navigates away.
-    } catch (e: any) {
-      setError(e?.message || 'Could not start sign-in. Please try again.')
-      setLoading(false)
+      if(error)throw error
+    } catch(e){
+      setBusy('')
+      setError(e instanceof Error?e.message:'Could not connect. Try signing in with email.')
     }
   }
-
-  return (
-    <div>
-      <button
-        type="button"
-        onClick={start}
-        disabled={loading}
-        className="w-full flex items-center justify-center gap-2.5 py-2.5 rounded-lg font-semibold text-sm transition-all border"
-        style={{
-          background: 'rgba(255,255,255,0.04)',
-          borderColor: 'var(--border)',
-          color: 'var(--white)',
-          opacity: loading ? 0.6 : 1,
-          cursor: loading ? 'not-allowed' : 'pointer',
-          fontFamily: 'inherit',
-          letterSpacing: '0.04em',
-        }}>
-        <span className="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black flex-shrink-0"
-          style={{ background: 'var(--blue)', color: '#000' }}>
-          {provider.charAt(0).toUpperCase()}
-        </span>
-        {loading ? 'Redirecting…' : `${label} ${getOAuthProviderLabel()}`}
-      </button>
-      {error && (
-        <p className="text-xs mt-2 text-center" style={{ color: 'var(--danger-soft)' }}>{error}</p>
-      )}
-    </div>
-  )
+  return <div className="account-oauth">
+    {providers.map(provider=><button type="button" key={provider} onClick={()=>start(provider)} disabled={!!busy}>
+      {provider==='google'&&<GoogleMark/>}
+      {busy===provider?'Connecting…':label+' '+provider.charAt(0).toUpperCase()+provider.slice(1)}
+    </button>)}
+    {error && <p role="alert">{error}</p>}
+    <span>or use email</span>
+  </div>
 }
