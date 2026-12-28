@@ -1,104 +1,72 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import photos from "@/app/_components/tidal/glance.json";
 
-/** Interference of two moving waves. Draw only while the stage is on screen. */
 export default function ClubOrbit() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [paused,setPaused] = useState(false);
-  const stopped = useRef(false);
-  const redraw = useRef<()=>void>(()=>{});
-  const offset = useRef(0);
-  useEffect(()=>{
-    const el = canvas.current!;
-    const ctx = el.getContext("2d");
-    if(!ctx) return;
-    let width=1,height=1,px=0,py=0,ax=0,ay=0,phase=0,frame=0,last=0,visible=false;
-    const pref=matchMedia("(prefers-reduced-motion: reduce)");
-    function updateMotion(){
-      stopped.current=pref.matches;
-      setPaused(pref.matches);
-      schedule();
-    }
-    function schedule(){
-      if(!frame&&visible)frame=requestAnimationFrame(draw);
-    }
-    function draw(now:number){
-      frame=0;
-      if(!visible)return;
-      if(!stopped.current&&last&&now-last<31){schedule();return}
-      if(!stopped.current){
-        phase+=Math.min(.06,(now-last)*.001);
-        ax+=(px-ax)*.09;
-        ay+=(py-ay)*.09;
-      }
-      last=now;
-      const t=phase*.42+offset.current;
-      const c=ctx!;
-      c.clearRect(0,0,width,height);
-      c.globalCompositeOperation="lighter";
-      const narrow=width<740;
-      const cx=width*(narrow ? .65:.775)+ax*width*.05,cy=height*(narrow ? .34:.52)+ay*height*.09;
-      const unit=Math.min(height*(narrow ? .38:.72),width*(narrow ? .65:.415));
-      const count=narrow?86:138;
-      const g=c.createLinearGradient(-.91,.4,.9,-.5);
-      g.addColorStop(0,"#263aa9");g.addColorStop(.26,"#5eaaff");g.addColorStop(.42,"#8df6fa");
-      g.addColorStop(.55,"#fcd9a3");g.addColorStop(.75,"#ff683c");g.addColorStop(1,"#b41c3a");
-      c.strokeStyle=g;
-      const s=Math.sin(t*.46)*.28+ax*.34;
-      c.save();c.translate(cx,cy);c.rotate(-.32+s);c.scale(unit,unit);
-      for(let i=0;i<count;i++){
-        const k=i/(count-1),v=k*2-1,a=t*.64+v*.93;
-        const tilt=.39+.18*Math.cos(a+ay*.8);
-        c.beginPath();
-        for(let j=0;j<=220;j++){
-          const u=j*Math.PI/110,spin=u+a*.23;
-          const rad=.79+.19*Math.sin(3*u+a)+.19*v;
-          const x=rad*Math.cos(spin)+.21*Math.sin(2*u-a);
-          const y=tilt*rad*Math.sin(spin)+.33*Math.sin(2*u+a+.64)+.14*v*Math.cos(4*u+t);
-          c.lineTo(x,y);
-        }
-        c.closePath();
-        c.lineWidth=(i%19===0?1.45:.83)/unit;
-        c.globalAlpha=(.18+.57*Math.pow(Math.cos(4.6*k+t*.38),4))*(.86+.14*v);
-        c.stroke();
-      }
-      c.restore();
-      if(!stopped.current)schedule();
-    }
-    function resize(){
-      width=el.clientWidth||1;height=el.clientHeight||1;
-      const density=Math.min(1.6,devicePixelRatio||1,Math.sqrt(1600000/(width*height)));
-      el.width=Math.round(width*density);el.height=Math.round(height*density);
-      ctx!.setTransform(density,0,0,density,0,0);
-      schedule();
-    }
-    function aim(e:PointerEvent){
-      const rect=el.getBoundingClientRect();
-      px=(e.clientX-rect.left)/width-.5;py=(e.clientY-rect.top)/height-.5;
-      if(el.hasPointerCapture(e.pointerId)){offset.current+=e.movementX*.01;schedule()}
-    }
-    const resizeObserver=new ResizeObserver(resize);
-    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)schedule()});
-    redraw.current=schedule;
-    updateMotion();resize();resizeObserver.observe(el);observer.observe(el);
-    el.addEventListener("pointermove",aim);
-    pref.addEventListener("change",updateMotion);
-    return ()=>{
-      cancelAnimationFrame(frame);resizeObserver.disconnect();observer.disconnect();
-      el.removeEventListener("pointermove",aim);pref.removeEventListener("change",updateMotion);
+  const sphere = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const drag = useRef<{ id: number; x: number; start: number } | null>(null);
+  const angle = useRef(0);
+  const paint = () => sphere.current?.style.setProperty("--yaw", angle.current + "deg");
+
+  useEffect(() => {
+    const mode = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const change = () => setPlaying(!mode.matches);
+    change();
+    mode.addEventListener("change", change);
+    return () => mode.removeEventListener("change", change);
+  }, []);
+  useEffect(() => {
+    if (!playing || !sphere.current) return;
+    let frame = 0, previous = 0;
+    const turn = (time: number) => {
+      if (previous && !drag.current) angle.current += Math.min(64, time - previous) * .0075;
+      previous = time;
+      paint();
+      frame = requestAnimationFrame(turn);
     };
-  },[]);
-  return <div className="programme-wave">
-    <canvas tabIndex={0} aria-label="Drag or use arrow keys to turn the waves" role="group" ref={canvas}
-      onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
-      onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
-        e.preventDefault();offset.current+=e.key==="ArrowRight" ? .22:-.22;redraw.current();
-      }}}/>
-    <button type="button" aria-label={paused?"Start waves":"Pause waves"}
-      onClick={()=>{stopped.current=!paused;setPaused(!paused);redraw.current()}}>
-      {paused?<Play size={15}/>:<Pause size={15}/>}
-    </button>
+    const watcher = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (entry.isIntersecting) { previous = 0; frame = requestAnimationFrame(turn); }
+    });
+    watcher.observe(sphere.current);
+    return () => { watcher.disconnect(); cancelAnimationFrame(frame); };
+  }, [playing]);
+
+  return <div className="nd-orbit" role="group" aria-label="Club photographs">
+    <div className="nd-orbit-touch" role="group" aria-label="Drag or use arrow keys to rotate" tabIndex={0}
+      onPointerDown={e => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { id:e.pointerId,x:e.clientX,start:angle.current };
+      }}
+      onPointerMove={e => {
+        const d = drag.current;
+        if (!d || d.id !== e.pointerId) return;
+        angle.current = d.start + (e.clientX - d.x) * .48;
+        paint();
+      }}
+      onLostPointerCapture={() => { drag.current = null; }}
+      onKeyDown={e => {
+        if (!["ArrowRight","ArrowLeft"].includes(e.key)) return;
+        e.preventDefault();
+        angle.current += e.key === "ArrowRight" ? 36 : -36;
+        paint();
+      }}>
+      <div className="nd-orbit-axis" ref={sphere}>
+        {photos.map(({ photo, title }, i) => {
+          const row = i < 4 ? -1 : i < 10 ? 0 : 1;
+          const azimuth = row ? i * 90 + row * 19 : (i - 4) * 60;
+          return <figure key={photo} style={{transform:
+            "rotateY(" + azimuth + "deg) rotateX(" + (-row * 47) + "deg) translateZ(var(--radius))"}}>
+            <Image src={photo} unoptimized alt={title} draggable={false} fill sizes="(max-width: 720px) 32vw, 15vw"/>
+          </figure>;
+        })}
+      </div>
+    </div>
+    <button type="button" aria-label={playing ? "Pause photo rotation" : "Start photo rotation"}
+      onClick={() => setPlaying(p => !p)}>{playing ? <Pause size={14}/> : <Play size={14}/>}</button>
   </div>;
 }

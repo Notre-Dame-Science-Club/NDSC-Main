@@ -7,6 +7,10 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const adminView = searchParams.get('admin') === '1'
 
+  if (adminView) {
+    const unauthorized = await requireAdmin()
+    if (unauthorized) return unauthorized
+  }
   let query = supabaseAdmin
     .from('publications')
     .select('*')

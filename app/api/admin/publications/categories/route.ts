@@ -54,7 +54,7 @@ export async function PUT(req: NextRequest) {
       map.set(c.value, { value: c.value, label: typeof c.label === 'string' ? c.label : c.value })
     }
   }
-  const categories = Array.from(map.values())
+  const categories = Array.from(map.values(), (c,rank)=>({...c,rank}))
   const { error } = await supabaseAdmin
     .from('homepage_settings')
     .upsert({ key: SETTINGS_KEY, value: JSON.stringify(categories), updated_at: new Date().toISOString() },

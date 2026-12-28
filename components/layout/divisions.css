@@ -1,0 +1,21 @@
+#main-content .lab-register{background:#f4f4ef;color:#11284a;padding:clamp(66px,7.5vw,140px) max(6vw,calc((100vw - 1480px)/2));scroll-margin-top:78px;font-family:var(--nd-face)}
+.lab-register header{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:clamp(35px,4vw,62px)}
+.lab-register small,.lab-register button{font:500 11px/1.5 var(--nd-index);text-transform:uppercase;letter-spacing:.085em}
+.lab-register button,.lab-register>a{border-bottom:1px solid;padding:12px 0;cursor:pointer}
+.lab-register>a{display:inline-flex;margin-top:25px}
+#main-content .lab-register h2{margin:.33em 0 .26em;color:inherit;font:530 clamp(42px,6.5vw,122px)/1 var(--nd-face);letter-spacing:-.064em}
+#main-content .lab-register h2 em{font:italic 1.06em/1 var(--nd-book);letter-spacing:-.03em;color:#154bac}
+.division-list{display:grid;grid-template-columns:repeat(3,1fr);gap:42px 4vw}
+.division-list article{position:relative;border-top:1px solid #172f5444;padding-top:20px}
+.division-glyph{position:relative;display:grid;place-items:center;margin:0 auto 24px}
+.division-glyph canvas{width:min(98%,290px);aspect-ratio:1}
+.division-glyph small{position:absolute;top:0;left:0}
+.division-glyph:before{content:"";position:absolute;height:98%;aspect-ratio:1;border-radius:50%;border:1px dashed #13396740;pointer-events:none}
+#main-content .lab-register h3{font:550 clamp(26px,2.55vw,54px)/1.1 var(--nd-face);letter-spacing:-.042em;margin:0 0 12px;color:inherit}
+#main-content .lab-register p{margin:0;font:450 clamp(15px,1.15vw,20px)/1.59 var(--nd-display);color:#425268}
+@media(max-width:970px){.division-list{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.division-list{grid-template-columns:1fr;gap:38px}.division-glyph canvas{width:195px}.division-glyph{margin-bottom:14px}}
+@media(prefers-reduced-motion:no-preference) and (animation-timeline:view()){
+ @keyframes enter-glyph{from{opacity:.25;translate:0 38px}to{opacity:1;translate:0 0}}
+ .division-list article{animation:enter-glyph auto both;animation-timeline:view();animation-range:entry 0% entry 62%}
+}

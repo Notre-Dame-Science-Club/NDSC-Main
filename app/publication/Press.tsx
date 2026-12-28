@@ -6,6 +6,7 @@ import { ArrowUpRight, BookOpen, Download, Maximize2 } from "lucide-react";
 import ReadingRoom from "@/components/layout/ReadingRoom";
 import PdfViewer from "./PdfViewer";
 import Book3D from "./Book3D";
+import { calendarType, categoryName, orderCategories, editionFile, type CategoryOption } from "@/lib/publicationOrder";
 import "./press.css";
 
 type Publication = {
@@ -19,15 +20,12 @@ type Publication = {
   flipbook_url?: string | null;
 };
 
-const standard: Record<string, [string,string]> = {
-  annual_magazine: ["Audri", "Annual publication"],
-  wall_magazine: ["Wall Magazine","Club publication"],
-  trimatrik: ["Trimatrik","3D wall magazine"],
-  abhishkar: ["Abhishkar Focus","Focus publication"]
-};
-function label(key: string): [string,string] {
-  return Object.hasOwn(standard,key) ? standard[key] :
-    [key.replace(/_/g," ").trim().replace(/\b\w/g, c=>c.toUpperCase()) || "Publication","Publication"];
+function titleFor({value,label}:CategoryOption) {
+  if(value==="annual_magazine") return "Audri";
+  if(value==="trimatrik") return "Trimatrik";
+  if(value==="abhishkar") return "Abhishkar Focus";
+  if(value==="wall_calender" || value==="wall_calendar") return "Annual Wall Calendar";
+  return label || categoryName(value);
 }
 type View = { item: Publication; mode:"picture" | "reader" | "pdf" };
 type Open = (view:View)=>void;
@@ -35,7 +33,7 @@ const readable = (item:Publication)=>!!(item.flipbook_url || item.pdf_url);
 
 function Tools({item,open}:{item:Publication;open:Open}) {
   return <div className="press-tools">
-    {readable(item) && <button className="press-read" onClick={()=>open({item,mode:"reader"})}><BookOpen size={16}/> Read online</button>}
+    {readable(item) && <button className="press-read" onClick={()=>open({item,mode:"reader"})}><BookOpen size={16}/> {calendarType(item.category)?"Flip calendar":"Read online"}</button>}
     {item.pdf_url && <a href={item.pdf_url} download target="_blank" rel="noopener noreferrer"><Download size={16}/> Download</a>}
     {item.cover_image_url && <button onClick={()=>open({item,mode:"picture"})}><Maximize2 size={15}/> Enlarge</button>}
   </div>;
@@ -67,6 +65,7 @@ function Empty({name}:{name:string}) {
 
 export default function Press({category}:{category?:string}) {
   const [items,setItems] = useState<Publication[]>([]);
+  const [saved,setSaved] = useState<CategoryOption[]>([]);
   const [state,setState] = useState<"loading"|"ready"|"error">("loading");
   const [view,open] = useState<View|null>(null);
   const [request,retry] = useState(0);
@@ -74,17 +73,27 @@ export default function Press({category}:{category?:string}) {
     const stop = new AbortController();
     setState("loading");
     open(null);
-    fetch("/api/publications"+(category?"?category="+encodeURIComponent(category):""),{signal:stop.signal})
-      .then(async r=>{
+    const options={signal:stop.signal};
+    Promise.all([
+      fetch("/api/publications"+(category?"?category="+encodeURIComponent(category):""),options),
+      fetch("/api/publications/categories",options).then(r=>r.ok?r.json():[]).catch(()=>[])
+    ]).then(async ([r,order])=>{
         const data=await r.json();
         if(!r.ok || !Array.isArray(data)) throw Error("Cannot load editions");
-        if(!stop.signal.aborted){setItems(data);setState("ready");}
+        if(!stop.signal.aborted){
+          setItems(data.map((item:Publication)=>({...item,pdf_url:editionFile(item)})));
+          setSaved(Array.isArray(order)?order:[]);
+          setState("ready");
+        }
       }).catch(()=>{if(!stop.signal.aborted)setState("error")});
     return ()=>stop.abort();
   },[category,request]);
 
-  const [annual,...older] = items.filter(i=>i.category==="annual_magazine");
-  const categories=Array.from(new Set([...Object.keys(standard),...items.map(i=>i.category).filter(Boolean)]));
+  const categories=orderCategories(saved,items).filter(c=>items.some(i=>i.category===c.value));
+  const archiveName=category?titleFor(categories.find(c=>c.value===category)||{value:category,label:categoryName(category)}):"";
+  useEffect(()=>{
+    if(state==="ready" && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  },[state]);
   if(state!=="ready")return <div className="press press-status" role="status">
     {state==="loading" ? "Opening the collection…" :
       <div>Could not load the publications. <button onClick={()=>retry(n=>n+1)}>Try again</button></div>}
@@ -97,77 +106,70 @@ export default function Press({category}:{category?:string}) {
         {view.mode==="picture" && readable(view.item) && <button aria-label="Read online" onClick={()=>open({...view,mode:"reader"})}><BookOpen/></button>}
         {view.mode!=="picture" && view.item.pdf_url && view.item.flipbook_url &&
           <button className="press-format" onClick={()=>open({...view,mode:view.mode==="reader"?"pdf":"reader"})}>
-            {view.mode==="reader"?"PDF view":"Flipbook"}
+            {view.mode==="reader"?(calendarType(view.item.category)?"Flipbook":"PDF view"):(calendarType(view.item.category)?"Calendar":"Flipbook")}
           </button>}
         {view.item.pdf_url && <a href={view.item.pdf_url} download target="_blank" rel="noopener noreferrer"><Download/> Download</a>}
       </>}>
-      {view.mode!=="picture" && <PdfViewer url={view.item.pdf_url} flipbookUrl={view.mode==="reader" ? view.item.flipbook_url : null}/>}
+      {view.mode!=="picture" && <PdfViewer id={view.item.id} calendar={calendarType(view.item.category)} url={view.item.pdf_url}
+        flipbookUrl={!view.item.pdf_url || ((view.mode==="reader") !== calendarType(view.item.category)) ? view.item.flipbook_url : null}/>}
     </ReadingRoom>}
 
     {category ? <div className="press-archive">
       <div className="press-wrap">
         <Link href="/publication">← All publications</Link>
         <div className="press-stamp">The archive &nbsp; / &nbsp; {items.length} {items.length===1?"edition":"editions"}</div>
-        <h1>{label(category)[0]}</h1>
-        {items.length?<Shelf items={items} open={open}/>:<Empty name={label(category)[0]}/>}
+        <h1>{archiveName}</h1>
+        {items.length?<Shelf items={items} open={open}/>:<Empty name={archiveName}/>}
       </div>
     </div> : <>
-      <section className="press-feature" id="annual_magazine">
-        <div className="press-wrap">
-          <div className="press-byline">
-            <div className="press-stamp">Notre Dame Science Club &nbsp; / &nbsp; Publications</div>
-            <h1>Audri<em lang="bn">অদ্রি</em></h1>
-            <div className="press-date">Annual publication {annual?.published_year && <span>· &nbsp; {annual.published_year}</span>}</div>
-          </div>
-          {annual && <div className="press-object">
-            <Book3D coverImageUrl={annual.cover_image_url} title={annual.title}
-              onClick={readable(annual)||annual.cover_image_url?()=>open({item:annual,mode:readable(annual)?"reader":"picture"}):undefined}/>
-          </div>}
-          <div className="press-intro">
-            {annual ? <>
-              <h2>{annual.title}</h2>
-              {annual.description && <p>{annual.description}</p>}
-              <Tools item={annual} open={open}/>
-            </> : <Empty name="Audri"/>}
-          </div>
+      <div className="press-library">
+        <div className="press-mast">
+          <span className="press-stamp">Notre Dame Science Club</span>
+          <h1>Publications<span>.</span></h1>
+          <nav className="press-index" aria-label="Publication categories">
+            {categories.map((c,i)=><a key={c.value} href={"#"+c.value}><small>{String(i+1).padStart(2,"0")}</small>{titleFor(c)}</a>)}
+          </nav>
         </div>
-      </section>
-
-      <nav className="press-index" aria-label="Publication categories">
-        {categories.map((key,i)=><a key={key} href={"#"+(i?key:"editions")}><small>{String(i+1).padStart(2,"0")}</small>{label(key)[0]}</a>)}
-      </nav>
-      <section className="press-past" id="editions">
-        <div className="press-wrap">
-          <div className="press-stamp">Audri &nbsp; / &nbsp; The archive</div>
-          <div className="press-heading">
-            <h2>Previous <em>editions</em></h2>
-            <Link href="/publication/annual_magazine">All editions <ArrowUpRight size={17}/></Link>
-          </div>
-          {older.length ? <Shelf items={older} open={open}/> : <p>Earlier editions will appear here.</p>}
-        </div>
-      </section>
-      {categories.slice(1).map((key,i)=>{
-        const [title,subtitle]=label(key);
-        const item=items.find(p=>p.category===key);
-        return <section className="press-project" data-ink={i%3} key={key} id={key}>
-          <div className="press-wrap">
-            <div className="press-stamp">{String(i+2).padStart(2,"0")} &nbsp; / &nbsp; {subtitle}</div>
-            <div className="press-heading">
-              <h2>{title}</h2>
-              <Link href={"/publication/"+encodeURIComponent(key)}>View previous <ArrowUpRight size={17}/></Link>
-            </div>
-            {item ? <div className="press-exhibit">
-              <Print key={item.id} item={item} open={open}/>
-              <div>
-                <div className="press-stamp">Published &nbsp; / &nbsp; {item.published_year}</div>
-                <h3>{item.title}</h3>
+        {!categories.length && <p className="press-status">No publications available yet.</p>}
+        {categories.map((c,i)=>{
+          const key=c.value
+          const title=titleFor(c)
+          const [item,...older]=items.filter(p=>p.category===key)
+          const book=key==='annual_magazine'
+          const pin=calendarType(key)
+          const show=()=>open({item,mode:readable(item)?"reader":"picture"})
+          const subtitle=book?"Annual magazine":pin?"Wall calendar":key==="trimatrik"?"3D wall magazine":key==="abhishkar"?"Focus publication":"Exhibition"
+          return <div key={key} id={key} className="press-chapter" data-ink={i%4}>
+            <section className="press-plate">
+              <div className="press-copy">
+                <div className="press-stamp"><b>{String(i+1).padStart(2,"0")}</b> &nbsp; / &nbsp; {subtitle} &nbsp; · &nbsp; {item.published_year}</div>
+                <h2>{title}</h2>
+                {item.title!==title && <h3>{item.title}</h3>}
                 {item.description && <p>{item.description}</p>}
                 <Tools item={item} open={open}/>
+                <Link className="press-all" href={"/publication/"+encodeURIComponent(key)}>All editions <ArrowUpRight size={16}/></Link>
               </div>
-            </div>:<Empty name={title}/>}
+              <div className="press-stage">
+                <svg viewBox="0 0 600 600" fill="none" stroke="currentColor" aria-hidden="true">
+                  {Array.from({length:25},(_,j)=><ellipse key={j} cx="300" cy="300" rx={234+j*1.5} ry={142+j*4} transform={"rotate("+j*4+" 300 300)"}/>)}
+                </svg>
+                {book ? <Book3D coverImageUrl={item.cover_image_url} title={item.title}
+                  onClick={readable(item)||item.cover_image_url?show:undefined}/> :
+                  pin && item.cover_image_url ? <button className="press-pin" onClick={show} aria-label={"Open "+item.title}>
+                    <img alt={item.title} src={item.cover_image_url}/>
+                  </button> : <Print item={item} open={open}/>}
+              </div>
+            </section>
+            {book && older.length>0 && <section className="press-past" id="editions">
+              <div className="press-wrap">
+                <div className="press-stamp">Audri &nbsp; / &nbsp; The archive</div>
+                <h2>Previous <em>editions</em></h2>
+                <Shelf items={older} open={open}/>
+              </div>
+            </section>}
           </div>
-        </section>;
-      })}
+        })}
+      </div>
     </>}
   </div>;
 }

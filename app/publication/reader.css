@@ -1,0 +1,19 @@
+.leaf-reader{display:flex;flex-direction:column;height:100%;background:radial-gradient(ellipse at 50% 24%,#294b6e,#0c182b 55%,#060e1b);color:#fff}
+.leaf-viewport{overflow:auto;flex:1;position:relative;container-type:size;overscroll-behavior:contain}
+.leaf-frame{display:grid;place-items:center;min-height:100%;min-width:100%;width:max-content;padding:24px 12px;perspective:1900px}
+.leaf-stack{position:relative;aspect-ratio:var(--ratio);width:calc(var(--zoom)*min(100cqw - 26px,(100cqh - 54px)*var(--ratio)));box-shadow:0 1px 0 #fff,0 3px 0 #778999,0 5px 0 #eee,0 30px 62px #0009;transform-style:preserve-3d;background:#eee}
+.leaf-stack:empty{visibility:hidden}
+.leaf-stack canvas{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none;transform-origin:left center;backface-visibility:hidden}
+.leaf-bound .leaf-stack canvas{transform-origin:center top}
+.leaf-bound .leaf-stack:after,.press-pin:after{content:'';position:absolute;left:4%;right:4%;top:-9px;height:18px;z-index:5;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 7px,#132139 7px 8px,#b4cad8 8px,#fff 9px,#607d91 11px,transparent 12px 15px);filter:drop-shadow(0 3px 1px #000b);transform:translateZ(4px)}
+.leaf-bar,.leaf-bar button{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.1vw,18px)}
+.leaf-bar{padding:12px 8px max(env(safe-area-inset-bottom),12px);background:#091222;border-top:1px solid #fff2;font:500 13px var(--nd-index);flex-wrap:wrap}
+.leaf-bar button{height:40px;min-width:40px;border-radius:50%;border:1px solid #ffffff35;color:inherit}
+.leaf-bar button:not(:disabled):hover{background:#c8ecff;color:#0f2340}
+.leaf-bar button:disabled{opacity:.3;cursor:default}
+.leaf-bar input{width:min(23vw,330px);accent-color:#8bd7ff}
+.leaf-bar output{font-variant-numeric:tabular-nums}
+.leaf-feedback{position:sticky;left:50%;top:48%;z-index:8;display:block;width:max-content;transform:translate(-50%,-50%);margin-bottom:-35px;background:#08172fec;border-radius:50px;padding:9px 18px;pointer-events:none;font:500 14px var(--nd-face)}
+.leaf-error{margin:auto;text-align:center;padding:20px;color:white}
+.leaf-error a{text-decoration:underline}
+@media(max-width:410px){.leaf-bar input{width:16vw}.leaf-bar button{min-width:35px;height:35px}}

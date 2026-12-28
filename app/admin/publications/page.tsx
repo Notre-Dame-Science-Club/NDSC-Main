@@ -1,24 +1,11 @@
 'use client'
 import { type ChangeEvent, useEffect, useRef, useState } from 'react'
 import { Pencil, Plus, Upload, Loader2, X, FileText, CheckCircle2, BookOpen } from 'lucide-react'
-import { uploadFile } from '@/lib/adminUpload'
+import { uploadAdminFile } from '@/lib/adminUpload'
+import { supabase } from '@/lib/supabase'
+import { type CategoryOption, DEFAULT_CATEGORIES, orderCategories, editionFile } from '@/lib/publicationOrder'
 
-type Publication = {
-  id: string
-  title: string
-  description: string
-  category: string
-  published_year: number
-  cover_image_url: string
-  pdf_url: string
-  flipbook_url: string
-  is_published: boolean
-}
-
-type CategoryOption = {
-  value: string
-  label: string
-}
+type Publication = PublicationForm & {id:string}
 
 type PublicationForm = {
   title: string
@@ -30,13 +17,6 @@ type PublicationForm = {
   flipbook_url: string
   is_published: boolean
 }
-
-const DEFAULT_CATEGORIES: CategoryOption[] = [
-  { value: 'annual_magazine', label: 'Annual Magazine (AUDRI)' },
-  { value: 'wall_magazine', label: 'Wall Magazine' },
-  { value: 'trimatrik', label: 'Trimatrik (3D Magazine)' },
-  { value: 'abhishkar', label: 'Abhishkar Focus' },
-]
 
 const createEmptyForm = (defaultCategory: string): PublicationForm => ({
   title: '',
@@ -56,19 +36,6 @@ const slugifyCategory = (value: string) =>
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '')
 
-const formatCategoryLabel = (value: string) => {
-  const cleaned = value.replace(/_/g, ' ').replace(/\s+/g, ' ').trim()
-  if (!cleaned) return 'Untitled Category'
-  return cleaned.replace(/\b\w/g, (char) => char.toUpperCase())
-}
-
-const mergeCategories = (prev: CategoryOption[], incoming: CategoryOption[]) => {
-  const map = new Map<string, CategoryOption>()
-  prev.forEach((cat) => map.set(cat.value, cat))
-  incoming.forEach((cat) => map.set(cat.value, { value: cat.value, label: cat.label }))
-  return Array.from(map.values())
-}
-
 export default function AdminPublicationsPage() {
   const [items, setItems] = useState<Publication[]>([])
   const [categories, setCategories] = useState<CategoryOption[]>(DEFAULT_CATEGORIES)
@@ -83,58 +50,51 @@ export default function AdminPublicationsPage() {
   const coverRef = useRef<HTMLInputElement>(null)
   const pdfRef = useRef<HTMLInputElement>(null)
 
-  const persistCategories = (next: CategoryOption[]) => {
-    setCategories(next)
-  }
-
-  const loadCategories = async () => {
-    try {
-      const res = await fetch('/api/admin/publications/categories')
-      const data = await res.json()
-      if (Array.isArray(data) && data.length) {
-        persistCategories(data)
-        return
-      }
-      persistCategories(DEFAULT_CATEGORIES)
-    } catch {
-      persistCategories(DEFAULT_CATEGORIES)
-    }
-  }
-
+  const [savingOrder,setSavingOrder] = useState(false)
+  const [ready,setReady] = useState(false)
   const load = async () => {
+    setReady(false)
     try {
-      const res = await fetch('/api/admin/publications?admin=1')
-      const data = await res.json()
-      const nextItems = Array.isArray(data) ? data : []
-      setItems(nextItems)
-
-      const derivedCategories = nextItems
-        .map((item: Publication) => item.category)
-        .filter((value): value is string => Boolean(value))
-        .map((value) => ({ value: value.trim(), label: formatCategoryLabel(value.trim()) }))
-
-      if (derivedCategories.length > 0) {
-        const merged = mergeCategories(categories, derivedCategories)
-        persistCategories(merged)
-        await fetch('/api/admin/publications/categories', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ categories: merged }),
-        })
-      }
+      const responses = await Promise.all(['/api/admin/publications?admin=1','/api/admin/publications/categories']
+        .map(path=>fetch(path,{cache:'no-store'})))
+      if (responses.some(res=>!res.ok)) throw Error()
+      const [data, saved] = await Promise.all(responses.map(res=>res.json()))
+      if (!Array.isArray(data) || !Array.isArray(saved)) throw Error()
+      setItems(data)
+      setCategories(orderCategories(saved,data))
+      setReady(true)
     } catch {
-      setMsg('Failed to reload publications')
+      setMsg('Failed to reload publications. Refresh to try again.')
       setMsgOk(false)
     }
   }
+  useEffect(()=>{ void load() },[])
 
-  useEffect(() => {
-    loadCategories()
-  }, [])
+  const persistCategories = async (next: CategoryOption[]) => {
+    if (!ready || savingOrder) return false
+    setSavingOrder(true)
+    try {
+      const res = await fetch('/api/admin/publications/categories', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ categories: next.map((c,rank)=>({...c,rank})) })
+      })
+      if(!res.ok) throw Error()
+      setCategories((await res.json()).categories)
+      setMsg('Publication order saved')
+      setMsgOk(true)
+      return true
+    } catch {
+      setMsg('Could not save the order. Please try again.')
+      setMsgOk(false)
+      return false
+    } finally { setSavingOrder(false) }
+  }
 
-  useEffect(() => {
-    load()
-  }, [])
+  const move = (index:number, rank:number) => {
+    const next=[...categories]
+    next.splice(rank,0,...next.splice(index,1))
+    void persistCategories(next)
+  }
 
   useEffect(() => {
     if (categories.length && !categories.some((cat) => cat.value === form.category)) {
@@ -142,29 +102,37 @@ export default function AdminPublicationsPage() {
     }
   }, [categories, form.category])
 
-  const handleCover = async (e: ChangeEvent<HTMLInputElement>) => {
-  const file = e.target.files?.[0]
-  if (!file) return
-  setUploading('cover')
-  setUploadProgress(0)
-  const url = await uploadFile(file, 'activity-covers', (pct) => setUploadProgress(pct))
-  if (url) setForm((f: any) => ({ ...f, cover_image_url: url }))
-  setUploading(null)
-  setUploadProgress(0)
-}
+  const upload = async (e:ChangeEvent<HTMLInputElement>,kind:'cover'|'pdf') => {
+    const file=e.target.files?.[0]
+    e.target.value=''
+    if(!file || uploading) return
+    setUploading(kind)
+    setUploadProgress(0)
+    setMsg('')
+    try {
+      let url:string
+      if(kind==='pdf' && !(await file.slice(0,1024).text()).includes('%PDF-')) throw Error('Choose a valid PDF.')
+      if(kind==='pdf' && file.size>4000000) {
+        const res=await fetch('/api/admin/publications/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({size:file.size})})
+        const ticket=await res.json()
+        if(!res.ok) throw Error(ticket.error || 'Could not start PDF upload')
+        setUploadProgress(10)
+        const {error}=await supabase.storage.from(ticket.bucket).uploadToSignedUrl(ticket.path,ticket.token,file,{contentType:'application/pdf'})
+        if(error) throw error
+        url='/api/publications/file?file='+ticket.path
+      } else {
+        url=await uploadAdminFile(file,kind==='cover'?'activity-covers':'activity-pdfs',setUploadProgress)
+      }
+      setForm(f=>({...f,[kind==='cover'?'cover_image_url':'pdf_url']:url}))
+      setMsg('File attached. Save the edition to apply it.')
+      setMsgOk(true)
+    } catch(err) {
+      setMsg(err instanceof Error ? err.message : 'Upload failed. Please try again.')
+      setMsgOk(false)
+    } finally {setUploading(null);setUploadProgress(0)}
+  }
 
-const handlePdf = async (e: ChangeEvent<HTMLInputElement>) => {
-  const file = e.target.files?.[0]
-  if (!file) return
-  setUploading('pdf')
-  setUploadProgress(0)
-  const url = await uploadFile(file, 'activity-pdfs', (pct) => setUploadProgress(pct))
-  if (url) setForm((f: any) => ({ ...f, pdf_url: url }))
-  setUploading(null)
-  setUploadProgress(0)
-}
-  
-  const addCategory = () => {
+  const addCategory = async () => {
     const raw = newCategory.trim()
     if (!raw) {
       setMsg('Category name required')
@@ -189,12 +157,7 @@ const handlePdf = async (e: ChangeEvent<HTMLInputElement>) => {
     }
 
     const next = [...categories, { value, label: raw }]
-    persistCategories(next)
-    fetch('/api/admin/publications/categories', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ categories: next }),
-    }).catch(() => {})
+    if(!await persistCategories(next)) return
     setForm((prev) => ({ ...prev, category: value }))
     setNewCategory('')
     setMsg(`Added category: ${raw}`)
@@ -204,23 +167,7 @@ const handlePdf = async (e: ChangeEvent<HTMLInputElement>) => {
   const removeCategory = async (value: string) => {
     if (!confirm('Remove this category from the list?')) return
     const next = categories.filter((cat) => cat.value !== value)
-    persistCategories(next)
-    if (form.category === value) {
-      setForm((prev) => ({ ...prev, category: next[0]?.value || DEFAULT_CATEGORIES[0].value }))
-    }
-    try {
-      const res = await fetch('/api/admin/publications/categories', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value }),
-      })
-      if (!res.ok) throw new Error()
-      setMsg('Category removed')
-      setMsgOk(true)
-    } catch {
-      setMsg('Could not remove category — it may reappear on reload if a publication still uses it')
-      setMsgOk(false)
-    }
+    if(next.length && !items.some(i=>i.category===value)) await persistCategories(next)
   }
 
   const save = async () => {
@@ -266,7 +213,7 @@ const handlePdf = async (e: ChangeEvent<HTMLInputElement>) => {
       category: item.category || categories[0]?.value || DEFAULT_CATEGORIES[0].value,
       published_year: item.published_year || new Date().getFullYear(),
       cover_image_url: item.cover_image_url || '',
-      pdf_url: item.pdf_url || '',
+      pdf_url: editionFile(item),
       flipbook_url: item.flipbook_url || '',
       is_published: item.is_published,
     })
@@ -326,27 +273,28 @@ const handlePdf = async (e: ChangeEvent<HTMLInputElement>) => {
               />
               <button
                 type="button"
-                onClick={addCategory}
+                disabled={!ready || savingOrder} onClick={addCategory}
                 className="px-3 py-2.5 rounded-lg text-xs font-bold whitespace-nowrap"
                 style={{ background: 'rgba(var(--blue-rgb), 0.12)', color: 'var(--blue)' }}>
                 Add
               </button>
             </div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {categories.map((c) => (
-                <span key={c.value}
-                  className="inline-flex items-center gap-1 pl-2 pr-1 py-1 rounded-full text-[11px]"
-                  style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)', color: 'var(--muted)' }}>
-                  {c.label}
-                  <button type="button" onClick={() => removeCategory(c.value)}
-                    title="Remove category"
-                    className="w-3.5 h-3.5 rounded-full flex items-center justify-center"
-                    style={{ color: 'var(--danger-soft)' }}>
-                    <X size={10} />
-                  </button>
-                </span>
-              ))}
-            </div>
+            <fieldset disabled={!ready || savingOrder || loading} className="mt-5">
+              <legend className="text-xs font-bold mb-2">Publication order · {savingOrder?'Saving…':'Saves automatically'}</legend>
+              {categories.map((c,index)=>{
+                const inUse=items.some(item=>item.category===c.value)
+                return <div key={c.value} className="flex items-center gap-3 border-b py-2 text-sm" style={{borderColor:'var(--border)'}}>
+                  <select className="rounded-lg px-2 py-1 font-bold" style={{background:'var(--bg2)',color:'var(--blue)'}}
+                    aria-label={'Position of '+c.label} value={index} onChange={e=>move(index,Number(e.target.value))}>
+                    {categories.map((_,i)=><option value={i} key={i}>{i+1}</option>)}
+                  </select>
+                  <span className="flex-1">{c.label}</span>
+                  <button type="button" aria-label={'Remove '+c.label} onClick={()=>removeCategory(c.value)}
+                    disabled={inUse || categories.length<2} title={inUse?'Move this category’s editions before removing it':'Remove category'}
+                    className="disabled:opacity-25 p-1"><X size={16}/></button>
+                </div>
+              })}
+            </fieldset>
           </div>
 
           <div>
@@ -378,7 +326,7 @@ const handlePdf = async (e: ChangeEvent<HTMLInputElement>) => {
           {/* Cover Image */}
           <div>
             <label className={lbl} style={{ color: 'var(--muted)' }}>Cover Image</label>
-            <button onClick={() => coverRef.current?.click()}
+            <button disabled={!!uploading} onClick={() => coverRef.current?.click()}
               className="w-full py-2.5 rounded-lg text-sm border-dashed border-2 mb-2"
               style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
               <span className="inline-flex items-center gap-2">
@@ -399,11 +347,11 @@ const handlePdf = async (e: ChangeEvent<HTMLInputElement>) => {
   </div>
 )}
             <input ref={coverRef} type="file" accept="image/*" className="hidden"
-              onChange={handleCover} />
+              onChange={e=>upload(e,"cover")} />
             {form.cover_image_url && (
               <div className="relative w-32">
                 <img src={form.cover_image_url} alt="cover"
-                  className="w-32 h-44 object-cover rounded-lg" />
+                  className="w-32 h-44 object-contain rounded-lg" />
                 <button onClick={() => setForm({ ...form, cover_image_url: '' })}
                   className="absolute top-1 right-1 w-5 h-5 rounded-full text-xs flex items-center justify-center"
                   style={{ background: 'rgba(var(--danger-rgb), 0.8)', color: 'white' }}><X size={12} /></button>
@@ -413,8 +361,8 @@ const handlePdf = async (e: ChangeEvent<HTMLInputElement>) => {
 
           {/* PDF Upload */}
           <div>
-            <label className={lbl} style={{ color: 'var(--muted)' }}>PDF File</label>
-            <button onClick={() => pdfRef.current?.click()}
+            <label className={lbl} style={{ color: 'var(--muted)' }}>PDF file · up to 50 MB</label>
+            <button disabled={!!uploading} onClick={() => pdfRef.current?.click()}
               className="w-full py-2.5 rounded-lg text-sm border-dashed border-2 mb-2"
               style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
               <span className="inline-flex items-center gap-2">
@@ -435,12 +383,12 @@ const handlePdf = async (e: ChangeEvent<HTMLInputElement>) => {
   </div>
 )}
             <input ref={pdfRef} type="file" accept=".pdf" className="hidden"
-              onChange={handlePdf} />
+              onChange={e=>upload(e,"pdf")} />
             {form.pdf_url && (
               <div className="flex items-center gap-2 px-3 py-2 rounded-lg"
                 style={{ background: 'rgba(var(--blue-rgb), 0.05)', border: '1px solid var(--border)' }}>
                 <FileText size={14} />
-                <span className="text-xs flex-1 truncate" style={{ color: 'var(--blue)' }}>PDF uploaded</span>
+                <span className="text-xs flex-1 truncate" style={{ color: 'var(--blue)' }}>{form.pdf_url.startsWith('/ndsc-wall-calendar-')?'2027 calendar · 8 pages':'PDF attached'}</span>
                 <CheckCircle2 size={14} style={{ color: 'var(--blue)' }} />
                 <button onClick={() => setForm({ ...form, pdf_url: '' })}
                   className="text-xs" style={{ color: 'var(--danger)' }}>Remove</button>
@@ -463,7 +411,7 @@ const handlePdf = async (e: ChangeEvent<HTMLInputElement>) => {
         )}
 
         <div className="flex gap-3 mt-5">
-          <button onClick={save} disabled={loading}
+          <button onClick={save} disabled={loading || !!uploading || savingOrder || !ready}
             className="px-6 py-2.5 rounded-lg text-sm font-bold text-black"
             style={{ background: 'var(--blue)', opacity: loading ? 0.6 : 1 }}>
             <span className="inline-flex items-center gap-2">
@@ -500,7 +448,7 @@ const handlePdf = async (e: ChangeEvent<HTMLInputElement>) => {
                 style={{ background: 'rgba(var(--blue-rgb), 0.15)', color: 'var(--blue)', border: '1px solid rgba(var(--blue-rgb), 0.3)' }}>
                 {item.category}
               </div>
-              {item.pdf_url && (
+              {editionFile(item) && (
                 <div className="absolute top-2 right-2 px-2 py-1 rounded text-xs font-bold flex items-center gap-1"
                   style={{ background: 'rgba(var(--blue-rgb), 0.8)', color: '#000' }}>
                   PDF <CheckCircle2 size={12} />

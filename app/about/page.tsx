@@ -5,20 +5,13 @@ import Image from "next/image";
 import { Landmark, Microscope, Globe2, Trophy, Newspaper, Globe, Sparkles } from "lucide-react";
 import ReadingRoom from "@/components/layout/ReadingRoom";
 import "./about.css";
+import Divisions from "@/components/layout/Divisions";
+import CampusScene from "./CampusScene";
 import { safeImageUrl } from "@/lib/safeStyle";
 
 /* ═══════════════════════════════════════════
    DATA
 ═══════════════════════════════════════════ */
-const DEPT_PLATES = [
-  { n: "01", name: "Administration", tint: "rgba(90,216,255,.13)", accent: "#5ad8ff", desc: "Oversees and coordinates all departments, ensuring smooth operations, effective planning, and execution across the organization. Leads field operations, outreach activities, sponsorship dealings, and overall organizational initiatives." },
-  { n: "02", name: "Project", tint: "rgba(52,211,153,.13)", accent: "#34d399", desc: "Leads scientific research, experimentation, and innovation-based projects while encouraging members to explore ideas, develop practical solutions, and turn scientific concepts into impactful projects." },
-  { n: "03", name: "Publication", tint: "rgba(167,139,250,.13)", accent: "#a78bfa", desc: "Manages all visual assets and event layouts. Designs official club materials, wall magazines, and the annual publication, AUDRI, to promote scientific writing." },
-  { n: "04", name: "LWS", tint: "rgba(245,158,11,.13)", accent: "#f59e0b", desc: "Library, Workshop & Seminar (LWS) oversees academic initiatives, develops competition question papers, and coordinates workshops, training, and brainstorming sessions. It also prepares members for Olympiads and fosters scientific knowledge, academic excellence, and intellectual growth." },
-  { n: "05", name: "ICT", tint: "rgba(248,113,113,.13)", accent: "#f87171", desc: "Drives NDSC’s digital initiatives by managing web development, website maintenance, technical infrastructure, and digital solutions. It leverages technology to enhance organizational efficiency, streamline operations, and strengthen the club’s digital presence." },
-  { n: "06", name: "Quiz", tint: "rgba(96,165,250,.13)", accent: "#60a5fa", desc: "Selects dedicated teams (NDC Gold, NDC Red, NDC Green, NDC Blue) through Q-League to represent NDSC in the General Knowledge Competition, featuring diverse topics such as pop culture, sports, manga, movies, Nobel Prizes, history, and culture." },
-];
-
 const GOALS = [
   { title: "Promote Science Education",   desc: "Foster a culture of scientific thinking and curiosity among students of Notre Dame College and across Bangladesh." },
   { title: "Organize Olympiads",          desc: "Host science olympiads to challenge and recognize talented students at national and international level." },
@@ -265,14 +258,9 @@ export default function AboutPage() {
       <div className="ledger-sign"><b>Fr. R. W. Timm, C.S.C.</b><span>Founder &nbsp; / &nbsp; 1955</span></div>
     </section>
 
+    <CampusScene video={videoUrl} poster={posterUrl}/>
     <section className="ledger-sheet ledger-who">
-      <div>
-        <div className="ledger-kicker">Our motto</div>
-        <h2>Science in<br/><em>Human Welfare</em></h2>
-        <p className="ledger-meaning">This motto reflects our belief that science is not just an academic pursuit — it is a tool
-                for improving lives, solving real-world problems, and creating a better future for humanity.
-                Every activity we organize, every article we publish, and every olympiad we host is guided by this core principle.</p>
-      </div>
+      <div><div className="ledger-kicker">Notre Dame College, Dhaka</div><h2>Our <em>club</em></h2></div>
       <div><h3>Who we are</h3><Essay>
   <div className="story-copy" >
     <p>
@@ -363,21 +351,7 @@ export default function AboutPage() {
       </Essay>
     </section>
 
-    {(videoUrl||posterUrl) && <section className="ledger-reel" aria-label="Club media">
-      {videoUrl ? <video controls playsInline preload="none" poster={posterUrl||undefined} src={videoUrl}/> :
-        <img loading="lazy" src={posterUrl} alt="Notre Dame Science Club" />}
-    </section>}
-
-    <section className="ledger-divisions" id="departments">
-      <div className="ledger-sheet">
-        <div className="ledger-kicker">How the club works</div>
-        <h2>Six departments.<br/><em>One mission.</em></h2>
-        <p>Each department runs independently and reports to the Executive Committee.</p>
-        <div>{DEPT_PLATES.map(d=><article key={d.n}>
-          <b>{d.n}</b><h3>{d.name}</h3><p>{d.desc}</p>
-        </article>)}</div>
-      </div>
-    </section>
+    <Divisions/>
 
     <section id="leaders" className="ledger-sheet">
       <div className="ledger-kicker">Leadership &nbsp; / &nbsp; 2025–26</div>

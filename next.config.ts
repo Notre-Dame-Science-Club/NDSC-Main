@@ -1,5 +1,19 @@
 import type { NextConfig } from "next";
 
+import { copyFileSync, cpSync, mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+
+// Keep the browser module, fonts and worker on the same origin and version.
+const pdfDist = join(process.cwd(),'node_modules','pdfjs-dist')
+const dest = join(process.cwd(),'public','pdfjs-5.4.624')
+mkdirSync(dest,{recursive:true})
+for (const name of ['pdf.min.mjs','pdf.worker.min.mjs']) {
+  copyFileSync(join(pdfDist,'legacy','build',name),join(dest,name))
+}
+for (const dir of ['standard_fonts','cmaps','wasm','LICENSE']) {
+  cpSync(join(pdfDist,dir),join(dest,dir),{recursive:true})
+}
+
 // Baseline response headers for every route.
 //
 // CSP ships as Report-Only first: the real script/style/font/connect sources
@@ -51,6 +65,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
+      { source: "/pdfjs-5.4.624/:file.mjs", headers: [{key:"Content-Type",value:"text/javascript"}] },
       {
         source: "/sw.js",
         headers: [

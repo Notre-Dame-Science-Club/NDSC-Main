@@ -47,7 +47,7 @@ function shape6(kind, i, j, phase) {
     r = .486 + .273 * cs(3 * a) + .13 * cs(b);
   return [r * cs(t), r * sn(t), .32 * sn(3 * a) + .13 * sn(b)];
 }
-export function project6(adv, time, px, py, compact, fn) {
+export function project6(adv, time, px, py, compact, fn, detail = 62) {
   let from = Math.floor(adv),
     into = Math.min(from + 1, 5),
     frac = pct(adv - from, .08, .92);
@@ -66,7 +66,7 @@ export function project6(adv, time, px, py, compact, fn) {
     sb = si(B),
     cc = co(C),
     sc = si(C);
-  const rows = compact ? 8 : 62,
+  const rows = compact ? 8 : detail,
     cols = compact ? 46 : 108;
   for (let m = 0; m < rows; m++) {
     let avg = 0,

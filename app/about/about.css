@@ -1,6 +1,6 @@
 /* Archive paper, darkroom and an engraved sun behind the founder. */
 .ledger{
-  --oil:#122823;--sheet:#f5f1e7;--red:#a1341f;--white:var(--oil);--blue:var(--red);--muted:#434f47;
+  --oil:#112847;--sheet:#f5f1e7;--red:#1f5797;--white:var(--oil);--blue:var(--red);--muted:#415268;
   --gutter:max(6vw,22px);background:var(--sheet);color:var(--oil);font:450 17px/1.6 var(--nd-face);
 }
 .ledger :is(section,article){scroll-margin-top:95px}
@@ -18,7 +18,7 @@
 .ledger-kicker:before{content:"";height:1px;width:38px;background:currentColor;flex-shrink:0}
 .ledger-cover{
   display:flex;align-items:center;min-height:max(700px,97svh);padding:140px var(--gutter) 80px;
-  background:radial-gradient(ellipse at 74% 65%,#5a6354 0%,#203c33 39%,#0d221f 75%,#081816 100%);
+  background:radial-gradient(ellipse at 74% 65%,#537997 0%,#1b4066 39%,#0a2038 75%,#071327 100%);
   position:relative;overflow:clip;isolation:isolate;color:#fff6e5;
 }
 .ledger-cover:after,.ledger-dark:before{
@@ -79,16 +79,9 @@
 .era-detail li b{color:#f8bd96;font:500 14px/1.6 var(--nd-index)}
 .era-steps{display:flex;justify-content:space-between}
 .ledger-history blockquote{margin:26px 0 0;max-width:22ch;font:italic 400 clamp(28px,3vw,56px)/1.16 var(--nd-book)}
-.ledger-reel{padding:0 var(--gutter) 6vw}
-.ledger-reel :is(video,img){width:100%;max-height:80svh;object-fit:contain;background:#101815}
-.ledger-divisions{background:#dedbcc}
-.ledger-divisions .ledger-sheet>p{max-width:54ch;margin:22px 0 3.5vw}
 .ledger-divisions .ledger-sheet>div:last-child{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw 3vw}
-.ledger-divisions article{border-top:1px solid #0b171962;padding:21px 0}
-.ledger-divisions article>b{color:#a1341f}
-.ledger-divisions article h3,.ledger-goals h3{font-size:clamp(26px,2.65vw,58px);line-height:1.12;letter-spacing:-.033em}
-.ledger-divisions article h3{margin:17px 0 15px}
-.ledger-divisions article p,.ledger-goals li p{font-size:clamp(16px,1.15vw,21px)}
+.ledger-goals h3{font-size:clamp(26px,2.65vw,58px);line-height:1.12;letter-spacing:-.033em}
+.ledger-goals li p{font-size:clamp(16px,1.15vw,21px)}
 .ledger-voices{display:grid;grid-template-columns:1fr 1fr;gap:6vw;margin-top:4vw}
 .ledger-leader{border-top:1px solid #112e2259;padding:32px 0 0}
 .ledger-leader .head{display:flex;align-items:center;gap:2vw;margin-bottom:28px}
@@ -112,7 +105,7 @@
   .ledger-cover .ledger-kicker{letter-spacing:.055em;font-size:9px;margin-bottom:18px}
   .ledger-sign{right:auto;left:var(--gutter);text-align:left}
   .ledger-who,.ledger-history,.era-detail,.ledger-voices{grid-template-columns:1fr;gap:38px}
-  .ledger-stats,.ledger-divisions .ledger-sheet>div:last-child{grid-template-columns:1fr 1fr;gap:28px 18px}
+  .ledger-stats{grid-template-columns:1fr 1fr;gap:28px 18px}
   .ledger-stats{padding-bottom:60px}
   .era-options{margin:30px 0}
   .era-pin{position:relative;top:auto}
@@ -121,7 +114,6 @@
   .ledger-goals li p{grid-column:2}
 }
 @media(max-width:560px){
-  .ledger-divisions .ledger-sheet>div:last-child{grid-template-columns:1fr;gap:4px;margin-top:36px}
   .ledger-leader .head{gap:16px}
   .ledger .ledger-intro p{font-size:15px}
   .ledger-goals h3{font-size:25px}
@@ -133,7 +125,7 @@
   .ledger-etch{animation:orbit-engraving 23s ease-in-out infinite alternate}
   @supports(animation-timeline:view()){
     @keyframes archival-lift{from{translate:0 38px;opacity:.45}to{translate:0;opacity:1}}
-    .ledger-sheet h2,.ledger-divisions article,.ledger-goals li{animation:archival-lift auto both;animation-timeline:view();animation-range:entry 0% entry 85%}
+    .ledger-sheet h2,.ledger-goals li{animation:archival-lift auto both;animation-timeline:view();animation-range:entry 0% entry 85%}
     @keyframes sundown{to{translate:0 36%}}
     .ledger-sun{animation:sundown linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
   }

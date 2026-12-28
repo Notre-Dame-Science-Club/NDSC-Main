@@ -1,3 +1,4 @@
+import { withCovers } from '@/lib/mediaCovers'
 import { supabaseAdmin } from '@/lib/supabase'
 
 import { apiOk } from '@/lib/api/response'
@@ -9,5 +10,5 @@ export async function GET() {
     .eq('is_active', true)
     .order('display_order', { ascending: true })
   if (error) return apiOk([], { status: 200 })
-  return apiOk(data || [])
+  return apiOk(await withCovers(data || []))
 }

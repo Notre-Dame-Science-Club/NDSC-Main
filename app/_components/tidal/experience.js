@@ -565,22 +565,23 @@ export function mount(host, signal) {
       screen = id('screen');
     queue.replaceChildren();
     let index = -1;
-    const posters = {
-      FwOWD94rz1E: 'pict19',
-      '5J9qLLIpmlM': 46,
-      bjkJ2wY1KWA: 19,
-      LHJjl_MhYAk: 18
-    };
     function filmPicture(container, j) {
-      const [title, video, key] = rows[j];
-      const pic = picture(posters[video] || key, '', container);
-      if (!(video in posters)) {
-        const cover = new Image();
-        cover.onload = () => {
-          if (cover.naturalWidth > 180) pic.src = cover.src;
-        };
-        cover.src = 'https://i.ytimg.com/vi/' + video + '/hqdefault.jpg';
-      }
+      const [, video, custom] = rows[j];
+      const pic = new Image();
+      pic.alt = '';
+      pic.decoding = 'async';
+      const sources = [custom, 'https://i.ytimg.com/vi/' + video + '/maxresdefault.jpg',
+        'https://i.ytimg.com/vi/' + video + '/hqdefault.jpg',
+        'https://i.ytimg.com/vi/' + video + '/mqdefault.jpg'].filter(Boolean);
+      let index = 0;
+      const next = () => {
+        if (index < sources.length) pic.src = sources[index++];
+        else pic.hidden = true;
+      };
+      pic.onerror = next;
+      pic.onload = () => { if (pic.naturalWidth <= 120 && index < sources.length) next(); };
+      container.append(pic);
+      next();
       return pic;
     }
     function watch(i) {
@@ -1029,7 +1030,7 @@ export function mount(host, signal) {
     id('media').classList.add('feedEmpty');
   }
   feed('science-media', data => {
-    const films = Array.isArray(data) ? data.map((v, i) => [String(v.title || 'NDSC'), videoID(v.youtube_url), [13, 46, 19, 18][i % 4]]).filter(v => v[1]) : [];
+    const films = Array.isArray(data) ? data.map(v => [String(v.title || 'NDSC'), videoID(v.youtube_url), v.thumbnail_url || '']).filter(v => v[1]) : [];
     if (!films.length) return noFilms();
     id('filmStatus').hidden = true;
     mediaList(films);

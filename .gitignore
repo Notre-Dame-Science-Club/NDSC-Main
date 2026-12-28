@@ -24,3 +24,5 @@ scripts/auth_id_mapping.json
 # Local dev stack — generated JWTs and Docker artifacts
 .env.local.localstack
 .env.local
+
+/public/pdfjs-5.4.624/

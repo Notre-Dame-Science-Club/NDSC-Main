@@ -9,7 +9,8 @@ export function createCampus({
   clamp,
   ease,
   pct,
-  signal
+  signal,
+  background = false
 }) {
   const D = {};
   let lettering, W, H;
@@ -338,7 +339,7 @@ export function createCampus({
   function failTour() {
     ready = false;
     world.classList.add('no3d');
-    id('sceneWord').classList.add('visible');
+    if(!background) id('sceneWord').classList.add('visible');
   }
   async function setupWorld() {
     if (requested) return;
@@ -384,7 +385,7 @@ export function createCampus({
       atmosphere=addDaylight();
       relight();
       sizeWorld();
-      const [raw, ao, metadata, font] = await Promise.all([unpack('campus.bin'), unpack('illumination.bin'), resource('meshes.json').then(r => r.json()), resource('lettering.json').then(r => r.json()), document.fonts.ready]);
+      const [raw, ao, metadata, font] = await Promise.all([unpack('campus.bin'), unpack('illumination.bin'), resource('meshes.json').then(r => r.json()), background ? null : resource('lettering.json').then(r => r.json()), document.fonts.ready]);
       if (signal.aborted) return;
       D.model = metadata;
       lettering = font;
@@ -394,7 +395,7 @@ export function createCampus({
       D.model = null;
       ready = true;
       dirty = true;
-      buildWords();
+      if (!background) buildWords();
     } catch (e) {
       if (!signal.aborted) {
         console.error(e);
@@ -490,6 +491,7 @@ export function createCampus({
       d = stage - idx;
     const motion = pref.motion ? 1 : 0;
     const t = pref.motion ? mix(chapters[k][0], chapters[k + 1][0], ease(phase)) : at;
+    if (!background) {
     if (idx !== wordIx) {
       wordIx = idx;
       put('sceneWord', chapters[idx][2]);
@@ -499,6 +501,7 @@ export function createCampus({
     panel.style.opacity = 1 - pct(Math.abs(d), .24, .5);
     panel.style.transform = 'translate3d(' + -d * motion * 25 + '%,0,0)';
     id('iris').style.opacity = pct(t, .85, .877) * (1 - pct(t, .895, .92));
+    }
     if (!ready || !dirty && Math.abs(drawn - p) < .000025) return;
     const [v, target, fov] = pose(t);
     camera.position.copy(v);
@@ -533,6 +536,7 @@ export function createCampus({
       });
     });
     renderer.render(scene, camera);
+    if(background) webgl.dataset.drawn = "yes";
     drawn = p;
     dirty = false;
   }
