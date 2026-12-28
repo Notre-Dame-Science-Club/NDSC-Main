@@ -15,7 +15,9 @@
 #main-content .lab-register p{margin:0;font:450 clamp(15px,1.15vw,20px)/1.59 var(--nd-display);color:#425268}
 @media(max-width:970px){.division-list{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.division-list{grid-template-columns:1fr;gap:38px}.division-glyph canvas{width:195px}.division-glyph{margin-bottom:14px}}
-@media(prefers-reduced-motion:no-preference) and (animation-timeline:view()){
+@media(prefers-reduced-motion:no-preference){
+ @supports (animation-timeline: view()){
  @keyframes enter-glyph{from{opacity:.25;translate:0 38px}to{opacity:1;translate:0 0}}
  .division-list article{animation:enter-glyph auto both;animation-timeline:view();animation-range:entry 0% entry 62%}
+}
 }

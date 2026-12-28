@@ -1012,7 +1012,7 @@ export function mount(host, signal) {
     id('seeGlance').onclick = () => location.assign('/activities');
     resize();
   }
-  const videoID = url => String(url || '').match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|^)([\w-]{11})(?![\w-])/)?.[1];
+  const videoID = url => String(url || '').match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/|^)([\w-]{11})(?![\w-])/)?.[1];
   feed('activity-sessions-public', rows => {
     const posts = Array.isArray(rows) ? rows.filter(v => v?.title).slice(0, 25) : [];
     if (!posts.length) {
