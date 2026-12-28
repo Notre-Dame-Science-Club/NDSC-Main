@@ -17,12 +17,31 @@ function GoogleMark(){
 export default function OAuthButton({label='Continue with',redirect}:{label?:string;redirect?:string|null}){
   const [busy,setBusy]=useState('')
   const [error,setError]=useState('')
+  const [available,setAvailable]=useState<boolean|null>(null)
   const configured=getOAuthProvider()
   const providers:OAuthProviderName[]=configured==='google'?['google']:['google',configured]
   useEffect(()=>{
-    const reset=()=>setBusy('')
-    window.addEventListener('pageshow',reset)
-    return ()=>window.removeEventListener('pageshow',reset)
+    if(!isOAuthEnabled())return
+    // Read only public provider availability. Recheck on back navigation.
+    let request:AbortController|undefined
+    function check() {
+      setBusy('')
+      request?.abort()
+      const controller=new AbortController()
+      request=controller
+      const timer=setTimeout(()=>controller.abort(),5000)
+      fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+'/auth/v1/settings',{
+        headers:{apikey:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''},
+        cache:'no-store',signal:controller.signal
+      }).then(r=>r.ok?r.json():null).then(settings=>{
+        if(controller.signal.aborted)return
+        setAvailable(settings?.external?.google===true)
+      }).catch(()=>{if(request===controller)setAvailable(false)}).finally(()=>clearTimeout(timer))
+    }
+    function restore(event:PageTransitionEvent){if(event.persisted)check()}
+    check()
+    window.addEventListener('pageshow',restore)
+    return ()=>{request?.abort();request=undefined;window.removeEventListener('pageshow',restore)}
   },[])
   if(!isOAuthEnabled())return null
   async function start(provider:OAuthProviderName) {
@@ -31,14 +50,6 @@ export default function OAuthButton({label='Continue with',redirect}:{label?:str
     setBusy(provider)
     try {
       if(typeof supabase.auth.signInWithOAuth!=='function') throw Error('Use your email to sign in to this local version.')
-      // Keep the form available instead of sending people to a raw provider error.
-      if(provider==='google'){
-        const settings=await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+'/auth/v1/settings',{
-          headers:{apikey:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''},
-          cache:'no-store',signal:AbortSignal.timeout(4500)
-        }).then(r=>r.ok?r.json():null).catch(()=>null)
-        if(settings?.external?.google===false) throw Error('Google sign-in is not enabled yet. Please use email for now.')
-      }
       sessionStorage.setItem('ndsc.auth.return',destination(redirect))
       const {error}=await supabase.auth.signInWithOAuth({
         provider:(provider==='microsoft'?'azure':provider) as Provider,
@@ -51,11 +62,11 @@ export default function OAuthButton({label='Continue with',redirect}:{label?:str
     }
   }
   return <div className="account-oauth">
-    {providers.map(provider=><button type="button" key={provider} onClick={()=>start(provider)} disabled={!!busy}>
+    {providers.map(provider=><button type="button" key={provider} onClick={()=>start(provider)} data-unavailable={provider==='google' && available===false} disabled={!!busy || (provider==='google' && !available)}>
       {provider==='google'&&<GoogleMark/>}
-      {busy===provider?'Connecting…':label+' '+provider.charAt(0).toUpperCase()+provider.slice(1)}
+      {busy===provider?'Connecting…':provider==='google' && available===false?'Google sign-in unavailable':label+' '+provider.charAt(0).toUpperCase()+provider.slice(1)}
     </button>)}
     {error && <p role="alert">{error}</p>}
-    <span>or use email</span>
+    <span>{available===false && providers.length===1?'Use email':'or use email'}</span>
   </div>
 }

@@ -4,7 +4,7 @@
 // Final step of the OAuth sign-up flow. A provider (Google) authenticates
 // the person and supplies email + name, but NDSC membership also requires
 // an 8-digit college roll, batch, etc. — so first-time OAuth users land
-// here to fill those in, then get a `members` row created.
+// here to fill those in, then get a `users` row created.
 //
 // Guards:
 //   - No session        → /login
@@ -145,47 +145,16 @@ export default function CompleteRegistrationPage() {
     }
   }
 
-  const fullName = form.full_name
   const inputStyle = { background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)', color: 'var(--white)' }
 
-  if (checking) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)' }}>
-        <div className="fixed inset-0 grid-bg opacity-30 pointer-events-none" />
-        <div className="text-center">
-          <div className="inline-block w-8 h-8 rounded-full border-2 border-t-transparent animate-spin mb-3"
-            style={{ borderColor: 'var(--blue)', borderTopColor: 'transparent' }} />
-          <p className="text-sm" style={{ color: 'var(--muted)' }}>Checking your account…</p>
-        </div>
-      </div>
-    )
-  }
+  if (checking) return <AccountFrame mode="checking"><p role="status">Checking your account…</p></AccountFrame>
 
-  if (success) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)' }}>
-        <div className="fixed inset-0 grid-bg opacity-30 pointer-events-none" />
-        <div className="relative text-center max-w-md w-full mx-4">
-          <div className="absolute -inset-1 rounded-2xl opacity-20 blur-xl"
-            style={{ background: 'radial-gradient(circle, var(--success) 0%, transparent 70%)' }} />
-          <div className="relative rounded-2xl p-10 border" style={{ background: 'var(--bg2)', borderColor: 'var(--border)' }}>
-            <div className="mb-4 flex justify-center" style={{ color: 'var(--success)' }}><CheckCircle size={56} /></div>
-            <h2 className="text-xl font-bold mb-2" style={{ fontFamily: 'inherit', color: 'var(--success)' }}>
-              All set!
-            </h2>
-            <p className="text-sm mb-6" style={{ color: 'var(--muted)' }}>
-              {result}
-            </p>
-            <button onClick={() => router.push(takeDestination())}
-              className="px-6 py-2.5 rounded-lg font-semibold text-sm text-black transition-all"
-              style={{ background: 'var(--blue)', fontFamily: 'inherit' }}>
-              Go to Dashboard
-            </button>
-          </div>
-        </div>
-      </div>
-    )
-  }
+  if (success) return (
+    <AccountFrame mode="ready">
+      <p role="status">{result}</p>
+      <button data-finish="true" onClick={() => router.push(takeDestination())}>Continue</button>
+    </AccountFrame>
+  )
 
   const fields = [
     { name: 'phone', label: 'Phone number', placeholder: '01XXXXXXXXX', type: 'tel', required:true },

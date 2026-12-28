@@ -1,9 +1,12 @@
 .account-page{
+  position:relative;
   --night:#061631;--ice:#a3ddff;
   background:radial-gradient(ellipse at 21% 43%,#205183 0%,#102e55 29%,#071832 66%,#040e21);
   padding:clamp(102px,8.8vw,154px) 6vw clamp(56px,6vw,98px);
   color:#f7fbff;min-height:100svh;font:460 16px/1.55 var(--nd-face)
 }
+.account-home{position:absolute;left:max(6vw,50% - 615px);top:26px;display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:#c8e5ff}
+.account-home:hover,.account-home:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:5px}
 .account-layout{width:min(100%,1230px);margin:auto;display:grid;grid-template-columns:1fr minmax(420px,49%);align-items:center;gap:7vw}
 .account-sky{text-align:center;position:sticky;top:calc(50svh - min(34svh,310px));align-self:start;margin-top:clamp(0px,3vw,52px)}
 .account-location,.account-motto{font:500 clamp(10px,.87vw,14px)/1.55 var(--nd-index);color:#c5e6ff;letter-spacing:.135em;text-transform:uppercase}
@@ -35,10 +38,11 @@
 .account-paper :is(button,[type=submit]):disabled{cursor:wait;opacity:.65}
 .account-paper :is(.text-red-400,.text-red-300,[role=alert]){color:#9c1933!important}
 .account-paper form .section-label{display:flex;align-items:center;gap:12px;border-top:1px solid #b8cde0;padding-top:20px;margin-bottom:18px;font:540 12px/1.4 var(--nd-index);letter-spacing:.075em;text-transform:uppercase}
-.account-paper form .section-label:before{counter-increment:account-step;content:counter(account-step,decimal-leading-zero);color:#1c5eac}
+.account-paper form .section-label:before{background:none;height:auto;width:auto;counter-increment:account-step;content:counter(account-step,decimal-leading-zero);color:#1c5eac}
 .account-oauth{margin:25px 0}
 .account-oauth button{background:white;color:#162946;border:1px solid #a9bdd4;display:flex;align-items:center;justify-content:center;gap:13px;min-height:50px;width:100%;border-radius:36px;cursor:pointer;font:550 16px/1.3 var(--nd-face)}
-.account-oauth button:hover{border-color:#1c5797;box-shadow:0 5px 17px #0d325b16}
+.account-paper .account-oauth button[data-unavailable=true]{cursor:not-allowed;opacity:1;background:#edf3f8;color:#51627a;font-size:15px}
+.account-oauth button:enabled:hover{border-color:#1c5797;box-shadow:0 5px 17px #0d325b16}
 .account-oauth span{display:flex;align-items:center;gap:14px;margin:20px auto 0;color:#4f627c;font-size:13px}
 .account-oauth span:before,.account-oauth span:after{content:"";height:1px;flex:1;background:#becde0}
 .account-oauth p{font-size:14px;margin:12px 0}
@@ -52,7 +56,8 @@
   .account-oauth button{transition:box-shadow .28s,border-color .28s}
 }
 @media(max-width:850px){
-  .account-page{padding:98px max(16px,4vw) 55px}
+  .account-page{padding:74px max(16px,4vw) 55px}
+  .account-home{top:12px}
   .account-layout{grid-template-columns:1fr;max-width:575px;gap:25px}
   .account-sky{position:relative;display:flex;align-items:center;justify-content:center;text-align:left;gap:18px;top:auto;margin:0}
   .account-location,.account-motto{display:none}

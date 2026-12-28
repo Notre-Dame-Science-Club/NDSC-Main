@@ -11,10 +11,11 @@
 // exchange explicitly.
 //
 // After the exchange we route based on whether the user already has a
-// `members` row:
+// `users` row:
 //   - Existing member  → /dashboard
 //   - New member       → /register/complete (collects college roll, etc.)
 
+import AccountFrame from '@/components/auth/AccountFrame'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { takeDestination } from '@/lib/authConfig'
@@ -52,7 +53,7 @@ export default function AuthCallbackPage() {
 
         // Already a member? Straight to the dashboard. New to the site?
         // The /register/complete page collects the remaining NDSC fields
-        // (college roll, batch, …). Reading `members` here mirrors what the
+        // (college roll, batch, …). Reading `users` here mirrors what the
         // dashboard already does with the same client + RLS.
         const { data: member, error: profileError } = await supabase
           .from('users')
@@ -71,29 +72,11 @@ export default function AuthCallbackPage() {
   }, [router])
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)' }}>
-      <div className="fixed inset-0 grid-bg opacity-30 pointer-events-none" />
-
-      <div className="relative w-full max-w-sm mx-4">
-        <div className="rounded-2xl p-8 border"
-          style={{
-            background: 'var(--bg2)',
-            borderColor: error ? 'rgba(var(--danger-rgb), 0.4)' : 'var(--border)',
-          }}>
-          {error ? (
-            <div className="text-center">
-              <p className="text-sm" style={{ color: 'var(--danger-soft)' }}>{error}</p>
-              <p className="text-xs mt-3" style={{ color: 'var(--muted)' }}>Redirecting to login…</p>
-            </div>
-          ) : (
-            <div className="text-center">
-              <div className="inline-block w-8 h-8 rounded-full border-2 border-t-transparent animate-spin mb-4"
-                style={{ borderColor: 'var(--blue)', borderTopColor: 'transparent' }} />
-              <p className="text-sm" style={{ color: 'var(--muted)' }}>{message}</p>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+    <AccountFrame mode="checking">
+      {error ? <>
+        <p role="alert">{error}</p>
+        <p>Returning to login…</p>
+      </> : <p role="status">{message}</p>}
+    </AccountFrame>
   )
 }

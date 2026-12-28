@@ -1,3 +1,5 @@
+import Link from "next/link"
+import { ArrowLeft } from "lucide-react"
 import Image from "next/image"
 import type { ReactNode } from "react"
 import "./account.css"
@@ -21,8 +23,18 @@ export function Orrery(){
   </div>
 }
 
-export default function AccountFrame({mode,children}:{mode:"login"|"register"|"complete";children:ReactNode}){
+const pages={
+  login:[<>Welcome <em>back.</em></>, "Sign in to your NDSC website account."],
+  register:[<>Create an <em>account.</em></>, "Registration is open to students from all institutions."],
+  complete:[<>Complete your <em>profile.</em></>, "Your email has been verified. Add your student details to finish."],
+  checking:[<>Account <em>sign-in.</em></>, ""],
+  ready:[<>You’re <em>all set.</em></>, ""]
+} as const
+
+export default function AccountFrame({mode,children}:{mode:keyof typeof pages;children:ReactNode}){
+  const [title,subtitle]=pages[mode]
   return <div className="account-page" data-mode={mode}>
+    <Link className="account-home" href="/"><ArrowLeft size={17} aria-hidden="true"/> Back to home</Link>
     <div className="account-layout">
       <div className="account-sky">
         <div className="account-location">Notre Dame College &nbsp; / &nbsp; Dhaka</div>
@@ -33,8 +45,8 @@ export default function AccountFrame({mode,children}:{mode:"login"|"register"|"c
         </div>
       </div>
       <section className="account-paper">
-        <h1>{mode==="login"?<>Welcome <em>back.</em></>:mode==="register"?<>Create an <em>account.</em></>:<>Complete your <em>profile.</em></>}</h1>
-        <p>{mode==="login"?"Sign in to your NDSC website account.":mode==="register"?"Registration is open to students from all institutions.":"Your email has been verified. Add your student details to finish."}</p>
+        <h1>{title}</h1>
+        {subtitle && <p>{subtitle}</p>}
         {children}
       </section>
     </div>
