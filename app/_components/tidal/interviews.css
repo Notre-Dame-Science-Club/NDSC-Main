@@ -1,0 +1,176 @@
+#voices.nd-interviews{
+  --s:'Instrument Serif',Georgia,serif;
+  --m:'JetBrains Mono',monospace;
+  font:500 16px/1.45 'Inter Tight',Arial,sans-serif;
+  scroll-margin-top:78px
+}
+#voices.nd-interviews figure{margin:0}
+#voices.nd-interviews .voiceHeader h2{font-family:'Inter Tight',Arial,sans-serif;font-weight:550;line-height:.96;word-spacing:.035em;text-wrap:balance;color:inherit}
+#voices.nd-interviews .voiceHeader h2 em{font:italic 400 1.09em/.9 var(--s);letter-spacing:-.042em}
+#voices.nd-interviews .mono{font:500 clamp(10px,.77vw,14px)/1.45 var(--m);text-transform:uppercase;letter-spacing:.07em}
+#voices.nd-interviews .index{display:flex;align-items:center;gap:12px}
+#voices.nd-interviews .index i{display:inline-block;height:1px;width:45px;background:currentColor;opacity:.55}
+#voices.nd-interviews #leaders .under{display:inline-flex;align-items:center;gap:.6em;min-height:34px;font:520 15px/1.4 var(--nd-face);border-bottom:1px solid;cursor:pointer}
+#voices.nd-interviews .under:hover{color:#a64129}
+#voices.nd-interviews #leaders .interview{scroll-margin-top:110px}
+#voices.nd-interviews .crew .pill{display:inline-flex;align-items:center;justify-content:center;background:#101e33;color:white;font:550 14px/1 var(--nd-face);border-radius:60px;gap:15px}
+#voices.nd-interviews .crew .pill:hover{background:#9b3928}
+#voices.nd-interviews .letter-body{grid-column:1/-1;order:3;max-width:68ch;margin:44px auto 0;line-height:1.8;font:450 clamp(17px,1.36vw,23px)/1.7 var(--nd-face)}
+#voices.nd-interviews .letter-body p+p{margin-top:1em}
+#voices.nd-interviews .letter-body .mono{margin-bottom:1.5em}
+#voices.nd-interviews .letter-body a{margin-top:18px}
+/* The interviews */
+#voices.nd-interviews {
+  background: #f2efe7;
+  color: #1e2633;
+  overflow: clip;
+  padding: 8vw 7vw 7.6vw
+}
+#voices.nd-interviews .voiceHeader h2 {
+  font-size: 10vw;
+  margin: 4vw 0 7vw;
+  letter-spacing: -.04em
+}
+#voices.nd-interviews .voiceHeader h2 em {
+  color: #a64129
+}
+#voices.nd-interviews #leaders {
+  display: block;
+  margin: 0
+}
+#voices.nd-interviews #leaders .interview {
+  display: grid;
+  grid-template-columns: 38% 53%;
+  column-gap: 9%;
+  padding: 0;
+  border: 0;
+  align-items: center;
+  will-change: auto
+}
+#voices.nd-interviews #leaders .interview+.interview {
+  margin-top: 9vw;
+  grid-template-columns: 53% 38%
+}
+#voices.nd-interviews #leaders .interview:nth-child(even) .interviewPhoto {
+  order: 2
+}
+#voices.nd-interviews .interviewPhoto {
+  position: relative;
+  aspect-ratio: .79;
+  overflow: hidden;
+  background: #171c20
+}
+#voices.nd-interviews .interviewPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% 48%;
+  filter: none
+}
+#voices.nd-interviews .interview:nth-child(2) img {
+  object-position: 50% 30%
+}
+#voices.nd-interviews .interviewText {
+  position: relative
+}
+#voices.nd-interviews .interviewText:before {
+  content: '“';
+  display: block;
+  color: #ab4227;
+  font: 400 10vw/.38 var(--s);
+  margin-top: 2.9vw;
+  letter-spacing: -.09em
+}
+#voices.nd-interviews #leaders blockquote {
+  margin: 0;
+  font: 400 clamp(27px,2.63vw,60px)/1.1 var(--s);
+  letter-spacing: -.018em;
+  text-wrap: pretty
+}
+#voices.nd-interviews #leaders .author {
+  margin-top: 2.7vw;
+  border-top: 1px solid #24233844;
+  padding-top: 1.65vw
+}
+#voices.nd-interviews #leaders .mono {
+  color: #943d27
+}
+#voices.nd-interviews #leaders h4 {
+  font: 550 clamp(20px,1.85vw,38px)/1.14 'Inter Tight',sans-serif;
+  letter-spacing: -.04em;
+  margin: 6px 0 16px
+}
+#voices.nd-interviews .crew {
+  margin: 7vw auto 0;
+  display: flex;
+  justify-content: center
+}
+#voices.nd-interviews .crew a {
+  min-height: 58px;
+  padding-inline: 32px
+}
+@media(max-width:1100px){
+#voices.nd-interviews #leaders .interview,#voices.nd-interviews #leaders .interview+.interview {
+  column-gap: 6%
+}
+#voices.nd-interviews #leaders .interview {
+  grid-template-columns: 40% 54%
+}
+#voices.nd-interviews #leaders .interview+.interview {
+  grid-template-columns: 54% 40%
+}
+#voices.nd-interviews #leaders blockquote {
+  font-size: clamp(25px,2.72vw,33px)
+}
+}
+@media(max-width:800px),(max-aspect-ratio:9/11){
+#voices.nd-interviews {
+  padding: 12vw 6vw
+}
+#voices.nd-interviews .voiceHeader h2 {
+  font-size: 11vw;
+  line-height: .99;
+  margin: 7vw 0 10vw
+}
+#voices.nd-interviews .interviewText:before {
+  margin: 5vw 0 0;
+  font-size: 15vw
+}
+#voices.nd-interviews #leaders .interview,#voices.nd-interviews #leaders .interview+.interview {
+  grid-template-columns: 1fr;
+  gap: 7vw
+}
+#voices.nd-interviews #leaders .interview+.interview {
+  margin-top: 16vw
+}
+#voices.nd-interviews #leaders .interview:nth-child(even) .interviewPhoto {
+  order: 0
+}
+#voices.nd-interviews .interviewPhoto {
+  width: 86%;
+  aspect-ratio: 1.27
+}
+#voices.nd-interviews .interview:nth-child(2) .interviewPhoto {
+  margin-left: auto;
+  aspect-ratio: 1;
+  max-width: 470px
+}
+#voices.nd-interviews .interview:nth-child(2) .interviewPhoto img {
+  object-position: 50% 23%
+}
+#voices.nd-interviews #leaders blockquote {
+  font-size: clamp(27px,5.1vw,39px);
+  line-height: 1.13
+}
+#voices.nd-interviews #leaders .author {
+  margin-top: 28px;
+  padding-top: 21px
+}
+#voices.nd-interviews .crew {
+  margin-top: 52px
+}
+#voices.nd-interviews .crew .pill {
+  padding: 0 22px;
+  min-height: 50px
+}
+}

@@ -1,7 +1,7 @@
 import { createSky } from "./sky";
 import { createCampus } from "./campus";
 import { DEPARTMENTS } from "../home2/DepartmentsSection";
-import { LEADERS } from "../home2/LeadersSection";
+import { prepareInterviews } from "./interviewMotion";
 import dates from "./dates.json";
 import im from "./images.json";
 import glance from "./glance.json";
@@ -9,8 +9,7 @@ import { project6 } from "./geometry";
 export function mount(host, signal) {
   const D = {
     dates,
-    departments: DEPARTMENTS,
-    leaders: LEADERS
+    departments: DEPARTMENTS
   };
   const $ = s => host.querySelector(s),
     $$ = s => [...host.querySelectorAll(s)],
@@ -452,65 +451,7 @@ export function mount(host, signal) {
       prev = points;
     });
   }
-  const voiceTiles = D.leaders.map((d, i) => {
-    const el = document.createElement('article'),
-      photo = document.createElement('figure'),
-      words = document.createElement('div');
-    el.className = 'interview';
-    photo.className = 'interviewPhoto';
-    words.className = 'interviewText';
-    const img = picture(i ? 'pict0' : 'pict2', d.name, photo);
-    img.loading = 'lazy';
-    const q = document.createElement('blockquote'),
-      parts = d.quote.split(' '),
-      labels = [];
-    q.setAttribute('aria-label', d.quote);
-    for (let k = 0; k < parts.length; k++) {
-      const label = document.createElement('span');
-      label.setAttribute('aria-hidden', 'true');
-      label.textContent = parts[k] + (k === parts.length - 1 ? '' : ' ');
-      labels.push(label);
-      q.append(label);
-    }
-    const cite = document.createElement('div');
-    cite.className = 'author';
-    cite.innerHTML = '<div class="mono">' + d.role + '</div><h4>' + d.name + '</h4><a class="under" href="' + site + d.link + '" target="_blank" rel="noopener">Full message ↗</a>';
-    words.append(q, cite);
-    el.append(photo, words);
-    id('leaders').append(el);
-    return {
-      el,
-      photo,
-      img,
-      q,
-      labels,
-      cite
-    };
-  });
-  function interviews() {
-    voiceTiles.forEach(({
-      el,
-      photo,
-      img,
-      q,
-      labels,
-      cite
-    }, i) => {
-      const c = el.getBoundingClientRect();
-      if (c.top > H * 1.23 || c.bottom < -H * .22) return;
-      const s = photo.getBoundingClientRect(),
-        enter = pref.motion ? pct(H - s.top, -30, Math.min(H * .59, s.height * .85)) : 1;
-      const t = pref.motion ? clamp((s.top + s.height * .5 - H * .5) / (H + s.height), -.5, .5) : 0;
-      const b = q.getBoundingClientRect(),
-        pos = pref.motion ? clamp((H * .94 - b.top) / (b.height + H * .14)) : 1;
-      photo.style.clipPath = 'inset(' + (1 - enter) * 19 + '% ' + (i ? 0 : 1 - enter) * 78 + '% 0 ' + (i ? 1 - enter : 0) * 78 + '%)';
-      img.style.transform = 'translateY(' + -t * 12 + '%) scale(' + (1.125 + (1 - enter) * .24) + ')';
-      labels.forEach((e, k) => {
-        e.style.opacity = .38 + .62 * pct(pos, k / labels.length * .74 - .05, k / labels.length * .74 + .10);
-      });
-      cite.style.transform = 'translateY(' + (1 - pct(pos, .4, 1)) * 19 + 'px)';
-    });
-  }
+  const interviews = prepareInterviews(id("voices"));
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const opts = (k, list) => list.forEach((v, i) => id(k).add(new Option(v, i)));
   opts('month', ['All months', ...months]);
@@ -839,7 +780,7 @@ export function mount(host, signal) {
       copy.style.transform = 'translate3d(' + s * (1 - settle) * 18 + '%,' + (1 - settle) * 24 + 'px,0)';
       copy.style.setProperty('--line', pct(enter, .19, .91));
     });
-    interviews();
+    interviews(H, pref.motion);
     const cinema = id('media').getBoundingClientRect();
     if (cinema.top < H && cinema.bottom > 0) {
       const ratio = pref.motion ? pct(H - cinema.top, 0, H * .76) : 1;
@@ -906,7 +847,7 @@ export function mount(host, signal) {
     sky.dispose();
     campus.dispose();
     for (const d of $$("dialog[open]")) d.close();
-    for (const k of ["leaders", "depts", "catalog", "reel", "entries", "month", "subject", "issue", "printstack", "decades", "archiveGrid", "screen", "queue"]) id(k)?.replaceChildren();
+    for (const k of ["depts", "catalog", "reel", "entries", "month", "subject", "issue", "printstack", "decades", "archiveGrid", "screen", "queue"]) id(k)?.replaceChildren();
   }, {
     once: true
   });

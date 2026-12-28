@@ -3,7 +3,7 @@
 .campus-footage,.campus-footage>* , .campus-world>div,.campus-world canvas,.campus-footage:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .campus-footage{z-index:-1}
 .campus-world{opacity:0;transition:opacity .24s}
-.campus-footage:after{content:"";background:linear-gradient(0deg,#031326ed 0%,#06183145 55%,#0618311a),linear-gradient(90deg,#021b3385,transparent 80%)}
+.campus-footage:after{content:"";background:linear-gradient(0deg,#031326ed 0%,#0618311a 55%,transparent),linear-gradient(90deg,#021b335c,transparent 70%)}
 .campus-words{padding:100px var(--gutter) max(8vh,55px);width:100%}
 .ledger .campus-words h2{font-size:clamp(48px,8.2vw,159px);line-height:.98}
 .ledger .campus-words h2 em{color:#ffd0a1}

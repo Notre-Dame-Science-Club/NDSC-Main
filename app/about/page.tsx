@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, useEffect, type ReactNode } from "react";
-import Link from "next/link";
-import Image from "next/image";
+import Interviews from "../_components/tidal/Interviews";
+import { messages } from "./messages";
 import { Landmark, Microscope, Globe2, Trophy, Newspaper, Globe, Sparkles } from "lucide-react";
 import ReadingRoom from "@/components/layout/ReadingRoom";
 import "./about.css";
@@ -110,95 +110,6 @@ const ERAS = [
     ],
   },
 ];
-type Leader = {
-  id: string;
-  name: string;
-  role: string;
-  sub: string;
-  img: string;
-  paras: ReactNode[];
-  extra?: { href: string; label: string };
-};
-
-const LEADERS: Leader[] = [
-  {
-    id: "moderator",
-    name: "Dr. Vincent Titas Rozario",
-    role: "Moderator",
-    sub: "Notre Dame Science Club",
-    img: "https://uploads.ndscbd.net/executives/1780621402_fdc8d88bf714.jpg",
-    paras: [
-      <>&ldquo;For nearly seven decades, Notre Dame Science Club has stood as a beacon of intellectual curiosity, disciplined inquiry, and service to humanity. I have witnessed how this club transforms young minds — nurturing not just scientific knowledge, but the values of integrity, perseverance, and compassion.</>,
-      <>Science, when practised with a humane heart, becomes a force for good in our world. The legacy of our founder, Fr. Richard William Timm, C.S.C., continues to inspire every student who walks through the doors of this institution. Notre Dame Science Club has always been a place where curiosity is celebrated, questions are welcomed, and excellence is expected.</>,
-      <>I urge every member to carry forward the spirit of our founding motto: <em style={{ color: "var(--blue)" }}>Science in Human Welfare</em>. This is not merely a slogan — it is a responsibility. A responsibility to use your knowledge, your talents, and your passion to serve the community, the nation, and humanity at large.</>,
-      <>The future of Bangladesh rests in the hands of young scientists like you. Let your curiosity be the compass, your dedication the fuel, and your compassion the guiding light. NDSC will always be your launchpad — your family — as you take flight toward a future of scientific greatness.&rdquo;</>,
-    ],
-  },
-  {
-    id: "gs",
-    name: "Fahim Faisal Arnob",
-    role: "General Secretary",
-    sub: "Notre Dame Science Club · 2025–2026",
-    img: "https://uploads.ndscbd.net/executives/1780619755_f8a427c9fe3d.jpg",
-    paras: [
-      <>&ldquo;Notre Dame Science Club has always been more than just a club — it is a family, a community of dreamers and doers. As your General Secretary, I am committed to taking NDSC to new heights, fostering innovation, scientific thinking, and brotherhood among our members. Together, we will uphold our 70-year legacy and write new chapters of excellence.</>,
-      <>Notre Dame Science Club (NDSC) is a pioneer in South Asia for organizing its annual and government-supported science festivals. With strong global alumni connections and exceptional professionalism, NDSC offers a perfect family environment for science enthusiasts.</>,
-      <>Science is not confined to textbooks; it lives in every experiment we conduct, every question we ask, and every problem we dare to solve. I invite every student of Notre Dame College to be part of this magnificent journey. Whether you are passionate about physics, chemistry, biology, technology, or simply curious about the world — NDSC is your home.</>,
-      <>Let us carry forward the noble motto of our founders: <em style={{ color: "var(--blue)" }}>Science in Human Welfare</em>. Together, we will make NDSC not just the oldest, but the greatest science club in Bangladesh.&rdquo;</>,
-    ],
-    extra: { href: "/executives", label: "View all executives" },
-  },
-];
-
-const ArrowIcon = () => (
-  <svg viewBox="0 0 14 14" fill="none"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" strokeWidth="1.3" /></svg>
-);
-
-function LeaderCard({ l }: { l: Leader }) {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const check = () => { if (window.location.hash === `#${l.id}`) setOpen(true); };
-    check();
-    window.addEventListener("hashchange", check);
-    return () => window.removeEventListener("hashchange", check);
-  }, [l.id]);
-
-  return (
-    <article id={l.id} className="ledger-leader">
-      <div className="head">
-        <div className="ch-lc-avatar">
-          <Image src={l.img} alt={l.name} width={240} height={260} sizes="(max-width: 640px) 96px, 165px" />
-        </div>
-        <div>
-          <b className="name">{l.name}</b>
-          <span className="role">{l.role}</span>
-          <span className="ab-lc-sub">{l.sub}</span>
-        </div>
-      </div>
-
-      <div className="ab-lc-text">
-        {l.paras.map((p, i) => (
-          <p key={i} className={!open && i === 0 ? "clamp" : undefined} hidden={!open && i > 0}>{p}</p>
-        ))}
-      </div>
-
-      <div className="ab-lc-actions">
-        <button type="button" className="ch-arrowlink" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-          <span>{open ? "Show less" : "Read more"}</span>
-          <span className="ar"><ArrowIcon /></span>
-        </button>
-        {l.extra && (
-          <Link className="ch-arrowlink" href={l.extra.href}>
-            <span>{l.extra.label}</span>
-            <span className="ar"><ArrowIcon /></span>
-          </Link>
-        )}
-      </div>
-    </article>
-  );
-}
-
 const records = [
   [0,28,"The first group portrait, 1958"],
   [4,33,"A fair on campus, 1963"],
@@ -353,11 +264,8 @@ export default function AboutPage() {
 
     <Divisions/>
 
-    <section id="leaders" className="ledger-sheet">
-      <div className="ledger-kicker">Leadership &nbsp; / &nbsp; 2025–26</div>
-      <h2>Voice of our <em>leaders</em></h2>
-      <div className="ledger-voices">{LEADERS.map(l=><LeaderCard key={l.id} l={l}/>)}</div>
-    </section>
+    <Interviews messages={messages}/>
+
     <section className="ledger-goals">
       <div className="ledger-sheet">
         <div className="ledger-kicker">What we work towards</div><h2>Our <em>goals</em></h2>
