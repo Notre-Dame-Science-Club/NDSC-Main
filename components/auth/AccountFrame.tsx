@@ -24,6 +24,7 @@ export function Orrery(){
 }
 
 const pages={
+  admin:[<>Admin <em>login.</em></>, "NDSC Admin Panel · Authorized access only"],
   login:[<>Welcome <em>back.</em></>, "Sign in to your NDSC website account."],
   register:[<>Create an <em>account.</em></>, "Registration is open to students from all institutions."],
   complete:[<>Complete your <em>profile.</em></>, "Your email has been verified. Add your student details to finish."],

@@ -41,8 +41,6 @@
 [data-nd-area=workspace]+#main-content .nd-member-head{
   background:linear-gradient(115deg,var(--bg2),color-mix(in srgb,#bd5728 13%,var(--bg2)))!important;border-radius:10px
 }
-[data-nd-area=admin]+main .nd-admin{background:linear-gradient(110deg,var(--bg3) 38%,color-mix(in srgb,#6b7c96 11%,var(--bg3)))!important}
-[data-nd-area=admin]+main .nd-admin>aside{background:linear-gradient(187deg,#22282f,#111417 75%)!important}
 @media(max-width:760px){
   .nd-community{grid-template-columns:1fr;padding:112px 6vw 50px;gap:18px}
   .nd-community .join-heading{text-align:center}

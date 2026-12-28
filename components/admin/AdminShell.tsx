@@ -1,6 +1,8 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
+import './console.css'
 import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard, Users, CalendarDays, BookOpen, UserCog,
@@ -39,6 +41,13 @@ const NAV_LINKS = [
 // sidebar becomes a slide-in drawer opened from a sticky top bar, so the
 // form-builder and every other admin page get the full viewport width on
 // mobile instead of being squeezed into the sliver left over by a fixed rail.
+
+function AdminBrand() {
+  return <div className="admin-brand">
+    <Image src="/images/cropped-logo.png" alt="" width={44} height={44} priority />
+    <div><h2>NDSC Admin</h2><p>Management Panel</p></div>
+  </div>
+}
 
 function AdminIndex({path, close}: {path:string; close?:()=>void}) {
   const [term, setTerm] = useState('')
@@ -92,12 +101,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   return (
     <div className="nd-admin min-h-screen lg:flex" style={{ background: 'var(--bg3)' }}>
       {/* Top bar — mobile only */}
-      <div className="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4"
+      <div className="admin-mobile-bar lg:hidden sticky top-0 z-40 flex items-center justify-between px-4"
         style={{ background: 'var(--bg2)', borderBottom: '1px solid var(--border)', height: 56 }}>
-        <div className="min-w-0">
-          <h2 className="font-bold text-sm leading-tight truncate" style={{ fontFamily: 'inherit', color: 'var(--blue)' }}>NDSC Admin</h2>
-          <p className="text-[10px] leading-tight truncate" style={{ color: 'var(--muted)' }}>Management Panel</p>
-        </div>
+        <AdminBrand />
         <button
           onClick={() => setMobileOpen(true)}
           className="flex items-center justify-center w-10 h-10 rounded-lg border shrink-0"
@@ -109,16 +115,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
       {/* Sidebar — desktop only */}
       <aside
-        className="hidden lg:flex w-60 min-h-screen fixed top-0 left-0 flex-col"
+        className="hidden lg:flex w-60 h-screen fixed top-0 left-0 flex-col"
         style={{ background: 'var(--bg2)', borderRight: '1px solid var(--border)' }}
       >
-        <div className="p-5 pb-4" style={{ borderBottom: '1px solid var(--border)' }}>
-          <h2 className="font-bold text-base" style={{ fontFamily: 'inherit', color: 'var(--blue)' }}>
-            NDSC Admin
-          </h2>
-          <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>Management Panel</p>
-        </div>
-
+        <div className="admin-brand-band"><AdminBrand /></div>
         <AdminIndex path={pathname} />
 
         <div className="p-4" style={{ borderTop: '1px solid var(--border)' }}>
@@ -150,10 +150,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         inert={!mobileOpen}
       >
         <div className="flex items-center justify-between px-5 py-4 shrink-0" style={{ borderBottom: '1px solid var(--border)' }}>
-          <div>
-            <h2 className="font-bold text-base" style={{ fontFamily: 'inherit', color: 'var(--blue)' }}>NDSC Admin</h2>
-            <p className="text-xs" style={{ color: 'var(--muted)' }}>Management Panel</p>
-          </div>
+          <AdminBrand />
           <button
             onClick={() => setMobileOpen(false)}
             className="flex items-center justify-center w-9 h-9 rounded-lg border shrink-0"
@@ -176,7 +173,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 lg:ml-60 p-4 sm:p-6 lg:p-8 min-h-screen" style={{ color: 'var(--white)' }}>
+      <div className="admin-desk min-w-0 flex-1 lg:ml-60 p-4 sm:p-6 lg:p-8 min-h-screen" style={{ color: 'var(--white)' }}>
         <div className="nd-workline">
           <Link href="/admin">NDSC</Link>
           <span aria-hidden="true">/</span>
@@ -184,7 +181,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <Link href="/" target="_blank" rel="noopener noreferrer">View site <span aria-hidden="true">&nearr;</span></Link>
         </div>
         {children}
-      </main>
+      </div>
     </div>
   )
 }

@@ -1,11 +1,10 @@
 'use client'
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import AccountFrame from '@/components/auth/AccountFrame'
 import Link from 'next/link'
 import { Lock } from 'lucide-react'
 
 export default function AdminLoginPage() {
-  const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -36,86 +35,24 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg3)' }}>
-      <div className="fixed inset-0 pointer-events-none"
-        style={{ backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(var(--blue-rgb), 0.03) 0%, transparent 70%)' }} />
-
-      <div className="relative w-full max-w-sm mx-4">
-        <div className="absolute -inset-1 rounded-2xl opacity-20 blur-xl"
-          style={{ background: 'radial-gradient(circle, var(--blue) 0%, transparent 70%)' }} />
-
-        <div className="relative rounded-2xl p-8 border"
-          style={{ background: 'var(--bg2)', borderColor: 'var(--border)' }}>
-
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full mb-4"
-              style={{ background: 'rgba(var(--blue-rgb), 0.1)', border: '1px solid rgba(var(--blue-rgb), 0.3)' }}>
-              <Lock size={22} style={{ color: 'var(--blue)' }} />
-            </div>
-            <h1 className="text-xl font-bold mb-1"
-              style={{ fontFamily: 'inherit', color: 'var(--blue)' }}>
-              Admin Login
-            </h1>
-            <p className="text-xs" style={{ color: 'var(--muted)' }}>NDSC Admin Panel — Authorized Access Only</p>
-          </div>
-
-          {error && (
-            <div className="px-4 py-3 rounded-lg mb-5 text-sm border"
-              style={{ background: 'rgba(255,50,50,0.08)', borderColor: 'rgba(var(--danger-rgb), 0.3)', color: 'var(--danger-soft)' }}>
-              {error}
-            </div>
-          )}
-
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-medium mb-1.5 uppercase tracking-wider"
-                style={{ color: 'var(--muted)' }}>Admin Email</label>
-              <input
-                type="email" value={email} onChange={e => setEmail(e.target.value)}
-                placeholder="admin@ndscbd.net"
-                onKeyDown={e => e.key === 'Enter' && submit()}
-                className="w-full rounded-lg px-3 py-2.5 text-sm outline-none"
-                style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)', color: 'var(--white)' }}
-                onFocus={e => e.target.style.borderColor = 'var(--blue)'}
-                onBlur={e => e.target.style.borderColor = 'var(--border)'}
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium mb-1.5 uppercase tracking-wider"
-                style={{ color: 'var(--muted)' }}>Password</label>
-              <input
-                type="password" value={password} onChange={e => setPassword(e.target.value)}
-                placeholder="••••••••"
-                onKeyDown={e => e.key === 'Enter' && submit()}
-                className="w-full rounded-lg px-3 py-2.5 text-sm outline-none"
-                style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)', color: 'var(--white)' }}
-                onFocus={e => e.target.style.borderColor = 'var(--blue)'}
-                onBlur={e => e.target.style.borderColor = 'var(--border)'}
-              />
-            </div>
-
-            <button
-              onClick={submit} disabled={loading}
-              className="w-full py-2.5 rounded-lg font-semibold text-sm text-black mt-2"
-              style={{
-                background: loading ? 'rgba(var(--blue-rgb), 0.5)' : 'var(--blue)',
-                fontFamily: 'inherit',
-                letterSpacing: '0.05em',
-                cursor: loading ? 'not-allowed' : 'pointer',
-              }}>
-              {loading ? 'Verifying...' : 'Login'}
-            </button>
-
-            <div className="text-center pt-1">
-              <Link href="/login" className="text-xs hover:text-white transition-colors"
-                style={{ color: 'var(--muted)' }}>
-                ← Back to Login
-              </Link>
-            </div>
-          </div>
+    <AccountFrame mode="admin">
+      <form noValidate onSubmit={event => { event.preventDefault(); if (!loading) void submit() }} className="space-y-5">
+        {error && <p role="alert" className="text-sm">{error}</p>}
+        <div>
+          <label htmlFor="admin-email">Admin Email</label>
+          <input id="admin-email" name="email" type="email" autoComplete="username"
+            value={email} onChange={e => setEmail(e.target.value)} placeholder="admin@ndscbd.net" />
         </div>
-      </div>
-    </div>
+        <div>
+          <label htmlFor="admin-password">Password</label>
+          <input id="admin-password" name="password" type="password" autoComplete="current-password"
+            value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" />
+        </div>
+        <button type="submit" disabled={loading}>
+          <Lock size={16} aria-hidden="true" />{loading ? 'Verifying…' : 'Login'}
+        </button>
+        <Link href="/login" className="account-switch text-center">Back to Login</Link>
+      </form>
+    </AccountFrame>
   )
 }

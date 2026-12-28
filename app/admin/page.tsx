@@ -1,3 +1,5 @@
+import { Orrery } from '@/components/auth/AccountFrame'
+import { ArrowUpRight } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { authCookies } from '@/lib/config/site'
 import { readSessionCookie } from '@/lib/api/session-cookie'
@@ -29,28 +31,28 @@ export default async function AdminDashboard() {
   const adminEmail = session.email || 'Admin'
 
   return (
-    <div>
-      <div className="nd-admin-title mb-8">
-        <h1 className="text-2xl font-bold mb-1" style={{ fontFamily: 'inherit', color: 'var(--blue)' }}>
-          Dashboard
-        </h1>
-        <p className="text-sm" style={{ color: 'var(--muted)' }}>Welcome back, {adminEmail}</p>
-      </div>
+    <div className="admin-overview">
+      <header className="nd-admin-title">
+        <Orrery />
+        <div className="admin-edition">Notre Dame Science Club</div>
+        <h1>Dashboard</h1>
+        <p>Welcome back, <strong>{adminEmail}</strong></p>
+      </header>
 
-      <div className="nd-admin-directory grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="nd-admin-directory">
         {DASHBOARD_CARDS.map((card, index) => (
           <a
             key={card.href}
             data-position={String(index + 1).padStart(2, '0')}
             href={card.href}
-            className="block rounded-xl p-5 border transition-all hover:border-[color:var(--blue)] hover:scale-[1.02]"
-            style={{ background: 'var(--bg2)', borderColor: 'var(--border)' }}
+            className="admin-tool"
           >
-            <div className="mb-3" style={{ color: 'var(--blue)' }}><card.icon size={28} /></div>
-            <h3 className="font-bold text-sm mb-1" style={{ fontFamily: 'inherit', color: 'var(--white)' }}>
-              {card.label}
-            </h3>
-            <p className="text-xs" style={{ color: 'var(--muted)' }}>{card.desc}</p>
+            <div className="admin-tool-symbol"><card.icon size={22} aria-hidden="true" /></div>
+            <div className="admin-tool-copy">
+              <h3>{card.label}</h3>
+              <p>{card.desc}</p>
+            </div>
+            <ArrowUpRight size={17} className="admin-tool-arrow" aria-hidden="true" />
           </a>
         ))}
       </div>
