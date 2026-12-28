@@ -56,7 +56,7 @@ export default function SessionGallery({ urls, title }: { urls: string[], title:
   const caption = (i: number) => title + ' — Photo ' + (i + 1) + ' of ' + total
 
   return (
-    <section className="nd-session-photos" aria-label="Photo gallery" ref={root}>
+    <section id="photographs" className="nd-session-photos" aria-label="Photo gallery" ref={root}>
       <header>
         <h2>Photo <em>gallery</em></h2>
         <span>{number(total)} {total === 1 ? 'frame' : 'frames'}</span>

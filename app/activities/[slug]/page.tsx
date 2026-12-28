@@ -1,4 +1,5 @@
 import "../programme.css";
+import "./story.css";
 import { supabaseAdmin } from '@/lib/supabase'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -7,7 +8,7 @@ import PdfViewer from './PdfViewer'
 import RegistrationCTA from './RegistrationCTA'
 import { flowModeOf, type FlowMode } from '@/lib/entryMode'
 import { normalizeUploadUrl, normalizeUploadUrls } from '@/lib/uploadUrl'
-import { CalendarDays, MapPin, FileText, Download } from 'lucide-react'
+import { CalendarDays, MapPin, FileText, Download, ArrowLeft, ArrowDown, ArrowUpRight } from 'lucide-react'
 import { ActivityIcon } from '@/lib/activityIcons'
 
 export const dynamic = 'force-dynamic'
@@ -20,18 +21,25 @@ function getYoutubeId(url: string) {
 
 function renderMarkdown(text: string) {
   if (!text) return ''
-  // Escape HTML first (same order as NDSCBot's parseMarkdown), so admin- or
-  // user-supplied text can't inject markup; the replacements below then add
-  // only the tags we intend.
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/^## (.+)$/gm, '<h2 style="font-size:1.25rem;font-weight:700;margin:1.5rem 0 0.5rem;color:var(--white)">$1</h2>')
-    .replace(/^### (.+)$/gm, '<h3 style="font-size:1rem;font-weight:700;margin:1.25rem 0 0.5rem;color:var(--white)">$1</h3>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--white)">$1</strong>')
-    .replace(/^- (.+)$/gm, '<li style="margin-left:1.5rem;list-style:disc;color:#a0b4c8">$1</li>')
-    .replace(/\n\n/g, '</p><p style="margin:0.75rem 0;color:#a0b4c8;line-height:1.7">')
+  const lines = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').split(/\r?\n/)
+  const blocks: string[] = []
+  let inList = false
+  for (const line of lines) {
+    if (line.startsWith('- ')) {
+      if (!inList) blocks.push('<ul>')
+      inList = true
+      blocks.push('<li>' + line.slice(2) + '</li>')
+      continue
+    }
+    if (inList) blocks.push('</ul>')
+    inList = false
+    if (line.startsWith('### ')) blocks.push('<h3>' + line.slice(4) + '</h3>')
+    else if (line.startsWith('## ')) blocks.push('<h2>' + line.slice(3) + '</h2>')
+    else if (line.trim()) blocks.push('<p>' + line + '</p>')
+  }
+  if (inList) blocks.push('</ul>')
+  return blocks.join('')
 }
 
 export default async function SessionDetailPage({
@@ -128,75 +136,76 @@ export default async function SessionDetailPage({
   }
 
   return (
-    <div className="session-detail min-h-screen" style={{ paddingTop: '72px', background: 'var(--bg)' }}>
+    <div className="session-detail nd-story">
+      <section className="nd-story-top">
+        <div className="nd-story-inner">
+          <Link className="nd-return" href={typeSlug ? '/activities?tab=' + typeSlug : '/activities'}>
+            <ArrowLeft size={17} /> Back to {typeName}
+          </Link>
+          <div className="nd-story-lead" data-poster={!!session.cover_image_url}>
+            <div className="nd-story-copy">
+              <div className="nd-story-labels">
+                <span className="px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5"
+                  style={{ background: 'rgba(var(--blue-rgb), 0.1)', color: 'var(--blue)', border: '1px solid rgba(var(--blue-rgb), 0.3)' }}>
+                  <ActivityIcon icon={typeIcon} size={12} /> {typeName}
+                </span>
+                {versionLabel && (
+                  <span className="px-3 py-1 rounded-full text-xs font-bold"
+                    style={{ background: 'rgba(var(--blue-rgb), 0.06)', color: '#6a9fbf', border: '1px solid rgba(var(--blue-rgb), 0.15)' }}>
+                    {versionLabel}
+                  </span>
+                )}
+                {session.reg_status && (
+                  <span className="px-3 py-1 rounded-full text-xs font-bold"
+                    style={{ background: 'rgba(255, 176, 32, 0.1)', color: '#ffb020', border: '1px solid rgba(255, 176, 32, 0.3)' }}>
+                    {session.reg_status}
+                  </span>
+                )}
+                {session.reg_deadline && (
+                  <span className="px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5"
+                    style={{ background: 'rgba(var(--blue-rgb), 0.06)', color: '#6a9fbf', border: '1px solid rgba(var(--blue-rgb), 0.15)' }}>
+                    <CalendarDays size={12} /> Deadline: {new Date(session.reg_deadline).toLocaleString('en-BD', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' })}
+                  </span>
+                )}
+              </div>
 
-      <div className="max-w-4xl mx-auto px-4 pt-8 pb-4">
-        <Link href={typeSlug ? `/activities?tab=${typeSlug}` : '/activities'}
-          className="inline-flex items-center gap-2 text-sm transition-colors hover:text-white"
-          style={{ color: 'var(--muted)' }}>
-          ← Back to {typeName}
-        </Link>
-      </div>
+              <h1 className="nd-activity-title" data-long={session.title.length > 68}>
+                {session.title}
+              </h1>
 
-      <div className="max-w-4xl mx-auto px-4 pb-20">
+              <div className="nd-story-facts">
+                {session.event_dates && session.event_dates.length > 0 ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarDays size={14} /> {session.event_dates.map((d: string) =>
+                      new Date(d).toLocaleDateString('en-BD', { month: 'short', day: 'numeric', timeZone: 'Asia/Dhaka' })
+                    ).join(' · ')}
+                    {session.event_dates.length > 1 && ` (${session.event_dates.length}-day event)`}
+                  </span>
+                ) : session.session_date && (
+                  <span className="inline-flex items-center gap-1.5"><CalendarDays size={14} /> {new Date(session.session_date).toLocaleDateString('en-BD', {
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Dhaka'
+                  })}</span>
+                )}
+                {session.location && <span className="inline-flex items-center gap-1.5"><MapPin size={14} /> {session.location}</span>}
+              </div>
 
-        {!session.cover_image_url && recording}
-
-        {session.cover_image_url && (
-          <div className="rounded-2xl overflow-hidden mb-8 border" style={{ borderColor: 'var(--border)' }}>
-            <img src={session.cover_image_url} alt={session.title}
-              style={session.image_display_mode === 'native'
-                ? { width: '100%', height: 'auto', objectFit: 'contain' }
-                : { width: '100%', maxHeight: '75svh', objectFit: 'contain' }} />
+              {session.gallery_urls.length > 0 && (
+                <a href="#photographs" className="nd-gallery-jump"><ArrowDown size={16} /> View gallery <span>{session.gallery_urls.length}</span></a>
+              )}
+            </div>
+            {session.cover_image_url && (
+              <figure className="nd-story-art" data-native={session.image_display_mode === 'native'}>
+                <a href={session.cover_image_url} target="_blank" rel="noreferrer" aria-label="View full-size artwork">
+                  <img src={session.cover_image_url} alt={session.title} fetchPriority="high" />
+                  <span><ArrowUpRight size={19} /></span>
+                </a>
+              </figure>
+            )}
           </div>
-        )}
-
-        <div className="flex items-center gap-2 mb-4 flex-wrap">
-          <span className="px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5"
-            style={{ background: 'rgba(var(--blue-rgb), 0.1)', color: 'var(--blue)', border: '1px solid rgba(var(--blue-rgb), 0.3)' }}>
-            <ActivityIcon icon={typeIcon} size={12} /> {typeName}
-          </span>
-          {versionLabel && (
-            <span className="px-3 py-1 rounded-full text-xs font-bold"
-              style={{ background: 'rgba(var(--blue-rgb), 0.06)', color: '#6a9fbf', border: '1px solid rgba(var(--blue-rgb), 0.15)' }}>
-              {versionLabel}
-            </span>
-          )}
-          {session.reg_status && (
-            <span className="px-3 py-1 rounded-full text-xs font-bold"
-              style={{ background: 'rgba(255, 176, 32, 0.1)', color: '#ffb020', border: '1px solid rgba(255, 176, 32, 0.3)' }}>
-              {session.reg_status}
-            </span>
-          )}
-          {session.reg_deadline && (
-            <span className="px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5"
-              style={{ background: 'rgba(var(--blue-rgb), 0.06)', color: '#6a9fbf', border: '1px solid rgba(var(--blue-rgb), 0.15)' }}>
-              <CalendarDays size={12} /> Deadline: {new Date(session.reg_deadline).toLocaleString('en-BD', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' })}
-            </span>
-          )}
         </div>
-
-        <h1 className="nd-activity-title text-3xl md:text-4xl font-black mb-5"
-          style={{ fontFamily: 'inherit', color: 'var(--white)' }}>
-          {session.title}
-        </h1>
-
-        <div className="flex flex-wrap gap-4 text-sm mb-6" style={{ color: 'var(--muted)' }}>
-          {session.event_dates && session.event_dates.length > 0 ? (
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarDays size={14} /> {session.event_dates.map((d: string) =>
-                new Date(d).toLocaleDateString('en-BD', { month: 'short', day: 'numeric', timeZone: 'Asia/Dhaka' })
-              ).join(' · ')}
-              {session.event_dates.length > 1 && ` (${session.event_dates.length}-day event)`}
-            </span>
-          ) : session.session_date && (
-            <span className="inline-flex items-center gap-1.5"><CalendarDays size={14} /> {new Date(session.session_date).toLocaleDateString('en-BD', {
-              weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Dhaka'
-            })}</span>
-          )}
-          {session.location && <span className="inline-flex items-center gap-1.5"><MapPin size={14} /> {session.location}</span>}
-        </div>
-
+      </section>
+      <div className="nd-story-body">
+        {!session.cover_image_url && recording}
         {/* Registration CTA — the Form Builder graph is now the canonical
             registration system for activities, the same one olympiads use
             via /register/olympiad/<id>. RegistrationCTA checks real
@@ -220,11 +229,7 @@ export default async function SessionDetailPage({
         )}
 
         {session.description && (
-          <div className="rounded-2xl border p-8 mb-8"
-            style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
-            <p style={{ color: '#a0b4c8', lineHeight: 1.8 }}
-              dangerouslySetInnerHTML={{ __html: renderMarkdown(session.description) }} />
-          </div>
+          <article className="nd-story-prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(session.description) }} />
         )}
 
         {session.cover_image_url && recording}
