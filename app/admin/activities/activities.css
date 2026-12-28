@@ -74,8 +74,11 @@
   .activity-columns button[aria-label]{width:40px;height:40px}
 }
 @container (max-width:370px){
+  .activity-columns>div{padding:11px}
+  .activity-columns [data-current]{padding-inline:9px;gap:6px}
+  .activity-columns [data-current]>.flex-1{min-width:0}
   .activity-columns [data-current],.activity-columns .session-entry>div{flex-wrap:wrap}
-  .activity-columns :is([data-current],.session-entry>div)>.flex-1{min-width:min(145px,100%)}
+  .activity-columns .session-entry>div>.flex-1{min-width:min(145px,100%)}
   .activity-columns :is([data-current],.session-entry>div)>.flex:last-child{margin-left:auto;gap:8px}
 }
 @media(max-width:620px){

@@ -1,0 +1,134 @@
+.olympiad-page{
+  --oly-ink:#10284c;--oly-blue:#114fc6;--oly-slate:#485f7c;
+  color:var(--oly-ink);background:#f6f9fe;font-family:var(--nd-face)
+}
+.oly-bound{width:min(88%,1260px);margin-inline:auto}
+.oly-sky{
+  position:relative;isolation:isolate;overflow:clip;color:white;
+  background:radial-gradient(ellipse 43% 83% at 76% 53%,#4683d7 0%,#194d92 38%,transparent 86%),
+    linear-gradient(112deg,#041330 6%,#092658 65%,#0b2552);
+}
+.oly-sky:before{
+  content:"";position:absolute;inset:0;z-index:-1;opacity:.54;
+  background:radial-gradient(1.2px 1.2px at 8% 21%,#eff8ff,transparent) 0 0/107px 89px,
+    radial-gradient(1px 1px at 32% 83%,#def,transparent) 0 0/153px 179px,
+    radial-gradient(1.7px 1.7px at 91% 35%,#ffdeb0,transparent) 0 0/241px 167px;
+  mask-image:linear-gradient(100deg,#0004,#000)
+}
+.oly-intro{
+  position:relative;display:grid;grid-template-columns:54% 46%;align-items:center;
+  padding-block:calc(var(--navbar-height,72px) + clamp(60px,5.1vw,92px)) clamp(54px,5.2vw,94px)
+}
+.oly-heading{position:relative;z-index:1}
+#main-content .olympiad-page .oly-heading h1{
+  font:550 clamp(72px,8.2vw,128px)/.94 var(--nd-face)!important;
+  color:#f8fbff!important;letter-spacing:-.065em!important;text-align:left;margin:0
+}
+#main-content .olympiad-page .oly-heading h1 span{
+  display:block;color:#ffe0a6!important;font:italic 400 1.2em/1 var(--nd-book);
+  letter-spacing:-.04em;margin-top:.02em
+}
+.oly-heading p{
+  font:450 clamp(16px,1.34vw,21px)/1.5 var(--nd-face);color:#d9eaff;
+  letter-spacing:-.012em;max-width:40ch;margin-block:22px 29px;text-wrap:pretty
+}
+.oly-jump,.oly-action{
+  font:600 15px/1.4 var(--nd-face);padding:13px 22px;border-radius:32px;
+  display:inline-flex;align-items:center;justify-content:center;gap:17px;min-height:50px;
+  max-width:100%;text-decoration:none;text-align:center
+}
+.oly-jump{background:#fff2d7;color:#102443;box-shadow:0 5px 18px #04163626}
+.oly-jump:hover{background:white}
+.oly-medal{display:block;overflow:visible;width:100%;max-width:560px;margin:auto;pointer-events:none}
+.oly-pendant{filter:drop-shadow(0 17px 13px #02143366);transform-origin:300px -170px}
+.oly-tracks{transform-origin:300px 300px}
+.oly-rounds{padding-block:clamp(36px,5vw,74px) clamp(70px,9vw,130px);scroll-margin-top:calc(var(--navbar-height,72px) + 15px)}
+.oly-section-head{display:flex;align-items:center;gap:18px;margin-bottom:26px}
+.oly-section-head:after{content:"";height:1px;flex:1;background:#c7d7e9}
+.oly-section-head h2{
+  font:550 clamp(29px,3.3vw,52px)/1.12 var(--nd-face);letter-spacing:-.045em;
+  color:var(--oly-ink);text-wrap:balance
+}
+.oly-section-head>span{font:500 14px/1 var(--nd-index);color:var(--oly-blue);padding:8px 12px;background:#e3eeff;border-radius:18px}
+.oly-list{display:grid;grid-template-columns:minmax(0,1fr);gap:23px}
+.oly-round,.oly-notice{
+  background:white;border-radius:26px;border:1px solid #dae5f4;
+  box-shadow:0 14px 38px -22px #20487735,0 3px 7px #1b478409
+}
+.oly-notice{display:flex;align-items:center;gap:16px;padding:clamp(24px,4vw,54px);color:var(--oly-slate)}
+.oly-notice a{color:var(--oly-blue);text-decoration:underline;text-underline-offset:3px}
+.oly-round{
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:center;
+  padding:clamp(14px,1.7vw,24px);gap:clamp(24px,4vw,65px)
+}
+.oly-round:has(.oly-art){grid-template-columns:minmax(0, .92fr) minmax(0,1fr)}
+.oly-art{overflow:hidden;border-radius:16px;background:linear-gradient(130deg,#f5f9ff,#e2ebf8);border:1px solid #e3ebf6}
+.oly-art img{display:block;width:100%;height:auto;max-height:390px;object-fit:contain}
+.oly-copy{padding:14px clamp(6px,2vw,34px) 14px 0;min-width:0;overflow-wrap:anywhere}
+.oly-copy:only-child{padding-inline:clamp(5px,1.6vw,24px)}
+.oly-copy h3{font:600 clamp(27px,3vw,46px)/1.12 var(--nd-face);letter-spacing:-.044em;color:var(--oly-ink);margin-top:14px}
+.oly-copy p{font:450 clamp(15px,1.15vw,18px)/1.55 var(--nd-face);color:var(--oly-slate);margin-top:11px;max-width:68ch}
+.oly-copy .oly-reason{font-weight:600;color:var(--oly-ink)}
+.oly-kind{display:inline-flex;align-items:center;gap:8px;color:#124faf;font:550 12px/1.4 var(--nd-index);text-transform:uppercase;letter-spacing:.09em}
+.oly-kind[data-status]:before{content:"";border-radius:50%;width:7px;height:7px;background:currentColor}
+.oly-kind[data-status=open]{color:#007459}
+.oly-kind[data-status=closed]{color:#a7313e}
+.oly-kind[data-status=inactive]{color:#556680}
+.oly-meta:not(:empty){display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.oly-meta span{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:9px;background:#edf4ff;color:#274572;font-size:14px}
+.olympiad-page :is(a,span,p) svg,.oly-notice svg{flex:none}
+.oly-action{background:var(--oly-blue);color:#fff;margin-top:23px;box-shadow:0 5px 14px #0b4ab620}
+.oly-action:hover:not(:disabled){background:#073b9f}
+.oly-action:disabled{background:#eaf0f7;color:#52647e;box-shadow:none;cursor:not-allowed}
+.olympiad-page a:focus-visible{outline:3px solid currentColor;outline-offset:-5px}
+.oly-notice a:focus-visible{outline-offset:3px}
+@media(max-width:800px){
+  .oly-bound{width:90%}
+  .oly-intro{grid-template-columns:56% 44%}
+  .oly-medal{width:119%;margin-left:-8%}
+  .oly-round:has(.oly-art){grid-template-columns:minmax(0,1fr)}
+  .oly-copy{padding:0 9px 10px}
+  .oly-art img{max-height:345px}
+  .oly-notice{align-items:flex-start}
+}
+@media(max-width:620px){
+  .oly-intro{
+    display:flex;flex-direction:column-reverse;gap:0;
+    padding-block:calc(var(--navbar-height,68px) + 20px) 38px
+  }
+  .oly-heading{width:100%;text-align:center}
+  #main-content .olympiad-page .oly-heading h1{
+    text-align:center;font-size:clamp(35px,9vw,52px)!important;
+    letter-spacing:-.055em!important
+  }
+  #main-content .olympiad-page .oly-heading h1 span{
+    font-size:clamp(58px,16vw,84px);margin-top:3px
+  }
+  .oly-medal{width:clamp(220px,62vw,294px);margin:-18px auto -15px}
+  .oly-heading p{font-size:16px;margin:14px auto 21px;max-width:34ch;text-wrap:balance}
+  .oly-sky{background:radial-gradient(ellipse 85% 52% at 50% 23%,#357bd0,#103b79 52%,transparent),#081c41}
+  .oly-section-head{gap:10px;justify-content:space-between;margin-bottom:18px}
+  .oly-section-head h2{font-size:clamp(24px,6.85vw,34px)}
+  .oly-section-head:after{display:none}
+  .oly-section-head>span{font-size:12px;flex:none}
+  .oly-round{padding:10px;gap:20px;border-radius:22px}
+  .oly-art{border-radius:13px}
+  .oly-copy h3{margin-top:8px}
+  .oly-action{width:100%;margin-top:19px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .oly-tracks{animation:oly-orbit 96s linear infinite}
+  .oly-pendant{animation:oly-sway 7s ease-in-out infinite alternate}
+  .oly-shine{animation:oly-light 7s ease-in-out infinite}
+  .oly-heading h1,.oly-heading p,.oly-jump,.oly-round{animation:oly-lift .65s cubic-bezier(.22,.65,.25,1) both}
+  .oly-heading p{animation-delay:.08s}
+  .oly-jump{animation-delay:.16s}
+  .oly-jump,.oly-action,.oly-round,.oly-action svg,.oly-jump svg{transition:background-color .2s,box-shadow .3s,translate .25s}
+  .oly-round:focus-within,.oly-round:hover{box-shadow:0 18px 48px -20px #15468938}
+  .oly-action:hover svg{translate:2px -2px}
+  .oly-jump:hover svg{translate:0 3px}
+}
+@keyframes oly-lift{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes oly-orbit{to{transform:rotate(360deg)}}
+@keyframes oly-sway{from{transform:rotate(-1.75deg)}to{transform:rotate(1.75deg)}}
+@keyframes oly-light{0%,62%{transform:translateX(0)}93%,100%{transform:translateX(780px)}}

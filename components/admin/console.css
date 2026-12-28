@@ -25,6 +25,7 @@
 }
 .nd-admin>aside {height:100dvh;z-index:45}
 .nd-admin>aside[role=dialog]{z-index:51}
+.nd-admin>aside[inert]{box-shadow:none!important}
 .admin-brand,.nd-index-search,.nd-admin-link,.nd-workline {display:flex;align-items:center;gap:11px}
 .admin-brand-band{padding:24px 18px 18px}
 .admin-brand img{border-radius:50%;box-shadow:0 0 0 3px #e5f0ff}

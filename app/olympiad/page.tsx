@@ -1,8 +1,9 @@
 'use client'
-import ClubPlate from "@/components/layout/ClubPlate";
+import OlympiadMedal from './OlympiadMedal'
+import './olympiad.css'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Calendar, CheckCircle, Clock, Loader2, X } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Calendar, Clock, Layers, Loader2, Timer, Trophy } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { isNDCStudent } from '@/types/database'
 import { safeCssColor } from '@/lib/safeStyle'
@@ -99,6 +100,7 @@ export default function OlympiadListPage() {
   const [olympiads, setOlympiads] = useState<Olympiad[]>([])
   const [activityCards, setActivityCards] = useState<ActivityCard[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadingActivities, setLoadingActivities] = useState(true)
   const [resuming, setResuming] = useState(true)
   const [resumeTarget, setResumeTarget] = useState<string | null>(null)
   // Map of activity session IDs to their slug/title for parent activity linking
@@ -179,6 +181,7 @@ export default function OlympiadListPage() {
         if (Array.isArray(rows)) setActivityCards(rows as ActivityCard[])
       })
       .catch(() => {})
+      .finally(() => setLoadingActivities(false))
   }, [])
 
   // If we're on the page just to resume a saved registration, bounce to
@@ -225,179 +228,112 @@ export default function OlympiadListPage() {
   const order: Record<Card['status'], number> = { open: 0, scheduled: 1, closed: 2, inactive: 3 }
   cards.sort((a, b) => order[a.status] - order[b.status])
 
-  const accent = 'var(--blue)'
-  const bg = 'var(--bg1, var(--surface-deep))'
-
-  if (loading || resuming) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: bg }}>
-        <div className="flex items-center gap-2" style={{ color: 'var(--muted)' }}>
-          <Loader2 size={18} className="animate-spin" /> Loading olympiads…
-        </div>
-      </div>
-    )
-  }
-
+  const count = cards.length + activityCards.length
+  const pending = loading || loadingActivities || resuming
   return (
-    <div className="min-h-screen py-16 px-4" style={{ background: bg }}>
-      <div className="max-w-4xl mx-auto">
-        <div className="nd-olympiads mb-12">
-          <ClubPlate kind="olympiad"/>
-          <h1 className="text-3xl font-bold mb-3" style={{ fontFamily: 'inherit', color: accent }}>
-            NDSC <span>Olympiads</span>
-          </h1>
-          <p className="text-sm" style={{ color: 'var(--muted)' }}>
-            Take part in NDSC science olympiads, test your knowledge, and win prizes.
-          </p>
+    <div className="olympiad-page">
+      <header className="oly-sky">
+        <div className="oly-bound oly-intro">
+          <div className="oly-heading">
+            <h1>NDSC <span>Olympiads</span></h1>
+            <p>Choose a round, check who can compete and register for your next science challenge.</p>
+            <a href="#rounds" className="oly-jump">View rounds <ArrowDown size={17} aria-hidden="true" /></a>
+          </div>
+          <OlympiadMedal />
         </div>
-
-        {cards.length === 0 && activityCards.length === 0 && (
-          <p className="text-center py-12" style={{ color: 'var(--border-soft)' }}>
-            No olympiads open right now. Check back soon.
-          </p>
-        )}
-
-        <div className="space-y-4">
-          {activityCards.map(c => (
-            <ActivityOlympiadCard key={c.category_id} card={c} />
-          ))}
-          {cards.map(c => (
-            <OlympiadCard key={c.olympiad.id} card={c} activitySessions={activitySessions} />
-          ))}
+      </header>
+      <section className="oly-bound oly-rounds" id="rounds" aria-labelledby="oly-title">
+        <div className="oly-section-head">
+          <h2 id="oly-title">Competition rounds</h2>
+          {!pending && <span>{String(count).padStart(2, '0')}</span>}
         </div>
+        <div className="oly-list" aria-busy={pending}>
+          {pending ? (
+            <p className="oly-notice" role="status"><Loader2 className="animate-spin" size={20} /> Loading olympiads…</p>
+          ) : count === 0 ? (
+            <div className="oly-notice">
+              <Trophy size={28} aria-hidden="true" />
+              <p>No rounds are listed yet. Check back soon or <Link href="/activities">explore club activities</Link>.</p>
+            </div>
+          ) : (
+            <>
+              {activityCards.map(c => <ActivityOlympiadCard key={c.category_id} card={c} />)}
+              {cards.map(c => <OlympiadCard key={c.olympiad.id} card={c} activitySessions={activitySessions} />)}
+            </>
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}
 
-        <p className="text-center text-xs mt-10" style={{ color: 'var(--border-soft)' }}>
-          Some rounds are a segment of an Activity event — those register through that event's own form so your info is only entered once.
-        </p>
-      </div>
+function RoundArtwork({ src }: { src?: string | null }) {
+  const [failed, setFailed] = useState(false)
+  if (!src || failed) return null
+  return (
+    <div className="oly-art">
+      <img src={src} alt="" onError={() => setFailed(true)} />
     </div>
   )
 }
 
 function ActivityOlympiadCard({ card }: { card: ActivityCard }) {
-  const accent = 'var(--cat-teal)'
-  const cardStyle: React.CSSProperties = {
-    background: 'var(--surface-deep)',
-    border: '1px solid var(--border)',
-    borderRadius: 16,
-    borderLeft: `3px solid ${accent}`,
-  }
+  const eventName = card.session_title?.trim()
+  const name = card.name?.trim()
+  const showParent = eventName && eventName.toLowerCase() !== name?.toLowerCase()
   return (
-    <div className="olympiad-entry flex gap-5 p-5" style={cardStyle}>
-      {card.cover_image_url && (
-        <img src={card.cover_image_url} alt="" className="w-24 h-24 rounded-xl object-cover flex-shrink-0" />
-      )}
-      <div className="flex-1">
-        <div className="flex items-center gap-2 mb-1 flex-wrap">
-          <h2 className="font-bold text-lg" style={{ color: 'var(--white-soft)' }}>{card.name}</h2>
-          <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full inline-flex items-center gap-1"
-            style={{ background: 'rgba(var(--cat-teal-rgb), 0.12)', color: accent }}>
-            Part of {card.session_title}
-          </span>
-        </div>
-        {card.description && <p className="text-sm" style={{ color: 'var(--muted)' }}>{card.description}</p>}
-        <p className="text-xs mt-1" style={{ color: 'var(--border-soft)' }}>
-          Register through the {card.session_title} event — your info carries over, no separate form.
-        </p>
+    <article className="oly-round">
+      <RoundArtwork key={card.cover_image_url ?? undefined} src={card.cover_image_url} />
+      <div className="oly-copy">
+        <div className="oly-kind"><Layers size={15} aria-hidden="true" /> Event round</div>
+        <h3>{name || eventName}</h3>
+        {card.description && <p>{card.description}</p>}
+        <p>Register through {showParent ? eventName : 'the event'} to enter this round. No separate form is needed.</p>
+        {card.session_slug && (
+          <Link className="oly-action" href={`/register/activity/${card.session_id}`}>
+            <span>Register via Activity</span><ArrowUpRight size={18} aria-hidden="true" />
+          </Link>
+        )}
       </div>
-      {card.session_slug ? (
-        <Link
-          href={`/register/activity/${card.session_id}`}
-          className="self-center px-5 py-2.5 rounded-xl text-sm font-bold flex-shrink-0 inline-flex items-center gap-1.5"
-          style={{ background: accent, color: '#000' }}>
-          Register via Activity <ArrowRight size={14} />
-        </Link>
-      ) : null}
-    </div>
+    </article>
   )
 }
 
 function OlympiadCard({ card, activitySessions }: { card: Card; activitySessions: Record<string, { slug: string; title: string }> }) {
   const { olympiad: o, status, reason } = card
   const isOpen = status === 'open'
-  const isScheduled = status === 'scheduled'
-  const isGreyed = !isOpen
   const parentActivity = o.parent_activity_session_id ? activitySessions[o.parent_activity_session_id] : null
-
-  // theme_accent_color is stored in the DB: only a real colour may reach inline styles.
   const themeAccent = safeCssColor(o.theme_accent_color)
-  const accent = themeAccent || 'var(--blue)'
-  const cardStyle: React.CSSProperties = {
-    background: 'var(--surface-deep)',
-    border: '1px solid var(--border)',
-    borderRadius: 16,
-    borderLeft: themeAccent ? `3px solid ${themeAccent}` : '1px solid var(--border)',
-    opacity: isGreyed ? 0.7 : 1,
-    filter: status === 'inactive' ? 'grayscale(0.5)' : undefined,
-  }
-  const ctaStyle: React.CSSProperties = isOpen
-    ? { background: accent, color: '#fff' }
-    : { background: 'var(--surface-alt)', color: 'var(--border-soft)', border: '1px solid var(--border)' }
-
-  // Status badge
-  let badge: { text: string; color: string; bg: string; icon?: any } | null = null
-  if (status === 'open') badge = { text: 'Open', color: 'var(--cat-teal)', bg: 'rgba(var(--cat-teal-rgb), 0.12)', icon: CheckCircle }
-  else if (status === 'scheduled') badge = { text: 'Scheduled', color: 'var(--blue)', bg: 'rgba(var(--blue-rgb), 0.12)', icon: Clock }
-  else if (status === 'closed') badge = { text: 'Closed', color: 'var(--danger-soft)', bg: 'rgba(var(--danger-rgb), 0.12)', icon: X }
-  else if (status === 'inactive') badge = { text: 'Inactive', color: 'var(--muted)', bg: 'rgba(255,255,255,0.04)' }
+  const art = o.theme_header_logo_url || o.cover_image_url
+  const destination = parentActivity
+    ? `/activities/${parentActivity.slug}/register`
+    : `/register/olympiad/${o.id}`
 
   return (
-    <div className="olympiad-entry flex gap-5 p-5" style={cardStyle}>
-      {(o.theme_header_logo_url || o.cover_image_url) && (
-        <img src={o.theme_header_logo_url || o.cover_image_url} alt="" className="w-24 h-24 rounded-xl object-cover flex-shrink-0" />
-      )}
-      <div className="flex-1">
-        <div className="flex items-center gap-2 mb-1 flex-wrap">
-          <h2 className="font-bold text-lg" style={{ color: 'var(--white-soft)' }}>{o.name}</h2>
-          {badge && (
-            <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full inline-flex items-center gap-1"
-              style={{ background: badge.bg, color: badge.color }}>
-              {badge.icon && <badge.icon size={10} />}
-              {badge.text}
-            </span>
-          )}
+    <article className="oly-round" style={themeAccent ? { borderTop: `3px solid ${themeAccent}` } : undefined}>
+      <RoundArtwork key={art ?? undefined} src={art} />
+      <div className="oly-copy">
+        <div className="oly-kind" data-status={status}>{status}</div>
+        <h3>{o.name}</h3>
+        {o.description && <p>{o.description}</p>}
+        <div className="oly-meta">
+          {o.exam_type && <span><Trophy size={15} /> {o.exam_type === 'live_only' ? 'Written exam' : 'Online questions'}</span>}
+          {!!o.timer_minutes && <span><Timer size={15} /> {o.timer_minutes} min</span>}
+          {o.scheduled_start_at && <span><Calendar size={15} /> {fmtDate(o.scheduled_start_at)}</span>}
+          {o.registration_deadline && isOpen && <span><Clock size={15} /> Register by {fmtDate(o.registration_deadline)}</span>}
         </div>
-        {o.description && <p className="text-sm" style={{ color: 'var(--muted)' }}>{o.description}</p>}
-        <div className="flex items-center gap-3 text-xs mt-2 flex-wrap" style={{ color: 'var(--border-soft)' }}>
-          {o.exam_type && o.exam_type !== 'live_only' && <span>Online questions</span>}
-          {o.exam_type === 'live_only' && <span>Written exam</span>}
-          {o.timer_minutes && <span>· {o.timer_minutes} min</span>}
-          {o.scheduled_start_at && <span className="inline-flex items-center gap-1"><Calendar size={11} /> {fmtDate(o.scheduled_start_at)}</span>}
-          {o.registration_deadline && isOpen && (
-            <span>· Register by {fmtDate(o.registration_deadline)}</span>
-          )}
-        </div>
-        {reason && <p className="text-xs mt-1" style={{ color: isOpen ? 'var(--muted)' : 'var(--danger-soft)' }}>{reason}</p>}
-        {o.eligibility && <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>{o.eligibility}</p>}
-        {parentActivity && (
-          <p className="text-xs mt-2 inline-flex items-center gap-1" style={{ color: 'var(--cat-teal)' }}>
-            <ArrowRight size={11} /> Register through {parentActivity.title}
-          </p>
-        )}
-      </div>
-      {isOpen ? (
-        parentActivity ? (
-          <Link
-            href={`/activities/${parentActivity.slug}/register`}
-            className="self-center px-5 py-2.5 rounded-xl text-sm font-bold flex-shrink-0 inline-flex items-center gap-1.5"
-            style={ctaStyle}>
-            Register for {parentActivity.title} <ArrowRight size={14} />
+        {reason && <p className="oly-reason">{reason}</p>}
+        {o.eligibility && <p>{o.eligibility}</p>}
+        {parentActivity && <p>Registration through {parentActivity.title}</p>}
+        {isOpen ? (
+          <Link href={destination} className="oly-action">
+            <span>{parentActivity ? 'Register via Activity' : 'Register'}</span>
+            <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
         ) : (
-          <Link
-            href={`/register/olympiad/${o.id}`}
-            className="self-center px-5 py-2.5 rounded-xl text-sm font-bold flex-shrink-0 inline-flex items-center gap-1.5"
-            style={ctaStyle}>
-            Register <ArrowRight size={14} />
-          </Link>
-        )
-      ) : (
-        <button disabled
-          className="self-center px-5 py-2.5 rounded-xl text-sm font-bold flex-shrink-0 cursor-not-allowed"
-          style={ctaStyle}>
-          {isScheduled ? 'Not yet' : 'Unavailable'}
-        </button>
-      )}
-    </div>
+          <button className="oly-action" disabled>{status === 'scheduled' ? 'Not yet open' : 'Unavailable'}</button>
+        )}
+      </div>
+    </article>
   )
 }
