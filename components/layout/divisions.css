@@ -4,7 +4,7 @@
 .lab-register button,.lab-register>a{border-bottom:1px solid;padding:12px 0;cursor:pointer}
 .lab-register>a{display:inline-flex;margin-top:25px}
 #main-content .lab-register h2{margin:.33em 0 .26em;color:inherit;font:530 clamp(42px,6.5vw,122px)/1 var(--nd-face);letter-spacing:-.064em}
-#main-content .lab-register h2 em{font:italic 1.06em/1 var(--nd-book);letter-spacing:-.03em;color:#154bac}
+#main-content .lab-register h2 em{margin-left:.075em;font:italic 1.06em/1 var(--nd-book);letter-spacing:-.03em;color:#154bac}
 .division-list{display:grid;grid-template-columns:repeat(3,1fr);gap:42px 4vw}
 .division-list article{position:relative;border-top:1px solid #172f5444;padding-top:20px}
 .division-glyph{position:relative;display:grid;place-items:center;margin:0 auto 24px}

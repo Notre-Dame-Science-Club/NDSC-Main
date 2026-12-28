@@ -1,24 +1,24 @@
 import ScienceQuotes from "./ScienceQuotes";
 import Link from "next/link";
 import Image from "next/image";
-import { Mail, Phone, MapPin, ExternalLink, Code2, Facebook, Instagram, Youtube, Linkedin, Navigation, UserPlus, LogIn, LayoutDashboard, ShieldCheck, BookOpen, Users, Microscope, Trophy, Newspaper } from "lucide-react";
+import { Mail, Phone, MapPin, ExternalLink, Code2, Facebook, Instagram, Youtube, Linkedin } from "lucide-react";
 
 const NAV_LINKS = [
-  { href: "/", label: "Home", icon: <Navigation size={13} /> },
-  { href: "/about", label: "About Us", icon: <BookOpen size={13} /> },
-  { href: "/activities", label: "Activities", icon: <Microscope size={13} /> },
-  { href: "/publication", label: "Publication", icon: <Newspaper size={13} /> },
-  { href: "/executives", label: "Executives", icon: <Users size={13} /> },
-  { href: "/olympiad", label: "Olympiad", icon: <Trophy size={13} /> },
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About Us" },
+  { href: "/activities", label: "Activities" },
+  { href: "/publication", label: "Publication" },
+  { href: "/executives", label: "Executives" },
+  { href: "/olympiad", label: "Olympiad" },
 ];
 
 const PORTAL_LINKS = [
-  { href: "/membership", label: "Membership", icon: <UserPlus size={13} /> },
-  { href: "/login", label: "Login", icon: <LogIn size={13} /> },
-  { href: "/register", label: "Register", icon: <UserPlus size={13} /> },
-  { href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard size={13} /> },
-  { href: "/privacy", label: "Privacy Policy", icon: <ShieldCheck size={13} /> },
-  { href: "/admin/login", label: "Admin Panel", icon: <ShieldCheck size={13} /> },
+  { href: "/membership", label: "Membership" },
+  { href: "/login", label: "Login" },
+  { href: "/register", label: "Register" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/admin/login", label: "Admin Panel" },
 ];
 
 const CONTACT_LINKS = [
@@ -35,105 +35,56 @@ const SOCIALS = [
   { href: "https://www.linkedin.com/company/notre-dame-science-club/", label: "LinkedIn", icon: <Linkedin size={13} /> },
 ];
 
-/* One plain footer link row -- no card, no box, just an icon + label that
-   slides right and picks up the accent color on hover. Same treatment for
-   nav links, contact details and socials, so the whole footer reads as one
-   consistent list system instead of four different widget styles. */
-function FootLink({
-  href,
-  label,
-  icon,
-  external = false,
-}: {
-  href: string;
-  label: string;
-  icon: React.ReactNode;
-  external?: boolean;
-}) {
-  const Comp: any = external ? "a" : Link;
-  const extra = external ? { target: "_blank", rel: "noopener noreferrer" } : {};
-  return (
-    <li>
-      <Comp href={href} {...extra} className="foot-link">
-        <span className="foot-link-ic">{icon}</span>
-        <span className="foot-link-tx">{label}</span>
-      </Comp>
-    </li>
-  );
+type DirectoryEntry = {href:string; label:string; icon?:React.ReactNode; external?:boolean};
+
+function Directory({title,items,icons=false}:{title:string;items:DirectoryEntry[];icons?:boolean}) {
+  return <nav aria-label={'Footer '+title}>
+    <h3>{title}</h3>
+    <ul>{items.map(item=>{
+      const body=<>{icons && item.icon}<span>{item.label}</span></>;
+      return <li key={item.label}>{item.href.startsWith('/') ?
+        <Link href={item.href}>{body}</Link> :
+        <a href={item.href} target={item.external?'_blank':undefined} rel={item.external?'noopener noreferrer':undefined}>{body}</a>}
+      </li>;
+    })}</ul>
+  </nav>
 }
 
 export default function Footer() {
-  return (
-    <footer className="footer-shell" id="ch-footer">
-      <div className="foot-inner">
-        <div className="foot-directory">
-        <div className="foot-brand">
-          <div className="foot-brand-logo">
-            <Image src="/images/cropped-logo.png" alt="NDSC" fill className="object-contain" />
-          </div>
-          <p className="foot-brand-copy">
-            The pioneer science club of <b>South Asia</b>, founded in <em>1955</em> at
-            Notre Dame College, Dhaka.
-          </p>
+  return <footer id="ch-footer" className="club-signature">
+    <div className="signature-sky" aria-hidden="true">
+      <svg viewBox="0 0 1440 490" preserveAspectRatio="none" fill="none" stroke="currentColor">
+        {Array.from({length:21},(_,i)=><path key={i} d={'M-70 '+(133+11*i)+' Q720 '+(705-13*i)+' 1510 '+(133+11*i)}/>)}
+      </svg>
+    </div>
+    <div className="signature-inner">
+      <div className="signature-directory">
+        <Directory title="Club" items={NAV_LINKS}/>
+        <Directory title="Account" items={PORTAL_LINKS}/>
+        <div className="signature-core">
+          <Link href="/" aria-label="Notre Dame Science Club home">
+            <div className="signature-seal">
+              <svg aria-hidden="true" viewBox="0 0 240 164" fill="none">
+                {[0,60,120].map(angle=><ellipse key={angle} cx="120" cy="82" rx="95" ry="33" transform={"rotate("+angle+" 120 82)"} stroke="currentColor"/>)}
+                <circle fill="#ffc08b" cx="215" cy="82" r="3.4"/>
+                <circle fill="#82d6ff" cx="73" cy="164" r="2.5"/>
+                <circle fill="#fff5cd" cx="73" cy="0" r="2.5"/>
+              </svg>
+              <Image src="/images/cropped-logo.png" width={210} height={210} alt="NDSC"/>
+            </div>
+            <strong>Notre Dame<br/><em>Science Club</em></strong>
+          </Link>
+          <p>South Asia’s pioneer science club<br/>Notre Dame College, Dhaka · Est. 1955</p>
+          <ScienceQuotes/>
         </div>
-
-        {/* Link columns */}
-        <div className="foot-grid">
-          <div className="foot-col">
-            <h4>Club</h4>
-            <ul>
-              {NAV_LINKS.map(({ href, label, icon }) => (
-                <FootLink key={href} href={href} label={label} icon={icon} />
-              ))}
-            </ul>
-          </div>
-
-          <div className="foot-col">
-            <h4>Account</h4>
-            <ul>
-              {PORTAL_LINKS.map(({ href, label, icon }) => (
-                <FootLink key={href} href={href} label={label} icon={icon} />
-              ))}
-            </ul>
-          </div>
-
-          <div className="foot-col">
-            <h4>Contact</h4>
-            <ul>
-              {CONTACT_LINKS.map(({ href, label, icon, external }) => (
-                <FootLink key={label} href={href} label={label} icon={icon} external={external} />
-              ))}
-            </ul>
-          </div>
-
-          <div className="foot-col">
-            <h4>Elsewhere</h4>
-            <ul>
-              {SOCIALS.map(({ href, label, icon }) => (
-                <FootLink key={href} href={href} label={label} icon={icon} external />
-              ))}
-              <FootLink href="/developers" label="Developers" icon={<Code2 size={13} />} />
-            </ul>
-          </div>
-        </div>
-
-        </div>
-        <div className="foot-signature">
-          <div className="foot-spectrum" aria-hidden="true"></div>
-          <strong aria-label="Notre Dame Science Club">NDSC</strong>
-          <a href="#main-content" className="foot-return" aria-label="Back to top">
-            <svg viewBox="0 0 72 72" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-              <path d="M36 65V8M11 33 36 8l25 25"/>
-            </svg>
-            <span>Back to top</span>
-          </a>
-        </div>
-        <div className="foot-base">
-          <span>© {new Date().getFullYear()} Notre Dame Science Club</span>
-          <ScienceQuotes />
-          <span>Est. 1955 · Dhaka, BD</span>
-        </div>
+        <Directory title="Contact" items={CONTACT_LINKS} icons/>
+        <Directory title="Connect" items={SOCIALS.map(item=>({...item,external:true}))} icons/>
       </div>
-    </footer>
-  );
+      <div className="signature-colophon">
+        <span>© {new Date().getFullYear()} Notre Dame Science Club</span>
+        <Link href="/developers"><Code2 size={16}/> Developers</Link>
+        <a href="#main-content">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </footer>
 }

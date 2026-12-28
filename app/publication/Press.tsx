@@ -81,7 +81,7 @@ export default function Press({category}:{category?:string}) {
         const data=await r.json();
         if(!r.ok || !Array.isArray(data)) throw Error("Cannot load editions");
         if(!stop.signal.aborted){
-          setItems(data.map((item:Publication)=>({...item,pdf_url:editionFile(item)})));
+          setItems(data.map((item:Publication)=>({...item,title:calendarType(item.category)?item.title.replace(/Calender/g,"Calendar"):item.title,pdf_url:editionFile(item)})));
           setSaved(Array.isArray(order)?order:[]);
           setState("ready");
         }
@@ -142,9 +142,9 @@ export default function Press({category}:{category?:string}) {
           return <div key={key} id={key} className="press-chapter" data-ink={i%4}>
             <section className="press-plate">
               <div className="press-copy">
-                <div className="press-stamp"><b>{String(i+1).padStart(2,"0")}</b> &nbsp; / &nbsp; {subtitle} &nbsp; · &nbsp; {item.published_year}</div>
+                <div className="press-stamp"><b>{String(i+1).padStart(2,"0")}</b> &nbsp; / &nbsp; {subtitle} &nbsp; · &nbsp; Published {item.published_year}</div>
                 <h2>{title}</h2>
-                {item.title!==title && <h3>{item.title}</h3>}
+                {item.title!==title && <h3>{pin && item.title.startsWith(title+" ")?item.title.slice(title.length+1)+" edition":item.title}</h3>}
                 {item.description && <p>{item.description}</p>}
                 <Tools item={item} open={open}/>
                 <Link className="press-all" href={"/publication/"+encodeURIComponent(key)}>All editions <ArrowUpRight size={16}/></Link>
