@@ -139,6 +139,28 @@ export default function Press({category}:{category?:string}) {
           const pin=calendarType(key)
           const show=()=>open({item,mode:readable(item)?"reader":"picture"})
           const subtitle=book?"Annual magazine":pin?"Wall calendar":key==="trimatrik"?"3D wall magazine":key==="abhishkar"?"Focus publication":"Exhibition"
+          const exhibit = key==="trimatrik" || /^abh?ish?kar(?:_focus)?$/.test(key)
+          if(exhibit){
+            const trimatrik=key==="trimatrik"
+            return <section className="press-project" key={key} id={key} data-ink={trimatrik?"1":"2"}>
+              <div className="press-wrap">
+                <div className="press-stamp">{String(i+1).padStart(2,"0")} &nbsp; / &nbsp; {trimatrik?"3D wall magazine":"Focus publication"}</div>
+                <div className="press-heading">
+                  <h2>{title}</h2>
+                  <Link href={"/publication/"+encodeURIComponent(key)}>View previous <ArrowUpRight size={17}/></Link>
+                </div>
+                <div className="press-exhibit">
+                  <Print key={item.id} item={item} open={open}/>
+                  <div className="exhibit-caption">
+                    <div className="press-stamp">Published &nbsp; / &nbsp; {item.published_year}</div>
+                    <h3>{item.title}</h3>
+                    {item.description && <p>{item.description}</p>}
+                    <Tools item={item} open={open}/>
+                  </div>
+                </div>
+              </div>
+            </section>
+          }
           return <div key={key} id={key} className="press-chapter" data-ink={i%4}>
             <section className="press-plate">
               <div className="press-copy">

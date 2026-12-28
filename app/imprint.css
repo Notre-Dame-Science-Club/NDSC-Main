@@ -19,6 +19,7 @@
 }
 
 #ch-footer.club-signature{
+  --nd-face:var(--user-font,var(--nd-display));
   position:relative;isolation:isolate;overflow:clip;color:#f8fafc;font:460 15px/1.45 var(--nd-face);
   background:radial-gradient(ellipse 54% 82% at 50% 38%,#183e66,#0a203c 49%,transparent 89%),#050f20;
   border-top:1px solid #91cbf742
