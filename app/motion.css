@@ -1,0 +1,66 @@
+/* The route marker remounts on navigation without wrapping any sticky panels. */
+.nd-route-line{display:none}
+@media screen and (prefers-reduced-motion:no-preference){
+  @keyframes nd-route{0%{transform:scaleX(0)}68%{transform:scaleX(.94);opacity:1}100%{transform:scaleX(1);opacity:0}}
+  .nd-route-line:not([data-nd-area="home"]){
+    display:block;position:fixed;inset:0 0 auto;z-index:150;height:3px;pointer-events:none;
+    background:linear-gradient(90deg,#336be3,#62cfff 62%,#ffaf87);transform-origin:left;
+    animation:nd-route .88s cubic-bezier(.22,.68,.35,1) both
+  }
+  @keyframes nd-draw{from{clip-path:inset(-3% 100% -3% 0);translate:-14px 0}to{clip-path:inset(-3%);translate:0 0}}
+  @keyframes nd-current{from{transform:scaleX(.18);opacity:.35}}
+  @keyframes nd-water{from{translate:0 0;scale:1.02}to{translate:-2% 1%;scale:1.12}}
+  @keyframes nd-dialog{from{opacity:.4;translate:0 12px;scale:.99}}
+  @keyframes nd-orbit-in{from{opacity:.4;scale:.82;rotate:-13deg}}
+  @keyframes nd-tab-in{from{opacity:.48;translate:0 18px}}
+  .nd-drawer.open .mnav-item,.nd-choices[aria-hidden=false] a{
+    animation:nd-draw .55s cubic-bezier(.16,.78,.29,1) backwards
+  }
+  .nd-drawer.open .mnav-item:nth-child(2n),.nd-choices[aria-hidden=false] a:nth-child(2n){animation-delay:.06s}
+  .nd-drawer.open .mnav-item:nth-child(n+4),.nd-choices[aria-hidden=false] a:nth-child(n+4){animation-delay:.12s}
+  .nd-navigation .nav-link.active:after{animation:nd-current .6s ease-out;transform-origin:left}
+  .programme .nd-orbit,.member-lens{animation:nd-orbit-in 1.35s cubic-bezier(.17,.74,.28,1) backwards}
+  .nd-member-head:after,[data-nd-area=access]+#main-content>div.min-h-screen:before{animation:nd-water 16s ease-in-out infinite alternate}
+  .programme-hero:before{animation:nd-tab-in 1.1s ease-out}
+  .nd-member-head:after{clip-path:inset(6% 8% round 20px)}
+  .reading-room[open] .reading-head,.foot-quotes[open]>div,.nd-admin [role=dialog]>div{animation:nd-dialog .42s ease-out}
+  .nd-admin :is(.nd-admin-link,button),[data-nd-area=access]+main :is(input,button),[data-nd-area=workspace]+main :is(button,select,input){
+    transition-property:background-color,border-color,box-shadow,color;transition-duration:.24s
+  }
+  .nd-admin-link svg,.member-actions span,.press-tools svg,.press-index small,.press-heading a svg,.ledger-kicker:before,.signature-colophon a span{
+    transition:transform .45s cubic-bezier(.2,.78,.2,1)
+  }
+  .member-actions span,.press-index small{display:inline-block}
+  .nd-admin-link:hover svg,.press-tools :is(a,button):hover svg,.signature-colophon a:hover span{transform:translateY(-3px)}
+  .member-actions a:hover span,.press-heading a:hover svg,.press-index a:hover small{transform:translate(3px,-3px)}
+  .ledger-sheet:hover>.ledger-kicker:before{transform:scaleX(.62)}
+  #main-content :is(input,textarea,select):focus-visible{transition:border-color .2s,box-shadow .2s}
+  .nd-admin tr,[data-nd-area=workspace]+main tr{transition:background-color .18s}
+  .nd-admin :is([role=tabpanel],tbody),.nd-member-head+div,.directory-switch+div,.press-notes[open] p,.ledger-essay[open] p,.nd-interviews .letter-body:not([hidden]){animation:nd-tab-in .45s ease-out}
+  .nd-admin .nd-workline{position:relative}
+  .nd-admin .nd-workline:after{content:"";position:absolute;bottom:-1px;left:0;width:100%;height:1px;background:linear-gradient(90deg,var(--nd-tint),transparent);transform-origin:left;animation:nd-current 1.2s ease-out}
+  @supports (animation-timeline:view()){
+    @keyframes nd-sweep{from{clip-path:inset(16% 65% 0 0);scale:.965}to{clip-path:inset(-12%);scale:1}}
+    @keyframes nd-drift{from{translate:0 -2%}to{translate:0 4%}}
+    @keyframes nd-retreat{to{translate:0 8vh;scale:.96}}
+    @keyframes nd-exit{to{translate:-4vw -2vh}}
+    @keyframes nd-horizon{from{translate:0 12%}to{translate:0 -6%}}
+    @keyframes nd-engrave{from{rotate:-16deg}to{rotate:18deg}}
+    .programme-item .programme-frame,.division-list article .division-glyph,.press-past .press-shelf article .press-print img{
+      animation:nd-sweep linear both;animation-timeline:view();animation-range:entry 0% entry 79%
+    }
+    .ledger-art img,.member-grid article svg,.ledger-stats b{
+      animation-name:nd-drift;animation-duration:auto;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:view();animation-range:entry 0% exit 100%
+    }
+    .nd-olympiads .club-plate g,.nd-people-title .club-plate g{
+      transform-origin:center;animation:nd-engrave linear both;animation-timeline:view();animation-range:entry 0% exit 100%
+    }
+    .member-start .member-orbit,.nd-people-title p,.nd-olympiads p,.press-mast .press-stamp{animation:nd-retreat linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+    .press-mast h1,.member-start h1{animation:nd-exit linear both;animation-timeline:view();animation-range:exit 0% exit 90%}
+    .signature-sky svg{animation:nd-horizon linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+  }
+}
+@media (prefers-reduced-motion: reduce),print{
+  .reveal,.reveal-stagger>*,.reveal-mask{opacity:1!important;clip-path:none!important;transform:none!important;transition:none!important}
+  .nd-route-line{display:none}
+}

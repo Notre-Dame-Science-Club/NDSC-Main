@@ -283,7 +283,7 @@ function ActivityOlympiadCard({ card }: { card: ActivityCard }) {
     borderLeft: `3px solid ${accent}`,
   }
   return (
-    <div className="flex gap-5 p-5" style={cardStyle}>
+    <div className="olympiad-entry flex gap-5 p-5" style={cardStyle}>
       {card.cover_image_url && (
         <img src={card.cover_image_url} alt="" className="w-24 h-24 rounded-xl object-cover flex-shrink-0" />
       )}
@@ -342,7 +342,7 @@ function OlympiadCard({ card, activitySessions }: { card: Card; activitySessions
   else if (status === 'inactive') badge = { text: 'Inactive', color: 'var(--muted)', bg: 'rgba(255,255,255,0.04)' }
 
   return (
-    <div className="flex gap-5 p-5" style={cardStyle}>
+    <div className="olympiad-entry flex gap-5 p-5" style={cardStyle}>
       {(o.theme_header_logo_url || o.cover_image_url) && (
         <img src={o.theme_header_logo_url || o.cover_image_url} alt="" className="w-24 h-24 rounded-xl object-cover flex-shrink-0" />
       )}

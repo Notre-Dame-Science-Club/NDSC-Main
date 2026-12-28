@@ -12,5 +12,5 @@ export default function RouteSignature() {
   const kind = !section ? "home" : section === "admin" && detail !== "login" ? "admin"
     : access.has(section) || path === "/admin/login" ? "access"
     : !detail && editorial.has(section) ? "editorial" : "workspace";
-  return <span hidden aria-hidden="true" data-nd-area={kind} data-nd-page={section || "home"} />;
+  return <span key={path} className="nd-route-line" aria-hidden="true" data-nd-area={kind} data-nd-page={section || "home"} />;
 }
