@@ -44,8 +44,8 @@
   position: absolute;
   right: 0; bottom: 70px;
   display: flex; flex-direction: column; overflow: hidden;
-  width: min(405px, calc(100vw - 2 * var(--edge)));
-  height: min(570px, calc(100dvh - 116px - env(safe-area-inset-bottom)));
+  width: min(405px, calc(100vw - 2 * var(--edge) - 10px));
+  height: min(570px, calc(100dvh - 182px - env(safe-area-inset-bottom)));
   background: var(--paper); border-radius: 25px;
   border: 1px solid #eed3c17d;
   box-shadow: 0 24px 70px #080d1e40, 0 3px 10px #080d1e15;
@@ -65,7 +65,7 @@
 .label { font: 530 10px/1.5 var(--nd-index); letter-spacing: .1em; text-transform: uppercase; color: #725344 }
 .head .label { color: #ffc3a8; font-size: clamp(8px,2.2vw,10px); letter-spacing: .09em }
 .head h2 { margin: 3px 0 0; color: var(--nd-pearl); font: 540 24px/1.1 var(--nd-display); letter-spacing: -.035em }
-.head h2 em { color: #ffc3a8; font: italic 400 1.22em/1 var(--nd-book); letter-spacing: -.01em }
+.head h2 em { margin-left: .1em; color: #ffc3a8; font: italic 400 1.22em/1 var(--nd-book); letter-spacing: -.01em }
 .seal { width: 46px; height: 46px; color: var(--accent); border: 1px solid #ffc3a854 }
 .head button { margin-left: auto; width: 36px; height: 36px; border: 1px solid #fff4; background: #ffffff0c; color: inherit }
 .head button:hover { background: #ffffff21 }

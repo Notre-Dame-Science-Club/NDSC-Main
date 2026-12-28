@@ -34,14 +34,13 @@ header.nd-navigation.stuck>div,body:not(:has(.tidal)) header.nd-navigation>div{
 header.nd-navigation.stuck>div{max-width:min(94%,1280px)}
 header.nd-navigation .ndsc-logo-text{font:620 19px/1 var(--nd-display)!important;letter-spacing:.035em;text-shadow:none!important;color:#fff9ef!important;-webkit-text-fill-color:#fff9ef}
 header.nd-navigation .ndsc-logo-text+span{color:#f4c2a3!important;letter-spacing:.18em;font:9px/1.35 var(--nd-index)!important}
-header.nd-navigation .ndsc-logo-mark{filter:none}
+header.nd-navigation .ndsc-logo-mark{filter:none!important}
 header.nd-navigation :is(nav,div:has(>nav)){gap:clamp(15px,1.65vw,31px)}
 header.nd-navigation .nav-link{font:490 clamp(13px,1.05vw,17px)/1.2 var(--nd-display);text-transform:none;letter-spacing:.01em;white-space:nowrap;color:#f3eee9}
 header.nd-navigation .nav-link-txt,header.nd-navigation .nav-link-txt span{height:1.32em;line-height:1.32em}
 header.nd-navigation .nav-link-txt .alt,header.nd-navigation .nav-link.active .nav-link-txt .main,header.nd-navigation .nav-link:is(:hover,:focus-visible,[aria-expanded=true]){color:var(--nd-flare)}
 header.nd-navigation .nav-link svg{color:inherit}
 header.nd-navigation :focus-visible{outline:2px solid var(--nd-flare);outline-offset:4px}
-header.nd-navigation .ndsc-logo-mark{filter:none!important}
 header.nd-navigation .nav-link::after{background:var(--nd-flare);bottom:-2px}
 header.nd-navigation .nd-choices>div{max-height:min(65dvh,540px);min-width:230px;overflow:auto;border-radius:18px;background:#101620fa!important;border-color:#fff2!important;box-shadow:0 20px 52px #0003!important}
 header.nd-navigation .nd-choices a{margin-inline:7px;border-radius:11px;color:#f9f0e7!important;font:480 14px/1.32 var(--nd-display);padding:12px 13px}
