@@ -44,7 +44,11 @@
 }
 .programme-search input::placeholder { color: var(--muted); opacity: 1 }
 .programme-search input:focus-visible { box-shadow: 0 6px 24px #164fcc1c }
-.programme-search input + button { width: 38px; height: 38px; right: 7px; display: grid; place-items: center; border-radius: 50% }
+/* Center the clear target without the transform that the global pressed state overrides. */
+.programme-hero .programme-search input + button {
+  top: 0; bottom: 0; margin-block: auto; right: 7px; transform: none;
+  width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%;
+}
 .programme-search input + button:hover { background: var(--bg) }
 .programme-search svg { color: var(--blue) }
 .programme-search input + button:focus-visible, .programme .nd-orbit :focus-visible {
