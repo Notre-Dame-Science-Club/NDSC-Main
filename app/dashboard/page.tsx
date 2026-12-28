@@ -8,6 +8,8 @@ import { MessageCircle, Award, Plus, Upload, X, Home, CalendarDays, BookOpen, Tr
 import SurveyForm from '@/components/SurveyForm'
 import AnnotationViewer from '@/components/olympiad/AnnotationViewer'
 import { isNDCName } from '@/lib/college'
+import { Orrery } from '@/components/auth/AccountFrame'
+import './portal.css'
 import DashboardNotices from '@/components/dashboard/DashboardNotices'
 import ContactPanel from '@/components/dashboard/ContactPanel'
 import CollegeRollField from '@/components/dashboard/CollegeRollField'
@@ -436,19 +438,19 @@ export default function DashboardPage() {
   )
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
-      {/* Hero — sits under the site navbar (which is fixed, so we reserve its height) */}
-      <div style={{ paddingTop: 'var(--navbar-height)' }}>
-        <div className="max-w-4xl mx-auto px-5 pt-8 pb-5">
+    <div className="portal-shell min-h-screen">
+      <div className="portal-cover">
+        <div className="portal-bound">
           <div className="nd-member-head rounded-2xl p-5 sm:p-6 flex flex-wrap items-center gap-4" style={GLASS}>
-            <div className="w-14 h-14 rounded-full flex items-center justify-center text-xl font-bold flex-shrink-0 overflow-hidden"
+            <Orrery/>
+            <div className="portal-avatar w-14 h-14 rounded-full flex items-center justify-center text-xl font-bold flex-shrink-0 overflow-hidden"
               style={{ background: 'linear-gradient(135deg, var(--blue), rgba(var(--blue-rgb), 0.35))', color: '#04121f' }}>
               {member?.avatar_url
                 ? <img src={member.avatar_url} alt="" className="w-full h-full object-cover" />
                 : String(member?.full_name || member?.email || '?').trim().charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: 'var(--blue)' }}>NDSC Portal</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: 'var(--blue)' }}>Notre Dame Science Club &nbsp; / &nbsp; Dashboard</p>
               <h1 className="text-xl sm:text-2xl font-bold truncate mt-0.5 flex items-center gap-2 flex-wrap" style={{ fontFamily: 'inherit', color: 'var(--white)' }}>
                 {member?.full_name || member?.email}
                 {isVerified && (
@@ -473,25 +475,26 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Tabs — pill bar that sticks just under the navbar */}
-      <div className="sticky z-10 backdrop-blur-md" style={{ top: 'var(--navbar-height)', background: 'color-mix(in srgb, var(--bg) 60%, transparent)' }}>
-        <div className="max-w-4xl mx-auto px-5 py-2 flex gap-1.5 overflow-x-auto">
-          {tabs.map(t => (
-            <button key={t.key} onClick={() => setTab(t.key)}
-              className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium whitespace-nowrap rounded-full transition-all"
-              style={{
-                background: tab === t.key ? 'rgba(var(--blue-rgb), 0.16)' : 'transparent',
-                border: `1px solid ${tab === t.key ? 'rgba(var(--blue-rgb), 0.45)' : 'transparent'}`,
-                color: tab === t.key ? 'var(--blue)' : 'var(--muted)',
+      <div className="portal-bound portal-layout">
+        <nav aria-label="Dashboard sections" className="portal-nav">
+          <div className="portal-label">My account</div>
+          <div className="portal-links">
+            {tabs.map(t=><button key={t.key} aria-current={tab===t.key?'page':undefined}
+              onClick={event=>{
+                setTab(t.key)
+                event.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'})
+                const body=document.getElementById('portal-body')
+                if(body && body.getBoundingClientRect().top<82)body.scrollIntoView({block:'start'})
               }}>
-              <t.icon size={15} /> {t.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="max-w-4xl mx-auto p-5 pb-16">
-
+              <t.icon size={17} strokeWidth={1.65}/>{t.label}
+            </button>)}
+          </div>
+        </nav>
+        <div className="portal-body" id="portal-body">
+          <div className="portal-current" key={tab}>
+            <h2>{tabs.find(t=>t.key===tab)?.label}</h2>
+            <span>{isVerified?'Member':'Website account'}</span>
+          </div>
         {/* ── Targeted notices (college / batch) + "add your roll" prompt for NDC students.
              First thing a member sees, on every tab. ── */}
         <DashboardNotices
@@ -1639,6 +1642,7 @@ export default function DashboardPage() {
           </div>
         )}
 
+        </div>
       </div>
 
       {showClubMembershipModal && (
