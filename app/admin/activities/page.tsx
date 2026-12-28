@@ -1,7 +1,8 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { X, Pencil, Trash2, FileText, Images, CalendarClock, ClipboardCheck, Play } from "lucide-react";
 import { ActivityIcon, ACTIVITY_ICON_OPTIONS } from "@/lib/activityIcons";
+import "./activities.css";
 import { normalizeUploadUrl } from "@/lib/uploadUrl";
 
 type ActivityType = {
@@ -46,12 +47,12 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ background: "rgba(0,0,0,0.8)" }} onClick={onClose}>
-      <div className="w-full max-w-lg rounded-2xl p-6 max-h-[90vh] overflow-y-auto"
+      <div role="dialog" aria-modal="true" aria-label={title} className="activity-dialog w-full rounded-2xl p-6 overflow-y-auto"
         style={{ background: S.card, border: `1px solid ${S.border}` }}
         onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-5">
           <h3 style={{ fontFamily: 'inherit', color: S.accent, fontSize: 16 }}>{title}</h3>
-          <button onClick={onClose} style={{ color: S.muted }} className="hover:text-white"><X size={20} /></button>
+          <button aria-label="Close" onClick={onClose} style={{ color: S.muted }} className="hover:text-white"><X size={20} /></button>
         </div>
         {children}
       </div>
@@ -201,7 +202,7 @@ function TypeForm({ initial, onSave, onClose }: {
           {ICON_OPTIONS.map(ic => (
             <button key={ic} onClick={() => setForm(p => ({ ...p, icon: ic }))}
               className="w-9 h-9 rounded-lg flex items-center justify-center"
-              style={{ background: form.icon === ic ? S.accent + "30" : S.background,
+              style={{ background: form.icon === ic ? "rgba(var(--blue-rgb),.19)" : S.background,
                 border: `1px solid ${form.icon === ic ? S.accent : S.border}`,
                 color: form.icon === ic ? S.accent : S.muted }}>
               <ActivityIcon icon={ic} size={17} />
@@ -334,7 +335,7 @@ function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: 
 }) {
   const [form, setForm] = useState({
     activity_type_id: typeId,
-    activity_version_id: initial?.activity_version_id || versionId || "",
+    activity_version_id: (initial?.id ? initial.activity_version_id : versionId) || "",
     title: initial?.title || "",
     session_date: initial?.session_date?.slice(0, 10) || "",
     location: initial?.location || "",
@@ -358,6 +359,7 @@ function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: 
   });
   const [newEventDate, setNewEventDate] = useState("");
   const [uploading, setUploading] = useState("");
+  const [galleryProgress, setGalleryProgress] = useState("");
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
 
@@ -375,12 +377,23 @@ function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: 
   const handleGallery = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
+    e.target.value = "";
     setUploading("gallery");
-    try {
-      const urls = await Promise.all(files.map(f => uploadFile(f, "gallery")));
-      setForm(p => ({ ...p, gallery_urls: [...p.gallery_urls, ...urls] }));
-    } catch (ex: any) { setErr(ex.message); }
+    setErr("");
+    // Keep the selection order and retain successful photos if a later upload fails.
+    const failed: string[] = [];
+    for (const [i, file] of files.entries()) {
+      setGalleryProgress((i + 1) + " / " + files.length);
+      try {
+        const url = await uploadFile(file, "gallery");
+        setForm(p => p.gallery_urls.includes(url) ? p : { ...p, gallery_urls: [...p.gallery_urls, url] });
+      } catch {
+        failed.push(file.name);
+      }
+    }
+    if (failed.length) setErr("Could not upload " + failed.join(", ") + ". Select just those files again.");
     setUploading("");
+    setGalleryProgress("");
   };
 
   const handleSave = async () => {
@@ -409,10 +422,8 @@ function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: 
         welcome_email_subject: form.welcome_email_subject,
         welcome_email_body: form.welcome_email_body,
       };
-      // only send version if selected
-      if (form.activity_version_id) {
-        payload.activity_version_id = form.activity_version_id;
-      }
+      // An explicitly cleared version is a standalone session, including on edit.
+      if (form.activity_version_id || initial?.id) payload.activity_version_id = form.activity_version_id || null;
       if (initial?.id) payload.id = initial.id;
 
       const method = initial?.id ? "PUT" : "POST";
@@ -496,7 +507,7 @@ function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: 
           {form.cover_image_url && (
             <img src={form.cover_image_url} className="h-12 w-20 object-cover rounded" alt="cover" />
           )}
-          <input type="file" accept="image/*" onChange={e => handleFile(e, "cover_image_url", "covers")}
+          <input type="file" disabled={saving || !!uploading} accept="image/*" onChange={e => handleFile(e, "cover_image_url", "covers")}
             className="text-xs" style={{ color: S.muted }} />
           {uploading === "cover_image_url" && <span className="text-xs" style={{ color: S.accent }}>Uploading…</span>}
         </div>
@@ -519,22 +530,22 @@ function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: 
       <Field label="PDF">
         <div className="flex gap-2 items-center">
           {form.pdf_url && <a href={form.pdf_url} target="_blank" className="text-xs underline" style={{ color: S.accent }}>View PDF</a>}
-          <input type="file" accept=".pdf" onChange={e => handleFile(e, "pdf_url", "pdfs")}
+          <input type="file" disabled={saving || !!uploading} accept=".pdf" onChange={e => handleFile(e, "pdf_url", "pdfs")}
             className="text-xs" style={{ color: S.muted }} />
           {uploading === "pdf_url" && <span className="text-xs" style={{ color: S.accent }}>Uploading…</span>}
         </div>
       </Field>
 
       <Field label="Gallery Images">
-        <input type="file" accept="image/*" multiple onChange={handleGallery}
+        <input type="file" disabled={saving || !!uploading} accept="image/*" multiple onChange={handleGallery}
           className="text-xs" style={{ color: S.muted }} />
         {uploading === "gallery" && <span className="text-xs ml-2" style={{ color: S.accent }}>Uploading…</span>}
         {form.gallery_urls.length > 0 && (
-          <div className="flex flex-wrap gap-2 mt-2">
+          <div className="activity-thumbnails">
             {form.gallery_urls.map((url, i) => (
               <div key={i} className="relative">
                 <img src={url} className="h-14 w-20 object-cover rounded" alt="" />
-                <button onClick={() => setForm(p => ({ ...p, gallery_urls: p.gallery_urls.filter((_, j) => j !== i) }))}
+                <button aria-label={"Remove photo " + (i+1)} onClick={() => setForm(p => ({ ...p, gallery_urls: p.gallery_urls.filter((_, j) => j !== i) }))}
                   className="absolute -top-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center"
                   style={{ background: S.danger, color: "#fff" }}><X size={10} /></button>
               </div>
@@ -658,7 +669,7 @@ function SessionForm({ typeId, versionId, versions, initial, onSave, onClose }: 
       <div className="flex gap-3 justify-end">
         <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm"
           style={{ background: S.background, border: `1px solid ${S.border}`, color: S.muted }}>Cancel</button>
-        <button onClick={handleSave} disabled={saving}
+        <button onClick={handleSave} disabled={saving || !!uploading}
           className="px-4 py-2 rounded-lg text-sm font-medium"
           style={{ background: S.accent, color: "#000" }}>
           {saving ? "Saving…" : "Save Session"}
@@ -673,6 +684,7 @@ export default function ActivitiesAdminPage() {
   const [versions, setVersions] = useState<ActivityVersion[]>([]);
   const [sessions, setSessions] = useState<ActivitySession[]>([]);
 
+  const activeType = useRef<string | null>(null);
   const [selType, setSelType] = useState<ActivityType | null>(null);
   const [selVersion, setSelVersion] = useState<ActivityVersion | null>(null);
 
@@ -691,21 +703,23 @@ export default function ActivitiesAdminPage() {
     try {
       const res = await fetch(`/api/admin/activity-versions?type_id=${typeId}`);
       const data = await res.json();
-      setVersions(Array.isArray(data) ? data : []);
-    } catch { setVersions([]); }
+      if (activeType.current === typeId) setVersions(Array.isArray(data) ? data : []);
+    } catch { if (activeType.current === typeId) setVersions([]); }
   }, []);
 
   const loadSessions = useCallback(async (typeId: string) => {
     try {
       const res = await fetch(`/api/admin/activity-sessions?type_id=${typeId}`);
       const data = await res.json();
-      setSessions(Array.isArray(data) ? data : []);
-    } catch { setSessions([]); }
+      if (activeType.current === typeId) setSessions(Array.isArray(data) ? data : []);
+    } catch { if (activeType.current === typeId) setSessions([]); }
   }, []);
 
   useEffect(() => { loadTypes(); }, [loadTypes]);
 
   const selectType = (t: ActivityType) => {
+    if (activeType.current !== t.id) { setVersions([]); setSessions([]); }
+    activeType.current = t.id;
     setSelType(t);
     setSelVersion(null);
     loadVersions(t.id);
@@ -725,7 +739,7 @@ export default function ActivitiesAdminPage() {
     color: S.muted, padding: "5px 12px", borderRadius: 8, fontSize: 12, cursor: "pointer" };
 
   return (
-    <div style={{ color: S.text }}>
+    <div className="activity-admin" style={{ color: S.text }}>
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 style={{ fontFamily: 'inherit', color: S.accent, fontSize: 20 }}>Activities</h1>
@@ -733,7 +747,8 @@ export default function ActivitiesAdminPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4" style={{ minHeight: "70vh" }}>
+      <div className="activity-workspace">
+      <div className="activity-columns">
 
         {/* COLUMN 1: Types */}
         <div className="rounded-xl p-4" style={{ background: S.card, border: `1px solid ${S.border}` }}>
@@ -743,9 +758,9 @@ export default function ActivitiesAdminPage() {
           </div>
           <div className="space-y-2">
             {types.map(t => (
-              <div key={t.id}
+              <div key={t.id} data-current={selType?.id === t.id}
                 className="rounded-lg p-3 cursor-pointer flex items-center gap-3"
-                style={{ background: selType?.id === t.id ? S.accent + "18" : S.background,
+                style={{ background: selType?.id === t.id ? "rgba(var(--blue-rgb),.11)" : S.background,
                   border: `1px solid ${selType?.id === t.id ? S.accent : S.border}` }}
                 onClick={() => selectType(t)}>
                 <ActivityIcon icon={t.icon} size={20} style={{ color: S.accent }} />
@@ -754,8 +769,8 @@ export default function ActivitiesAdminPage() {
                   <p className="text-xs truncate" style={{ color: S.muted }}>/{t.slug}</p>
                 </div>
                 <div className="flex gap-1">
-                  <button style={btnGhost} onClick={e => { e.stopPropagation(); setEditing(t); setModal("type"); }}><Pencil size={14} /></button>
-                  <button style={{ ...btnGhost, color: S.danger }}
+                  <button aria-label={"Edit " + t.name} style={btnGhost} onClick={e => { e.stopPropagation(); setEditing(t); setModal("type"); }}><Pencil size={14} /></button>
+                  <button aria-label={"Delete " + t.name} style={{ ...btnGhost, color: S.danger }}
                     onClick={e => { e.stopPropagation(); del("/api/admin/activity-types", t.id, loadTypes); }}><Trash2 size={14} /></button>
                 </div>
               </div>
@@ -777,13 +792,13 @@ export default function ActivitiesAdminPage() {
           {!selType && <p className="text-xs py-4 text-center" style={{ color: S.muted }}>← Select a type</p>}
           <div className="space-y-2">
             {versions.map(v => (
-              <div key={v.id}
+              <div key={v.id} data-current={selVersion?.id === v.id}
                 className="rounded-lg p-3 cursor-pointer flex items-center gap-3"
-                style={{ background: selVersion?.id === v.id ? S.accent + "18" : S.background,
+                style={{ background: selVersion?.id === v.id ? "rgba(var(--blue-rgb),.11)" : S.background,
                   border: `1px solid ${selVersion?.id === v.id ? S.accent : S.border}` }}
                 onClick={() => setSelVersion(v)}>
                 <div className="text-center min-w-[40px] rounded-lg py-1"
-                  style={{ background: S.accent + "20", color: S.accent, fontSize: 12, fontWeight: 700 }}>
+                  style={{ background: "rgba(var(--blue-rgb),.13)", color: S.accent, fontSize: 12, fontWeight: 700 }}>
                   v{v.version_number}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -793,8 +808,8 @@ export default function ActivitiesAdminPage() {
                   </p>
                 </div>
                 <div className="flex gap-1">
-                  <button style={btnGhost} onClick={e => { e.stopPropagation(); setEditing(v); setModal("version"); }}><Pencil size={14} /></button>
-                  <button style={{ ...btnGhost, color: S.danger }}
+                  <button aria-label={"Edit " + v.version_label} style={btnGhost} onClick={e => { e.stopPropagation(); setEditing(v); setModal("version"); }}><Pencil size={14} /></button>
+                  <button aria-label={"Delete " + v.version_label} style={{ ...btnGhost, color: S.danger }}
                     onClick={e => { e.stopPropagation(); del("/api/admin/activity-versions", v.id, () => selType && loadVersions(selType.id)); }}><Trash2 size={14} /></button>
                 </div>
               </div>
@@ -818,7 +833,7 @@ export default function ActivitiesAdminPage() {
           {!selType && <p className="text-xs py-4 text-center" style={{ color: S.muted }}>← Select a type</p>}
           <div className="space-y-2">
             {sessions.map(s => (
-              <div key={s.id} className="rounded-lg p-3"
+              <div key={s.id} className="session-entry rounded-lg p-3"
                 style={{ background: S.background, border: `1px solid ${S.border}` }}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
@@ -829,8 +844,8 @@ export default function ActivitiesAdminPage() {
                     </p>
                     <div className="flex gap-1.5 mt-1.5 flex-wrap">
                       {s.activity_version_id && (
-                        <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: S.accent + "22", color: S.accent }}>
-                          v{versions.find(v => v.id === s.activity_version_id)?.version_number || "?"}
+                        <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: "rgba(var(--blue-rgb),.14)", color: S.accent }}>
+                          {versions.find(v => v.id === s.activity_version_id)?.version_label || "v" + (versions.find(v => v.id === s.activity_version_id)?.version_number ?? "?")}
                         </span>
                       )}
                       {s.youtube_url && <span className="text-xs px-1.5 py-0.5 rounded inline-flex items-center gap-1" style={{ background: "rgba(var(--danger-rgb), 0.13)", color: "var(--danger)" }}><Play size={10} fill="currentColor" /> YT</span>}
@@ -854,8 +869,8 @@ export default function ActivitiesAdminPage() {
                     </a>
                   </div>
                   <div className="flex gap-1">
-                    <button style={btnGhost} onClick={() => { setEditing(s); setModal("session"); }}><Pencil size={14} /></button>
-                    <button style={{ ...btnGhost, color: S.danger }}
+                    <button aria-label={"Edit " + s.title} style={btnGhost} onClick={() => { setEditing(s); setModal("session"); }}><Pencil size={14} /></button>
+                    <button aria-label={"Delete " + s.title} style={{ ...btnGhost, color: S.danger }}
                       onClick={() => del("/api/admin/activity-sessions", s.id, () => selType && loadSessions(selType.id))}><Trash2 size={14} /></button>
                   </div>
                 </div>
@@ -866,6 +881,8 @@ export default function ActivitiesAdminPage() {
             )}
           </div>
         </div>
+      </div>
+
       </div>
 
       {/* Modals */}
