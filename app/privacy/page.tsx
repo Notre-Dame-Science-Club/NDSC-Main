@@ -13,20 +13,32 @@ export default function PrivacyPage() {
   return (
     <div style={wrap}>
       <h1>Privacy Policy</h1>
-      <p><em>Last updated: October 2026</em></p>
+      <p><em>Last updated 28 December 2026</em></p>
       <p>
         This policy explains how Notre Dame Science Club (&ldquo;NDSC&rdquo;, &ldquo;we&rdquo;) handles information when you use
         our website (ndscbd.net) and the NDSC Android app, which shows the same website inside an app.
       </p>
 
       <h2 style={h2}>Information we collect</h2>
-      <p>Only what you give us when you register or use features:</p>
+      <p>We collect the following information when you register or use club services.</p>
       <ul>
         <li>Account details: name, email address, phone number, password (stored hashed, never in plain text).</li>
         <li>Profile details: institution, college roll, batch, profile photo, and similar information you choose to add.</li>
         <li>Activity data: olympiad and event registrations, submissions, survey responses, messages sent through the member portal.</li>
         <li>Basic technical data: device/browser type and logs needed to keep the service secure and working.</li>
       </ul>
+
+      <h2 id="google-sign-in" style={{ ...h2, scrollMarginTop: 110 }}>Signing in with Google</h2>
+      <p>
+        If you choose Google, Google shares your account identifier, email address and basic profile
+        (such as your name and profile photo) with NDSC through Supabase Auth. We use this information
+        to identify your account, verify your email and fill in your name during registration.
+        The club does not receive your Google password or request access to Gmail messages, Drive files or contacts.
+      </p>
+      <p>
+        You can remove the connection in your <a href="https://myaccount.google.com/connections">Google Account</a>.
+        To delete information already stored by NDSC, follow the <a href="/delete-account">account deletion instructions</a>.
+      </p>
 
       <h2 style={h2}>How we use it</h2>
       <ul>

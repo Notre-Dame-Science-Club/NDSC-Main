@@ -66,6 +66,7 @@ export default function OAuthButton({label='Continue with',redirect}:{label?:str
       {provider==='google'&&<GoogleMark/>}
       {busy===provider?'Connecting…':provider==='google' && available===false?'Google sign-in unavailable':label+' '+provider.charAt(0).toUpperCase()+provider.slice(1)}
     </button>)}
+    {available && <a className="account-google-privacy" href="/privacy#google-sign-in" target="_blank" rel="noopener noreferrer">How we use your Google profile</a>}
     {error && <p role="alert">{error}</p>}
     <span>{available===false && providers.length===1?'Use email':'or use email'}</span>
   </div>
