@@ -1055,10 +1055,10 @@ export default function AdminOlympiadsPage() {
           <Plus size={16} /> <span>New Olympiad</span>
         </button>
       </div>
-      <p className="text-xs mb-6" style={{ color: 'var(--border-soft)' }}>
-        Most olympiads should be created from <Link href="/admin/activities" className="underline" style={{ color: 'var(--blue)' }}>Activities</Link> —
+      <p className="text-sm mb-6" style={{ color: 'var(--border-soft)' }}>
         For an event, mark its registration option as “online” in <Link href="/admin/activities" className="underline" style={{ color: 'var(--blue)' }}>Activities</Link>.
         {' '}The round will appear here with the event’s registration form. Use “New Olympiad” for a standalone exam.
+      </p>
 
       {pageError && (
         <div className="mb-4 px-4 py-3 rounded-lg text-sm flex items-center justify-between" style={{ background: 'rgba(var(--danger-rgb), 0.12)', border: '1px solid rgba(var(--danger-rgb), 0.4)', color: 'var(--danger)' }}>
