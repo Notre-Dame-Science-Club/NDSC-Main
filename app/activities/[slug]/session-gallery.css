@@ -1,0 +1,121 @@
+.nd-session-photos {
+  --frame-gap: clamp(5px, .8vw, 10px);
+  margin: clamp(46px, 7vw, 80px) auto 36px;
+}
+.nd-session-photos > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 0 17px;
+  margin: 0 0 18px;
+  border-bottom: 1px solid var(--nd-line, #879bb74a);
+}
+#main-content .nd-session-photos > header h2 {
+  margin: 0;
+  font: 530 clamp(30px, 4.6vw, 60px)/1 var(--nd-face);
+  letter-spacing: -.05em;
+  color: var(--white);
+}
+.nd-session-photos > header em {
+  font: italic 400 1.06em/1 var(--nd-book);
+  color: var(--nd-tint, #efba93);
+}
+.nd-session-photos > header span, .nd-shot-index, .nd-viewer-index span {
+  font: 500 11px/1.3 var(--nd-index);
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nd-session-photos > header span { color: var(--muted) }
+.nd-shot-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--frame-gap);
+  margin-bottom: var(--frame-gap);
+}
+.nd-shot-row > a {
+  position: relative;
+  display: block;
+  flex: 1.5 1 0px;
+  min-width: 0;
+  overflow: hidden;
+  color: white;
+  border-radius: clamp(5px, .9vw, 12px);
+  background: var(--bg2);
+  cursor: zoom-in;
+}
+.nd-shot-row > a:not(.nd-shot-loaded) { aspect-ratio: 3 / 2 }
+.nd-shot-row img { display: block; width: 100%; height: auto }
+.nd-shot-index {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 25% 14px 14px;
+  color: white;
+  background: linear-gradient(transparent, #010818a6);
+  opacity: 0;
+  pointer-events: none;
+}
+.nd-shot-row a:is(:hover, :focus-visible) .nd-shot-index { opacity: 1 }
+.nd-photo-missing { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 12px }
+html:has(.nd-photo-viewer[open]), body:has(.nd-photo-viewer[open]) { overflow: hidden }
+.nd-photo-viewer {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  padding: max(env(safe-area-inset-top), 12px) clamp(8px, 2vw, 30px) max(env(safe-area-inset-bottom), 12px);
+  color: #f4f6fb;
+  background: #060c16f7;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.nd-photo-viewer[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 12px }
+.nd-photo-viewer::backdrop { background: #040912d9 }
+.nd-viewer-top, .nd-viewer-index { display: flex; align-items: center; gap: 9px }
+.nd-viewer-top span { margin-right: auto; font: 500 clamp(14px, 1.4vw, 20px)/1.2 var(--nd-face); text-overflow: ellipsis; overflow: hidden; white-space: nowrap }
+.nd-viewer-index { justify-content: center; gap: 24px }
+.nd-viewer-index span { text-align: center; font-size: 13px }
+.nd-photo-viewer :is(a,button) {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  color: #fff;
+  background: transparent;
+  border: 1px solid #ffffff42;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.nd-photo-viewer :is(a,button):hover { background: #ffffff20 }
+.nd-session-photos :is(a,button):focus-visible { outline: 3px solid #68cfff; outline-offset: 2px }
+.nd-viewer-image { display: grid; place-items: center; min-height: 0; min-width: 0; touch-action: pan-y pinch-zoom }
+.session-detail .nd-viewer-image img { width: 100%; height: 100%; min-height: 0; min-width: 0; object-fit: contain }
+@media (max-width: 700px) {
+  .nd-session-photos { margin-inline: -2vw }
+  .nd-session-photos > header { margin-inline: 2vw }
+  .nd-session-photos > header span { font-size: 10px }
+  .nd-viewer-top { padding-inline: 6px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nd-shot-row.in-frame > a { animation: nd-unveil .68s cubic-bezier(.2,.75,.23,1) backwards }
+  .nd-shot-row.in-frame > a:nth-child(2) { animation-delay: .075s }
+  .nd-shot-row.in-frame > a:nth-child(3) { animation-delay: .15s }
+  .nd-shot-index { transition: opacity .25s }
+  .nd-photo-viewer[open] .nd-viewer-image img { animation: nd-open-frame .36s ease-out }
+  @keyframes nd-unveil {
+    from { opacity: .1; transform: translateY(18px); clip-path: inset(0 0 20% 0) }
+    to { opacity: 1; transform: none; clip-path: inset(0) }
+  }
+  @keyframes nd-open-frame { from { opacity: .15; transform: scale(.974) } }
+}

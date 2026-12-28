@@ -2,11 +2,12 @@ import "../programme.css";
 import { supabaseAdmin } from '@/lib/supabase'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import SessionGallery from './SessionGallery'
 import PdfViewer from './PdfViewer'
 import RegistrationCTA from './RegistrationCTA'
 import { flowModeOf, type FlowMode } from '@/lib/entryMode'
 import { normalizeUploadUrl, normalizeUploadUrls } from '@/lib/uploadUrl'
-import { CalendarDays, MapPin, FileText, Download, Images } from 'lucide-react'
+import { CalendarDays, MapPin, FileText, Download } from 'lucide-react'
 import { ActivityIcon } from '@/lib/activityIcons'
 
 export const dynamic = 'force-dynamic'
@@ -274,23 +275,8 @@ export default async function SessionDetailPage({
           </div>
         )}
 
-        {session.gallery_urls && session.gallery_urls.length > 0 && (
-          <div className="mb-8">
-            <h2 className="text-xl font-bold mb-5 flex items-center gap-2"
-              style={{ fontFamily: 'inherit', color: 'var(--white)' }}>
-              <Images size={18} /> Gallery
-            </h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {session.gallery_urls.map((url: string, i: number) => (
-                <a key={i} href={url} target="_blank" rel="noopener noreferrer"
-                  className="group overflow-hidden rounded-xl block">
-                  <img src={url} alt={`Photo ${i + 1}`}
-                    className="w-full object-contain transition-opacity duration-300 group-hover:opacity-90"
-                    style={{ height: '200px' }} />
-                </a>
-              ))}
-            </div>
-          </div>
+        {session.gallery_urls?.length > 0 && (
+          <SessionGallery title={session.title} urls={session.gallery_urls} />
         )}
       </div>
     </div>
