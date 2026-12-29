@@ -1,3 +1,4 @@
+import { readCoverMode } from "@/lib/activityCover";
 import "../programme.css";
 import "./story.css";
 import { supabaseAdmin } from '@/lib/supabase'
@@ -245,7 +246,7 @@ export default async function SessionDetailPage({
               </div>
             </div>
             {session.cover_image_url && (
-              <figure className="nd-story-art" data-native={session.image_display_mode === 'native'}>
+              <figure className="nd-story-art" data-native={readCoverMode(session.image_display_mode).detail === 'native'}>
                 <div className="nd-art-rings" aria-hidden="true"><i/><i/><i/></div>
                 <a href={session.cover_image_url} target="_blank" rel="noreferrer" aria-label="View full-size artwork">
                   <img src={session.cover_image_url} alt={session.title} fetchPriority="high" />

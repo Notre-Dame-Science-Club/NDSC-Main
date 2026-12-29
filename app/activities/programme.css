@@ -73,7 +73,7 @@
 .programme-item .p-5{padding:16px 0 0}
 .programme-item h3{font-size:clamp(21px,1.82vw,36px);line-height:1.15;font-weight:540;letter-spacing:-.025em;overflow-wrap:anywhere}
 .programme-item p{font-size:15px;line-height:1.55}
-.programme-frame{position:relative;display:grid;place-items:center;min-height:60px;background:transparent;overflow:visible}
+.programme-frame{position:relative;display:grid;grid-template-columns:minmax(0,1fr);width:100%;flex:none;place-items:center;min-height:60px;background:transparent;overflow:visible}
 .programme-frame img{width:100%;height:auto;object-fit:contain;max-height:65svh;display:block;transition:translate .5s;filter:drop-shadow(0 7px 8px #0001)}
 .programme-item:hover .programme-frame img{translate:0 -5px}
 .programme-placeholder{width:100%;display:grid;place-items:center;aspect-ratio:1.6;background:repeating-radial-gradient(ellipse at 100% 0%,var(--bg2) 0 14px,var(--nd-line) 15px 16px);color:var(--muted)}

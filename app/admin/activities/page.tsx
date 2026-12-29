@@ -1,4 +1,5 @@
 "use client";
+import { cardImageStyle, cardRatios, readCoverMode, storeCoverMode, type CardRatio, type CoverMode } from "@/lib/activityCover";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { X, Plus, Check, ArrowUpRight, Pencil, Trash2, FileText, Images, CalendarClock, ClipboardCheck, Play } from "lucide-react";
 import { ActivityIcon, ACTIVITY_ICON_OPTIONS } from "@/lib/activityIcons";
@@ -358,6 +359,7 @@ function SessionForm({ types, typeId, versionId, versions, initial, onSave, onCl
     welcome_email_subject: initial?.welcome_email_subject || "",
     welcome_email_body: initial?.welcome_email_body || "",
   });
+  const coverMode = readCoverMode(form.image_display_mode);
   // A session keeps its ID and public slug when it changes type. Versions
   // belong to a single type, so never offer a previous type's versions.
   const [destination, setDestination] = useState<{
@@ -557,18 +559,34 @@ function SessionForm({ types, typeId, versionId, versions, initial, onSave, onCl
 
       <Field label="Cover Image">
         <div className="flex gap-2 items-center">
-          {form.cover_image_url && (
-            <img src={form.cover_image_url} className="h-12 w-20 object-cover rounded" alt="cover" />
-          )}
           <input type="file" disabled={saving || !!uploading} accept="image/*" onChange={e => handleFile(e, "cover_image_url", "covers")}
             className="text-xs" style={{ color: S.muted }} />
           {uploading === "cover_image_url" && <span className="text-xs" style={{ color: S.accent }}>Uploading…</span>}
         </div>
         <div className="mt-2">
-          <label className="text-xs block mb-1" style={{ color: S.muted }}>Image display</label>
-          <select className={inputCls} style={inputStyle}
-            value={form.image_display_mode}
-            onChange={e => setForm(p => ({ ...p, image_display_mode: e.target.value }))}>
+          <label htmlFor="card-ratio" className="text-xs block mb-1">Activities list · cover ratio</label>
+          <select id="card-ratio" className={inputCls} style={inputStyle} value={coverMode.card}
+            onChange={e => {
+              const mode = storeCoverMode(coverMode.detail, e.target.value as CardRatio);
+              setForm(p => ({ ...p, image_display_mode: mode }));
+            }}>
+            {Object.entries(cardRatios).map(([key, option]) =>
+              <option key={key} value={key}>{option.label}</option>)}
+          </select>
+          {form.cover_image_url && (
+            <figure className="my-3 mx-auto" style={{ maxWidth: 340 }}>
+              <img src={form.cover_image_url} alt="cover" style={cardImageStyle(form.image_display_mode)} />
+              <figcaption className="mt-2 text-xs text-center" style={{ color: S.muted }}>
+                Card preview · {cardRatios[coverMode.card].fit === 'cover' ? "Cropped to center" : "Full image"}
+              </figcaption>
+            </figure>
+          )}
+          <label htmlFor="detail-ratio" className="text-xs block mt-3 mb-1">Activity detail page · image display</label>
+          <select id="detail-ratio" className={inputCls} style={inputStyle} value={coverMode.detail}
+            onChange={e => {
+              const mode = storeCoverMode(e.target.value as CoverMode, coverMode.card);
+              setForm(p => ({ ...p, image_display_mode: mode }));
+            }}>
             <option value="cover">Cover (fixed box, default — events)</option>
             <option value="native">Native ratio (statement sites / posters / A4 docs)</option>
           </select>

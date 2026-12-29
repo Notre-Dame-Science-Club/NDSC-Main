@@ -232,7 +232,7 @@ export interface ActivityVersionRow {
   is_highlighted?: boolean // distinct highlighted styling on the public activities list
 }
 
-export type ActivityImageDisplayMode = 'cover' | 'native'
+export type ActivityImageDisplayMode = import('../lib/activityCover').StoredCoverMode
 
 export interface ActivitySessionRow {
   id: UUID
@@ -254,7 +254,7 @@ export interface ActivitySessionRow {
   registration_enabled?: boolean
   registration_note?: string
   event_dates?: string[]            // Legacy, being phased out
-  image_display_mode?: ActivityImageDisplayMode // 'cover' (default, events) | 'native' (statement sites/posters)
+  image_display_mode?: ActivityImageDisplayMode // Detail mode and optional listing ratio
   reg_status?: string | null       // admin-defined label, e.g. Open | Closed | Judging | Results Out
   reg_deadline?: ISODateString | null
   welcome_email_enabled?: boolean          // off by default — see migration 33

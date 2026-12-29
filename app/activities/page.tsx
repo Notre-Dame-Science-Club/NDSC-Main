@@ -1,4 +1,5 @@
 "use client";
+import { cardImageStyle } from "@/lib/activityCover";
 import ReadingRoom from "@/components/layout/ReadingRoom";
 import "./programme.css";
 import ClubOrbit from "@/components/layout/ClubOrbit";
@@ -134,7 +135,7 @@ function SessionCard({ s, isMember, regsLoading, getRegistrationForSession, vers
       className="programme-item group flex flex-col rounded-2xl border overflow-hidden cursor-pointer"
       style={{ borderColor: "var(--border)", background: "var(--card)" }}>
       <div className="programme-frame">
-        {thumb ? <img src={thumb} alt={s.title} loading="lazy" decoding="async"
+        {thumb ? <img src={thumb} style={cardImageStyle(s.image_display_mode)} alt={s.title} loading="lazy" decoding="async"
           onError={event => { if (preview && event.currentTarget.src !== preview) event.currentTarget.src = preview; }} /> :
           <div className="programme-placeholder"><ImageIcon size={46}/></div>}
       </div>
